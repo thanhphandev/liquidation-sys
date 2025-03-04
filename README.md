@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🛒 Hệ Thống Website Bán Đồ Thanh Lý
 
-## Getting Started
+## 📌 Giới Thiệu
+Dự án website bán đồ thanh lý giúp kết nối người bán và người mua, tối ưu hóa quy trình mua bán hàng thanh lý với kiến trúc mở rộng và hiệu suất cao.
 
-First, run the development server:
+## 🚀 Tính Năng
+### 🎯 Người Dùng
+- Xem danh sách sản phẩm.
+- Xem chi tiết sản phẩm, bao gồm hình ảnh và video.
+- Cung cấp thông tin liên hệ khi muốn mua hàng.
 
+### 🛠️ Admin
+- Đăng tải hình ảnh, thông tin sản phẩm và video.
+- Quản lý danh sách sản phẩm.
+- Nhận thông tin từ khách hàng và liên hệ tư vấn.
+
+## 🏗️ Công Nghệ Sử Dụng
+- **Frontend**: Next.js, TypeScript, Tailwind CSS.
+- **Backend**: Node.js, Express.js.
+- **Database**: PostgreSQL / MongoDB.
+- **Authentication**: JWT / OAuth.
+- **Deployment**: Vercel / AWS.
+
+## 📦 Cài Đặt & Chạy Dự Án
+### 1️⃣ Clone Repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/thanhphandev/liquidation.git
+cd liquidation
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2️⃣ Cài Đặt Dependencies
+```bash
+npm install
+# hoặc
+yarn install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3️⃣ Cấu Hình Biến Môi Trường
+Tạo file `.env` và thêm các thông tin sau:
+```env
+DATABASE_URL=your_database_url
+NEXT_PUBLIC_API_URL=your_api_url
+JWT_SECRET=your_secret_key
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4️⃣ Chạy Ứng Dụng
+#### 🌍 Chạy Backend
+```bash
+npm run dev # hoặc yarn dev
+```
 
-## Learn More
+#### 🖥️ Chạy Frontend
+```bash
+npm run dev # hoặc yarn dev
+```
+Mở trình duyệt và truy cập: `http://localhost:3000`
 
-To learn more about Next.js, take a look at the following resources:
+## 📜 License
+MIT License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
+📧 **Liên hệ**: Nếu có bất kỳ câu hỏi nào, vui lòng liên hệ qua email: `your-email@example.com`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
