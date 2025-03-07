@@ -17,7 +17,8 @@ import {
     Layers,
     type LucideIcon,
     PlusSquare,
-    NotepadText
+    NotepadText,
+    ChevronLeft
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
@@ -38,27 +39,13 @@ const menuItems: MenuItemType[] = [
     },
     {
         id: 'categories',
-        title: 'Categories',
+        title: 'Danh mục',
         icon: Layers,
-        link: '/admin/categories',
-        subMenu: [
-            {
-                id: 'categories-list',
-                title: 'Danh sách',
-                link: '/admin/categories/list',
-                icon: ListOrdered,
-            },
-            {
-                id: 'categories-add',
-                title: 'Thêm mới',
-                link: '/admin/categories/new',
-                icon: PlusSquare,
-            }
-        ]
+        link: '/admin/categories'
     },
     {
         id: 'products',
-        title: 'Products',
+        title: 'Sản phẩm',
         icon: ShoppingBag,
         link: '/admin/products',
         subMenu: [
@@ -78,25 +65,25 @@ const menuItems: MenuItemType[] = [
     },
     {
         id: 'transactions',
-        title: 'Transactions',
+        title: 'Giao dịch',
         icon: ListOrdered,
         link: '/admin/transactions',
     },
     {
         id: 'users',
-        title: 'Users',
+        title: 'Người dùng',
         icon: Users,
         link: '/admin/users',
     },
     {
         id: 'analytics',
-        title: 'Analytics',
+        title: 'Phân tích',
         icon: BarChart3,
         link: '/admin/analytics',
     },
     {
         id: 'settings',
-        title: 'Settings',
+        title: 'Cài đặt',
         icon: Settings,
         link: '/admin/settings',
     },
@@ -177,17 +164,17 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                 <div className="px-4 flex items-center justify-between mb-6">
                     <Link href="/admin/dashboard" className="flex items-center">
                         {isExpandMenu ? (
-                            <span className="text-xl font-bold">Admin Panel</span>
+                            <span className="text-xl font-bold">Quản trị</span>
                         ) : (
-                            <span className="text-xl font-bold">AP</span>
+                            <span className="text-xl font-bold">AD</span>
                         )}
                     </Link>
                     <button
                         onClick={() => setExpandMenu(!isExpandMenu)}
-                        className="hidden lg:block text-gray-500 hover:text-gray-700"
+                        className="hidden lg:block text-gray-500 cursor-pointer hover:text-gray-700"
                         aria-label="Toggle sidebar width"
                     >
-                        {isExpandMenu ? <ChevronRight size={20} /> : <MenuIcon size={20} />}
+                        {isExpandMenu ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
                     </button>
                     <button
                         onClick={() => setIsMobileMenuOpen(false)}

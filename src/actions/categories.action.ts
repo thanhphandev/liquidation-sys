@@ -4,6 +4,7 @@ import { connectDb } from '@/lib/mongodb';
 import { CategoryInputSchema } from '@/lib/validator';
 import { Category, CategoryType } from '@/models/category.model';
 import { ICategoryInput } from '@/types';
+import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
 
 export const createCategory = async (category: ICategoryInput) => {
@@ -29,14 +30,68 @@ export const createCategory = async (category: ICategoryInput) => {
     if (error instanceof ZodError) {
       return { success: false, message: "Validation error.", errors: error.format() };
     }
+    revalidatePath('/admin/categories');
 
     return { success: false, message: "Failed to create category." };
   }
 };
 
 
+export const updateCategory = async (_id: string, updatedData: ICategoryInput) => {
+  try {
+
+    const validation = CategoryInputSchema.safeParse(updatedData);
+    if (!validation.success) {
+      return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+    }
+
+    await connectDb();
+
+    const existingCategory = await Category.findById(_id);
+    if (!existingCategory) {
+      return { success: false, message: "Category not found." };
+    }
+
+    // Cập nhật danh mục
+    const updatedCategory = await Category.findByIdAndUpdate(_id, updatedData, { new: true });
+
+    // Xóa cache trang admin categories để cập nhật dữ liệu
+    revalidatePath("/admin/categories");
+
+    return { success: true, data: JSON.parse(JSON.stringify(updatedCategory)) as CategoryType };
+  } catch (error) {
+    console.error(`❌ Failed to update category:`, error);
+
+    if (error instanceof ZodError) {
+      return { success: false, message: "Validation error.", errors: error.format() };
+    }
+
+    return { success: false, message: "Failed to update category." };
+  }
+};
+
+
+export const deleteCategory = async (_id: string) => {
+  try {
+    await connectDb();
+
+    const existingCategory = await Category.findById(_id);
+    if (!existingCategory) {
+      return { success: false, message: "Category not found." };
+    }
+
+    await Category.findByIdAndDelete(_id);
+    revalidatePath("/admin/categories");
+    return { success: true, message: "Category deleted successfully." };
+  } catch (error) {
+    console.error(`❌ Failed to delete category:`, error);
+    return { success: false, message: "Failed to delete category." };
+  }
+}
+
 export const getAllCategories = async () => {
   try {
+    await connectDb();
     const categories = await Category.find().lean();
     return { success: true, data: JSON.parse(JSON.stringify(categories)) as CategoryType[] }
 

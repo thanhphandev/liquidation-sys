@@ -1,8 +1,13 @@
 import React from 'react'
+import { getAllCategories } from '@/actions/categories.action'
+import CategoryList from '@/components/categories/category-list'
 
-const page = () => {
+const page = async () => {
+  const result = await getAllCategories();
   return (
-    <div>page</div>
+    <div className="container mx-auto py-10">
+      <CategoryList data={result.data || []} />
+    </div>
   )
 }
 

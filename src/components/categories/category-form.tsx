@@ -22,7 +22,6 @@ interface CategoryFormProps {
 export function CategoryForm({ initialData }: CategoryFormProps) {
   const router = useRouter();
 
-  // Sử dụng react-hook-form để quản lý form
   const form = useForm<z.infer<typeof CategoryInputSchema>>({
     resolver: zodResolver(CategoryInputSchema),
     defaultValues: initialData || { name: "", slug: "", image_url: "" },
@@ -87,18 +86,6 @@ export function CategoryForm({ initialData }: CategoryFormProps) {
                 )}
               />
             ))}
-
-            {/* Hiển thị toàn bộ lỗi validate ở dưới cùng */}
-            {Object.keys(form.formState.errors).length > 0 && (
-              <div className="p-3 bg-red-100 text-red-600 rounded-md">
-                <h4 className="font-semibold">Lỗi nhập liệu:</h4>
-                <ul className="list-disc list-inside">
-                  {Object.entries(form.formState.errors).map(([key, error]) => (
-                    <li key={key}>{(error as any).message}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             <Button type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Đang xử lý..." : initialData ? "Cập nhật" : "Tạo danh mục"}

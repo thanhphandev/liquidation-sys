@@ -30,10 +30,7 @@ export const connectDb = async () => {
     globalWithMongoose.mongoose!.promise =
       globalWithMongoose.mongoose!.promise ||
       mongoose
-        .connect(MONGO_URI, {
-          useNewUrlParser: true,
-          useUnifiedTopology: true,
-        } as mongoose.ConnectOptions)
+        .connect(MONGO_URI)
         .then((mongooseInstance) => mongooseInstance.connection);
 
     globalWithMongoose.mongoose!.conn = await globalWithMongoose.mongoose!.promise;
