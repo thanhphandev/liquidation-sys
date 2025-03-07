@@ -1,0 +1,58 @@
+import { Model, Schema, model, models } from 'mongoose';
+import { IProductInput } from '@/types';
+
+
+export interface ProductType extends Document, IProductInput {
+    _id: string;
+    createAt: Date;
+    updateAt: Date;
+}
+
+const ProductSchema = new Schema({
+    name: {
+        type: String,
+        required: true,
+    },
+    description: {
+        type: String,
+    },
+    slug: {
+        type: String,
+        required: true,
+    },
+    price: {
+        type: Number,
+        required: true,
+    },
+    quantity: {
+        type: Number,
+        required: true,
+    },
+    media: {
+        type: [String],
+    },
+    priority: {
+        type: Boolean,
+        default: false,
+    },
+    dimensions: {
+        type: String,
+    },
+    defects: {
+        type: [String],
+    },
+    notes: {
+        type: String,
+    },
+    category: {
+        type: Schema.Types.ObjectId,
+        ref: 'Category',
+        required: true,
+    },
+},
+    {
+        timestamps: true,
+    }
+)
+
+export const Product = (models.Product as Model<ProductType>) || model<ProductType>("Product", ProductSchema)

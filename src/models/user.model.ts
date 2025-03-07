@@ -1,0 +1,34 @@
+import { ISignUp } from '@/types';
+import { Document, Schema, model, Model, models} from 'mongoose';
+
+export interface UserType extends Document, ISignUp {
+    _id: string;
+    createAt: Date;
+    updateAt: Date;
+}
+
+const UserSchema = new Schema({
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+    },
+    password: {
+        type: String,
+        required: true,
+    },
+    name: {
+        type: String,
+        required: true,
+    },
+    role: {
+        type: String,
+        default: 'user',
+    },
+},
+    {
+        timestamps: true,
+    }
+)
+
+export const User = (models.User as Model<UserType>) || model<UserType>("User", UserSchema)

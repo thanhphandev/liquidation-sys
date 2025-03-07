@@ -1,30 +1,47 @@
-'use server'
+'use server';
 
 import { connectDb } from '@/lib/mongodb';
-import { Category } from '@/models/category';
-import { CategoryType } from '@/types/category';
+import { CategoryInputSchema } from '@/lib/validator';
+import { Category, CategoryType } from '@/models/category.model';
+import { ICategoryInput } from '@/types';
+import { ZodError } from 'zod';
 
-
-export const createCategory = async (category: Omit<CategoryType, "id">) => {
+export const createCategory = async (category: ICategoryInput) => {
   try {
+    const validation = CategoryInputSchema.safeParse(category);
+    if (!validation.success) {
+      return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+    }
 
     await connectDb();
 
-    if (!category.name || typeof category.name !== "string") {
-        return { success: false, message: "Category name is required." };
-    }
-
-    const existingCategory = await Category.findOne({ name: category.name });
+    const existingCategory = await Category.findOne({ name: category.name }).lean();
     if (existingCategory) {
-        return { success: false, message: "Category already exists." };
+      return { success: false, message: "Category already exists." };
     }
 
-    const newCategory = new Category(category);
-    await newCategory.save();
+    const newCategory = await Category.create(category);
 
-    return { success: true, category: newCategory };
+    return { success: true, data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
   } catch (error) {
-    console.error(`❌ Failed to create category: ${error}`);
+    console.error(`❌ Failed to create category:`, error);
+
+    if (error instanceof ZodError) {
+      return { success: false, message: "Validation error.", errors: error.format() };
+    }
+
     return { success: false, message: "Failed to create category." };
   }
 };
+
+
+export const getAllCategories = async () => {
+  try {
+    const categories = await Category.find().lean();
+    return { success: true, data: JSON.parse(JSON.stringify(categories)) as CategoryType[] }
+
+  } catch (error) {
+    console.error(`❌ Failed to get all categories:`, error);
+    return { success: false, message: "Failed to get all categories." };
+  }
+}

@@ -1,13 +1,13 @@
+'use client'
+
 import { Button } from "@/components/ui/button";
-import { env } from "@/env";
+import { toast } from 'react-hot-toast'
 
 export default function Home() {
   return (
     <div className="min-h-screen p-3">
       <h1>Xin chào dự án Thanh lý</h1>
-      <Button>Xin chào</Button>
-      {env.NODE_ENV === "test" && (
-        <p className="text-red-500">This is a development environment</p>)}
+      <Button onClick={() => toast.success('XIn hao')}>Xin chào</Button>
 
     </div>
   );

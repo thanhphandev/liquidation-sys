@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
 import {
     LayoutDashboard,
@@ -11,22 +11,20 @@ import {
     Settings,
     ChevronDown,
     ChevronRight,
-    Menu,
+    Menu as MenuIcon,
     X,
     LogOut,
     Layers,
+    type LucideIcon,
+    PlusSquare,
+    NotepadText
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-
-interface SideBarProps {
-    isOpen: boolean;
-    setOpen: (isOpen: boolean) => void;
-}
 
 type MenuItemType = {
     id: string;
     title: string;
-    icon: React.ComponentType;
+    icon: LucideIcon;
     link: string;
     subMenu?: MenuItemType[];
 }
@@ -43,12 +41,40 @@ const menuItems: MenuItemType[] = [
         title: 'Categories',
         icon: Layers,
         link: '/admin/categories',
+        subMenu: [
+            {
+                id: 'categories-list',
+                title: 'Danh sách',
+                link: '/admin/categories/list',
+                icon: ListOrdered,
+            },
+            {
+                id: 'categories-add',
+                title: 'Thêm mới',
+                link: '/admin/categories/new',
+                icon: PlusSquare,
+            }
+        ]
     },
     {
         id: 'products',
         title: 'Products',
         icon: ShoppingBag,
         link: '/admin/products',
+        subMenu: [
+            {
+                id: 'products-list',
+                title: 'Danh sách',
+                link: '/admin/products/list',
+                icon: ListOrdered,
+            },
+            {
+                id: 'product-add',
+                title: 'Thêm mới',
+                link: '/admin/products/new',
+                icon: PlusSquare,
+            }
+        ]
     },
     {
         id: 'transactions',
@@ -73,15 +99,22 @@ const menuItems: MenuItemType[] = [
         title: 'Settings',
         icon: Settings,
         link: '/admin/settings',
-    }
+    },
 ]
 
-const SideBar = ({ isOpen, setOpen }: SideBarProps) => {
-    const [expendedSubMenu, setExpendedSubMenu] = useState<string | null>(null);
+interface SideBarProps {
+    isExpandMenu: boolean;
+    setExpandMenu: (value: boolean) => void;
+}
+
+const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
+    const [expandedSubMenu, setExpandedSubMenu] = useState<string | null>(null);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const pathname = usePathname();
+    const sidebarRef = useRef<HTMLDivElement>(null);
 
     const toggleSubMenu = (id: string) => {
-        setExpendedSubMenu(expendedSubMenu === id ? null : id);
+        setExpandedSubMenu(expandedSubMenu === id ? null : id);
     }
 
     const getActiveMenu = () => {
@@ -97,117 +130,134 @@ const SideBar = ({ isOpen, setOpen }: SideBarProps) => {
 
     const isActiveMenu = (link: string) => pathname.startsWith(link);
 
+    // Toggle mobile menu
+    const toggleMobileMenu = () => {
+        setIsMobileMenuOpen(!isMobileMenuOpen);
+    };
+
+    // Close the sidebar when clicking outside on mobile
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node) && window.innerWidth < 1024) {
+                setIsMobileMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
     useEffect(() => {
         const activeMenu = getActiveMenu();
-        if (activeMenu) setExpendedSubMenu(activeMenu);
+        if (activeMenu) setExpandedSubMenu(activeMenu);
+
+        // Close mobile menu when path changes
+        setIsMobileMenuOpen(false);
+
+        const handleResize = () => {
+            if (window.innerWidth >= 1024) {
+                setIsMobileMenuOpen(false);
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
     }, [pathname]);
 
     return (
         <>
-            {/* Mobile Overlay */}
-            {isOpen && (
-                <div 
-                    className='fixed inset-0 bg-black/50 z-40 lg:hidden' 
-                    onClick={() => setOpen(false)} 
-                />
-            )}
-
-            {/* Sidebar */}
-            <div 
-                className={`
-                    fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transform transition-transform duration-300
-                    ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-                    lg:translate-x-0 lg:static lg:block lg:w-64
-                `}
+            <div
+                ref={sidebarRef}
+                className={`fixed left-0 top-0 h-screen bg-white z-50 transition-all duration-300 shadow-xl
+                    ${isExpandMenu ? 'w-50' : 'w-20'} 
+                    ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
+                    pt-5`}
             >
-                {/* Sidebar Header */}
-                <div className='flex items-center justify-between p-4 border-b border-gray-200'>
-                    <h2 className='text-xl font-bold text-gray-800'>Admin Panel</h2>
-                    <button 
-                        className='lg:hidden' 
-                        onClick={() => setOpen(false)}
-                    >
-                        <X className='text-gray-600' size={24} />
-                    </button>
-                </div>
-
-                {/* Navigation Menu */}
-                <nav className='p-4 overflow-y-auto h-[calc(100vh-120px)]'>
-                    {menuItems.map((item) => (
-                        <div key={item.id} className='mb-2'>
-                            <Link 
-                                href={item.link} 
-                                className={`
-                                    flex items-center p-3 rounded-lg transition-colors duration-200 group
-                                    ${isActiveMenu(item.link) 
-                                        ? 'bg-blue-50 text-blue-600' 
-                                        : 'hover:bg-gray-100 text-gray-700'
-                                    }
-                                `}
-                            >
-                                <item.icon 
-                                    className={`
-                                        mr-3 
-                                        ${isActiveMenu(item.link) 
-                                            ? 'text-blue-600' 
-                                            : 'text-gray-500 group-hover:text-blue-600'
-                                        }
-                                    `} 
-                                    size={20} 
-                                />
-                                <span className='flex-grow font-medium'>
-                                    {item.title}
-                                </span>
-                                {item.subMenu && (
-                                    <button 
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            toggleSubMenu(item.id);
-                                        }}
-                                        className='ml-auto'
-                                    >
-                                        {expendedSubMenu === item.id ? (
-                                            <ChevronDown className='text-gray-500' size={20} />
-                                        ) : (
-                                            <ChevronRight className='text-gray-500' size={20} />
-                                        )}
-                                    </button>
-                                )}
-                            </Link>
-                            
-                            {/* Submenu */}
-                            {item.subMenu && expendedSubMenu === item.id && (
-                                <div className='pl-6 mt-2 border-l-2 border-gray-200'>
-                                    {item.subMenu.map((subItem) => (
-                                        <Link 
-                                            key={subItem.id} 
-                                            href={subItem.link} 
-                                            className={`
-                                                block p-2 text-sm rounded-lg transition-colors duration-200
-                                                ${pathname.startsWith(subItem.link)
-                                                    ? 'bg-blue-50 text-blue-600'
-                                                    : 'text-gray-600 hover:bg-gray-100 hover:text-blue-600'
-                                                }
-                                            `}
-                                        >
-                                            {subItem.title}
-                                        </Link>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </nav>
-
-                {/* Logout Button */}
-                <div className='absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200'>
+                {/* Logo and Toggle */}
+                <div className="px-4 flex items-center justify-between mb-6">
+                    <Link href="/admin/dashboard" className="flex items-center">
+                        {isExpandMenu ? (
+                            <span className="text-xl font-bold">Admin Panel</span>
+                        ) : (
+                            <span className="text-xl font-bold">AP</span>
+                        )}
+                    </Link>
                     <button
-                        className='w-full flex items-center justify-center p-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition-colors duration-200'
+                        onClick={() => setExpandMenu(!isExpandMenu)}
+                        className="hidden lg:block text-gray-500 hover:text-gray-700"
+                        aria-label="Toggle sidebar width"
                     >
-                        <LogOut className='mr-2' size={20} />
-                        Logout
+                        {isExpandMenu ? <ChevronRight size={20} /> : <MenuIcon size={20} />}
+                    </button>
+                    <button
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="lg:hidden text-gray-500 hover:text-gray-700"
+                        aria-label="Close menu"
+                    >
+                        <X size={20} />
                     </button>
                 </div>
+
+                {/* Menu items with scrollable container */}
+                <div className="px-3 no-scrollbar overflow-y-auto">
+                    <ul className="space-y-2">
+                        {menuItems.map((item) => (
+                            <li key={item.id}>
+                                {item.subMenu ? (
+                                    <div className="mb-2">
+                                        <button
+                                            onClick={() => toggleSubMenu(item.id)}
+                                            className={`w-full flex items-center p-3 rounded-lg transition-colors duration-200
+                                                ${isActiveMenu(item.link) ? 'bg-blue-100 text-blue-600' : 'text-gray-700 hover:bg-gray-100'}`}
+                                        >
+                                            <item.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
+                                            {(isExpandMenu) && (
+                                                <>
+                                                    <span className="flex-1 text-left">{item.title}</span>
+                                                    {expandedSubMenu === item.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                                </>
+                                            )}
+                                        </button>
+                                        {expandedSubMenu === item.id && isExpandMenu && (
+                                            <ul className="pl-10 mt-1 space-y-1">
+                                                {item.subMenu.map((subItem) => (
+                                                    <li key={subItem.id}>
+                                                        <Link
+                                                            href={subItem.link}
+                                                            className={`flex justify-center items-center p-2 rounded-lg transition-colors duration-200
+                                                                ${isActiveMenu(subItem.link) ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                                                        >
+                                                            <subItem.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
+                                                            {subItem.title}
+                                                        </Link>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <Link
+                                        href={item.link}
+                                        className={`flex items-center p-3 rounded-lg transition-colors duration-200
+                                            ${isActiveMenu(item.link) ? 'bg-blue-100 text-blue-600' : 'text-gray-700 hover:bg-gray-100'}`}
+                                    >
+                                        <item.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
+                                        {isExpandMenu && <span>{item.title}</span>}
+                                    </Link>
+                                )}
+                            </li>
+                        ))}
+                        <button
+                            className={`w-full flex items-center p-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition-colors duration-200
+                            ${isExpandMenu ? 'justify-start' : 'justify-center'}`}
+                        >
+                            <LogOut className={`${isExpandMenu ? 'mr-3' : ''}`} size={20} />
+                            {isExpandMenu && <span>Logout</span>}
+                        </button>
+                    </ul>
+                </div>
+
+
             </div>
         </>
     )
