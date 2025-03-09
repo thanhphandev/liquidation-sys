@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const Email = z.string({ required_error: 'Yêu cầu nhập email' }).email();
+export const Email = z.string().email({
+    message: 'Email không hợp lệ.'
+});
 
 export const PhoneSchema = z
     .string({ required_error: "Yêu cầu nhập số điện thoại." })
@@ -39,5 +41,4 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-    role: z.enum(['user', 'admin']),
 })
