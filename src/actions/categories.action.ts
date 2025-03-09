@@ -23,7 +23,7 @@ export const createCategory = async (category: ICategoryInput) => {
 
     const newCategory = await Category.create(category);
 
-    return { success: true, data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
+    return { success: true, message: 'create category successful', data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
   } catch (error) {
     console.error(`❌ Failed to create category:`, error);
 

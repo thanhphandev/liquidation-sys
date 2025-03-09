@@ -14,3 +14,7 @@ export const generateSlug = (text: string) => {
         strict: true,
     })
 }
+
+export function formatMoney(amount: number): string {
+  return amount.toLocaleString("vi-VN", { style: "currency", currency: "VND" });
+}

@@ -46,7 +46,7 @@ const ProductSchema = new Schema({
     },
     category: {
         type: Schema.Types.ObjectId,
-        ref: 'Category',
+        ref: 'categories',
         required: true,
     },
 },
@@ -55,4 +55,4 @@ const ProductSchema = new Schema({
     }
 )
 
-export const Product = (models.Product as Model<ProductType>) || model<ProductType>("Product", ProductSchema)
+export const Product = (models.products as Model<ProductType>) || model<ProductType>("products", ProductSchema)

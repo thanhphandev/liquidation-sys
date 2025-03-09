@@ -20,4 +20,4 @@ const CategorySchema = new Schema({
     },
 })
 
-export const Category = (models.Category as Model<CategoryType>) || model<CategoryType>("Category", CategorySchema);
+export const Category = (models.categories as Model<CategoryType>) || model<CategoryType>("categories", CategorySchema);

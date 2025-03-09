@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import SideBar from '@/components/layout/admin/side-bar';
+import Header from '@/components/layout/admin/header';
 
 interface AdminLayoutProps {
     children: React.ReactNode;
@@ -10,9 +11,18 @@ interface AdminLayoutProps {
 
 const AdminLayout = ({ children }: AdminLayoutProps) => {
     const [isExpandMenu, setExpandMenu] = useState(true);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
     return (
         <>
-            <SideBar isExpandMenu={isExpandMenu} setExpandMenu={setExpandMenu} />
+            <Header toggleSidebar={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
+            <SideBar
+                isExpandMenu={isExpandMenu}
+                setExpandMenu={setExpandMenu}
+                isMobileMenuOpen={isMobileMenuOpen}
+                setIsMobileMenuOpen={setIsMobileMenuOpen}
+            />
+
             <main className={`transition-all duration-300 
           ${isExpandMenu ? 'lg:ml-50' : 'lg:ml-20'}
           min-h-[calc(100vh-4rem)]`}

@@ -1,4 +1,3 @@
-import { RollerCoaster } from 'lucide-react';
 import { z } from 'zod';
 
 export const Email = z.string({ required_error: 'Yêu cầu nhập email' }).email();
@@ -12,14 +11,14 @@ export const PhoneSchema = z
 export const CategoryInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên danh mục phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
-    slug: z.string({ required_error: 'Slug không được để trống.' }),
+    slug: z.string(),
     image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
 })
 
 export const ProductInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
-    slug: z.string({ required_error: 'Slug không được để trống.' }),
+    slug: z.string(),
     price: z.number().int().positive({ message: 'Giá sản phẩm phải là số dương.' }),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),

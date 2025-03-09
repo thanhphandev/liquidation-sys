@@ -1,0 +1,138 @@
+'use server'
+
+import { connectDb } from '@/lib/mongodb';
+import { ProductInputSchema } from '@/lib/validator';
+import { Product, ProductType } from '@/models/product.model';
+import { IProductInput } from '@/types';
+import { revalidatePath } from 'next/cache';
+import mongoose from 'mongoose';
+
+
+export const createProduct = async (product: IProductInput) => {
+    try {
+        const validation = ProductInputSchema.safeParse(product);
+        if (!validation.success) {
+            return { success: false, message: "Invalid product data.", errors: validation.error.format() };
+        }
+
+        await connectDb();
+
+        let existingProduct = await Product.findOne({ slug: product.slug });
+
+        if (existingProduct) {
+            return { success: false, message: "Slug bị trùng lập" };
+        }
+
+        const newProduct = await Product.create(product);
+        revalidatePath('/admin/products/list');
+        return { success: true, message: 'Product created successfully', data: JSON.parse(JSON.stringify(newProduct)) as ProductType };
+
+    } catch (error) {
+        console.log(`❌ Failed to create product: `, error);
+        return { success: false, message: "Failed to create product." };
+    }
+};
+
+
+export const updateProduct = async (_id: string, product: IProductInput) => {
+    try {
+        const validation = ProductInputSchema.safeParse(product);
+        if (!validation.success) {
+            return { success: false, message: "Invalid product data.", errors: validation.error.format() };
+        }
+
+        await connectDb();
+
+        const updatedProduct = await Product.findByIdAndUpdate(_id, product, { new: true });
+        if (!updatedProduct) {
+            return { success: false, message: "Product not found." };
+        }
+
+        revalidatePath('/admin/products/list');
+        return { success: true, message: 'Product updated successfully', data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType };
+    } catch (error) {
+        console.log(`❌ Failed to update product: `, error);
+        return { success: false, message: "Failed to update product." };
+    }
+};
+
+export const deleteProduct = async (productId: string) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: "Invalid product ID." };
+        }
+
+        await connectDb();
+
+        const deletedProduct = await Product.findByIdAndDelete(productId);
+        if (!deletedProduct) {
+            return { success: false, message: "Product not found." };
+        }
+
+        revalidatePath('/admin/products/list');
+        return { success: true, message: 'Product deleted successfully' };
+    } catch (error) {
+        console.log(`Failed to delete product: `, error);
+        return { success: false, message: "Failed to delete product." };
+    }
+};
+
+export const getProductsByCategory = async (categoryId: string) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+            return { success: false, message: "Invalid category ID." };
+        }
+
+        await connectDb();
+
+        const products = await Product.find({ category: categoryId })
+            .populate('category')
+            .sort({ createdAt: -1 })
+            .lean()
+            .exec();
+
+        return { success: true, data: JSON.parse(JSON.stringify(products)) as ProductType[] };
+
+    } catch (error) {
+        console.log(error);
+        return { success: false, message: "Failed to fetch products by category." };
+    }
+};
+
+export const getAllProducts = async () => {
+    try {
+        await connectDb(); // Đảm bảo kết nối trước khi truy vấn
+
+        const products = await Product.find()
+            .populate('category')
+            .sort({ createdAt: -1 })
+            .lean()
+            .exec();
+
+        return { success: true, data: JSON.parse(JSON.stringify(products)) };
+
+    } catch (error) {
+        console.error("Error fetching products:", error);
+        return { success: false, message: "Failed to fetch products." };
+    }
+};
+
+export const getProductById = async (productId: string) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: "Invalid product ID." };
+        }
+
+        await connectDb();
+
+        const product = await Product.findById(productId)
+            .lean()
+            .exec();
+
+        return { success: true, data: JSON.parse(JSON.stringify(product)) as ProductType };
+
+    } catch (error) {
+        console.log(error);
+        return { success: false, message: "Failed to fetch product by ID." };
+    }
+}

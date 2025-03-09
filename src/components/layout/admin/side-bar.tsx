@@ -11,13 +11,11 @@ import {
     Settings,
     ChevronDown,
     ChevronRight,
-    Menu as MenuIcon,
     X,
     LogOut,
     Layers,
     type LucideIcon,
     PlusSquare,
-    NotepadText,
     ChevronLeft
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -50,16 +48,16 @@ const menuItems: MenuItemType[] = [
         link: '/admin/products',
         subMenu: [
             {
-                id: 'products-list',
-                title: 'Danh sách',
-                link: '/admin/products/list',
-                icon: ListOrdered,
-            },
-            {
                 id: 'product-add',
                 title: 'Thêm mới',
                 link: '/admin/products/new',
                 icon: PlusSquare,
+            },
+            {
+                id: 'products-list',
+                title: 'Danh sách',
+                link: '/admin/products/list',
+                icon: ListOrdered,
             }
         ]
     },
@@ -71,7 +69,7 @@ const menuItems: MenuItemType[] = [
     },
     {
         id: 'users',
-        title: 'Người dùng',
+        title: 'Người dùng',
         icon: Users,
         link: '/admin/users',
     },
@@ -92,11 +90,12 @@ const menuItems: MenuItemType[] = [
 interface SideBarProps {
     isExpandMenu: boolean;
     setExpandMenu: (value: boolean) => void;
+    isMobileMenuOpen: boolean;
+    setIsMobileMenuOpen: (value: boolean) => void;
 }
 
-const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
+const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMenuOpen }: SideBarProps) => {
     const [expandedSubMenu, setExpandedSubMenu] = useState<string | null>(null);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const pathname = usePathname();
     const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -116,11 +115,6 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
     };
 
     const isActiveMenu = (link: string) => pathname.startsWith(link);
-
-    // Toggle mobile menu
-    const toggleMobileMenu = () => {
-        setIsMobileMenuOpen(!isMobileMenuOpen);
-    };
 
     // Close the sidebar when clicking outside on mobile
     useEffect(() => {
@@ -155,30 +149,31 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
         <>
             <div
                 ref={sidebarRef}
-                className={`fixed left-0 top-0 h-screen bg-white z-50 transition-all duration-300 shadow-xl
+                className={`fixed left-0 top-0 h-screen bg-gradient-to-br from-[#6a11cb] to-[#2575fc]
+ z-50 transition-all duration-300 shadow-xl
                     ${isExpandMenu ? 'w-50' : 'w-20'} 
                     ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
-                    pt-5`}
+                    pt-5 flex flex-col`}
             >
                 {/* Logo and Toggle */}
                 <div className="px-4 flex items-center justify-between mb-6">
                     <Link href="/admin/dashboard" className="flex items-center">
                         {isExpandMenu ? (
-                            <span className="text-xl font-bold">Quản trị</span>
+                            <span className="text-xl font-bold text-white">Quản trị</span>
                         ) : (
-                            <span className="text-xl font-bold">AD</span>
+                            <span className="text-xl font-bold text-white">AD</span>
                         )}
                     </Link>
                     <button
                         onClick={() => setExpandMenu(!isExpandMenu)}
-                        className="hidden lg:block text-gray-500 cursor-pointer hover:text-gray-700"
+                        className="hidden lg:block text-gray-300 cursor-pointer hover:text-white"
                         aria-label="Toggle sidebar width"
                     >
                         {isExpandMenu ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
                     </button>
                     <button
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="lg:hidden text-gray-500 hover:text-gray-700"
+                        className="lg:hidden text-gray-300 hover:text-white"
                         aria-label="Close menu"
                     >
                         <X size={20} />
@@ -186,7 +181,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                 </div>
 
                 {/* Menu items with scrollable container */}
-                <div className="px-3 no-scrollbar overflow-y-auto">
+                <div className="px-3 no-scrollbar overflow-y-auto flex-1">
                     <ul className="space-y-2">
                         {menuItems.map((item) => (
                             <li key={item.id}>
@@ -195,12 +190,14 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                                         <button
                                             onClick={() => toggleSubMenu(item.id)}
                                             className={`w-full flex items-center p-3 rounded-lg transition-colors duration-200
-                                                ${isActiveMenu(item.link) ? 'bg-blue-100 text-blue-600' : 'text-gray-700 hover:bg-gray-100'}`}
+                                                ${isActiveMenu(item.link) 
+                                                    ? 'bg-white/10 text-white' 
+                                                    : 'text-gray-300 hover:bg-white/10 hover:text-white'}`}
                                         >
                                             <item.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
                                             {(isExpandMenu) && (
                                                 <>
-                                                    <span className="flex-1 text-left">{item.title}</span>
+                                                    <span className="flex-1 font-bold text-left">{item.title}</span>
                                                     {expandedSubMenu === item.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                                                 </>
                                             )}
@@ -212,7 +209,9 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                                                         <Link
                                                             href={subItem.link}
                                                             className={`flex justify-center items-center p-2 rounded-lg transition-colors duration-200
-                                                                ${isActiveMenu(subItem.link) ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                                                                ${isActiveMenu(subItem.link) 
+                                                                    ? 'bg-white/10 text-white' 
+                                                                    : 'text-gray-300 hover:bg-white/10 hover:text-white'}`}
                                                         >
                                                             <subItem.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
                                                             {subItem.title}
@@ -225,8 +224,10 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                                 ) : (
                                     <Link
                                         href={item.link}
-                                        className={`flex items-center p-3 rounded-lg transition-colors duration-200
-                                            ${isActiveMenu(item.link) ? 'bg-blue-100 text-blue-600' : 'text-gray-700 hover:bg-gray-100'}`}
+                                        className={`flex items-center p-3 rounded-lg font-bold transition-colors duration-200
+                                            ${isActiveMenu(item.link) 
+                                                ? 'bg-white/10 text-white' 
+                                                : 'text-gray-300 hover:bg-white/10 hover:text-white'}`}
                                     >
                                         <item.icon className={`${isExpandMenu ? 'mr-3' : 'mx-auto'}`} size={20} />
                                         {isExpandMenu && <span>{item.title}</span>}
@@ -234,17 +235,19 @@ const SideBar = ({ isExpandMenu, setExpandMenu }: SideBarProps) => {
                                 )}
                             </li>
                         ))}
-                        <button
-                            className={`w-full flex items-center p-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition-colors duration-200
-                            ${isExpandMenu ? 'justify-start' : 'justify-center'}`}
-                        >
-                            <LogOut className={`${isExpandMenu ? 'mr-3' : ''}`} size={20} />
-                            {isExpandMenu && <span>Logout</span>}
-                        </button>
                     </ul>
                 </div>
 
-
+                {/* Logout button at the bottom */}
+                <div className="px-3 py-4 mt-auto border-t border-emerald-600/30">
+                    <button
+                        className={`w-full flex items-center p-3 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-colors duration-200
+                        ${isExpandMenu ? 'justify-start' : 'justify-center'}`}
+                    >
+                        <LogOut className={`${isExpandMenu ? 'mr-3' : ''}`} size={20} />
+                        {isExpandMenu && <span>Đăng xuất</span>}
+                    </button>
+                </div>
             </div>
         </>
     )

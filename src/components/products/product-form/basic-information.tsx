@@ -1,0 +1,148 @@
+import { UseFormReturn } from "react-hook-form";
+import { IProductInput } from "@/types";
+import { CategoryType } from "@/models/category.model";
+
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+interface BasicInformationProps {
+    form: UseFormReturn<IProductInput>;
+    categories: CategoryType[];
+}
+
+const BasicInformation = ({ form, categories }: BasicInformationProps) => {
+    return (
+        <div className="space-y-4">
+            <h3 className="text-lg font-medium">Thông Tin Cơ Bản</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Tên sản phẩm *</FormLabel>
+                            <FormControl>
+                                <Input
+                                    {...field}
+                                    placeholder="Nhập tên sản phẩm"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="slug"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Slug</FormLabel>
+                            <FormControl>
+                                <Input
+                                    {...field}
+                                    placeholder="Nhập slug hoặc để trống để tạo tự động"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => {
+                        const selectedCategory = categories.find(cat => cat._id === field.value);
+                        return (
+                            <FormItem>
+                                <FormLabel>Danh mục *</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Chọn danh mục">
+                                                {selectedCategory ? selectedCategory.name : "Chọn danh mục"}
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {categories.map((category) => (
+                                            <SelectItem key={category._id} value={category._id}>
+                                                {category.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        );
+                    }}
+                />
+
+            </div>
+
+            <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Mô tả</FormLabel>
+                        <FormControl>
+                            <Textarea
+                                {...field}
+                                placeholder="Mô tả chi tiết về sản phẩm"
+                                rows={4}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Giá (VNĐ) *</FormLabel>
+                            <FormControl>
+                                <Input
+                                    type="number"
+                                    {...field}
+                                    onChange={(e) => field.onChange(Number(e.target.value))}
+                                    min={0}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="quantity"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Số lượng *</FormLabel>
+                            <FormControl>
+                                <Input
+                                    type="number"
+                                    {...field}
+                                    onChange={(e) => field.onChange(Number(e.target.value))}
+                                    min={0}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default BasicInformation;

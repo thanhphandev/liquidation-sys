@@ -1,13 +1,15 @@
-"use client"
+"use client";
 
-import { CategoryType } from "@/models/category.model"
-import { ColumnDef } from "@tanstack/react-table"
+import { CategoryType } from "@/models/category.model";
+import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-
-export const columns: ColumnDef<CategoryType>[] = [
+export const columns = (
+  handleEdit: (category: CategoryType) => void,
+  handleDelete: (category: CategoryType) => void
+): ColumnDef<CategoryType>[] => [
   {
     accessorKey: "name",
     header: "Tên danh mục",
@@ -21,7 +23,9 @@ export const columns: ColumnDef<CategoryType>[] = [
   {
     accessorKey: "image_url",
     header: "Ảnh",
-    cell: ({ row }) => <img src={row.getValue("image_url")} alt={row.getValue("name")} className="w-10 h-10 object-cover" />,
+    cell: ({ row }) => (
+      <img src={row.getValue("image_url")} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
+    ),
   },
   {
     id: "actions",
@@ -34,12 +38,12 @@ export const columns: ColumnDef<CategoryType>[] = [
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem onClick={() => console.log("Edit", row.original)}>Sửa</DropdownMenuItem>
-          <DropdownMenuItem className="text-red-500" onClick={() => console.log("Delete", row.original)}>
+          <DropdownMenuItem onClick={() => handleEdit(row.original)}>Sửa</DropdownMenuItem>
+          <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
             Xóa
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),
   },
-]
+];
