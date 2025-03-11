@@ -1,7 +1,6 @@
 import { Model, Schema, model, models } from 'mongoose';
 import { IProductInput } from '@/types';
 
-
 export interface ProductType extends Document, IProductInput {
     _id: string;
     createAt: Date;

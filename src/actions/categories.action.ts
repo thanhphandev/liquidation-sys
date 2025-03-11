@@ -6,9 +6,16 @@ import { Category, CategoryType } from '@/models/category.model';
 import { ICategoryInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
+import { getSession } from './auth.action';
 
 export const createCategory = async (category: ICategoryInput) => {
   try {
+
+    const session = await getSession();
+    if (!session) {
+      return { success: false, message: "You must be logged in to create a category." };
+    }
+
     const validation = CategoryInputSchema.safeParse(category);
     if (!validation.success) {
       return { success: false, message: "Invalid category data.", errors: validation.error.format() };
@@ -39,6 +46,11 @@ export const createCategory = async (category: ICategoryInput) => {
 
 export const updateCategory = async (_id: string, updatedData: ICategoryInput) => {
   try {
+
+    const session = await getSession();
+    if (!session) {
+      return { success: false, message: "You must be logged in to create a category." };
+    }
 
     const validation = CategoryInputSchema.safeParse(updatedData);
     if (!validation.success) {
@@ -73,6 +85,11 @@ export const updateCategory = async (_id: string, updatedData: ICategoryInput) =
 
 export const deleteCategory = async (_id: string) => {
   try {
+    const session = await getSession();
+    if (!session) {
+      return { success: false, message: "You must be logged in to create a category." };
+    }
+
     await connectDb();
 
     const existingCategory = await Category.findById(_id);

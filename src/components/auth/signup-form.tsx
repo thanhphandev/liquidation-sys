@@ -32,7 +32,7 @@ const SignUpForm = () => {
             const result = await signUpAction(values);
             if (result.success) {
                 toast.success("Đăng ký thành công");
-                router.push("/login");
+                router.push("/admin/dashboard");
             } else {
                 toast.error(result.message);
             }

@@ -33,23 +33,3 @@ const UserSchema = new Schema({
 )
 
 export const User = (models.users as Model<UserType>) || model<UserType>("users", UserSchema)
-
-interface SessionType extends Document {
-    sessionId: string;
-    userId: string;
-    expiresAt: Date;
-    csrfToken: string;
-}
-
-const sessionSchema = new Schema({
-    sessionId: { type: String, required: true },
-    userId: {
-        type: Schema.Types.ObjectId,
-        ref: 'users',
-        required: true,
-    },
-    expiresAt: { type: Date, required: true },
-    csrfToken: { type: String, required: true },
-})
-
-export const Session = (models.sessions as Model<SessionType>) || model('sessions', sessionSchema)

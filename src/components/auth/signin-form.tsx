@@ -12,10 +12,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { loginAction } from '@/actions/auth.action';
-
-
+import { useRouter } from 'next/navigation';
 
 const LoginForm = () => {
+  const router = useRouter();
+
   const form = useForm<ISignIn>({
     resolver: zodResolver(SignInSchema),
     defaultValues: {
@@ -24,17 +25,18 @@ const LoginForm = () => {
     },
   });
 
-  const onSubmit = async(values: ISignIn) => {
+  const onSubmit = async (values: ISignIn) => {
     try {
-        const result = await loginAction(values);
-        if (!result.success) {
-            toast.error(result.message);
-        }else{
-            toast.success("Đăng nhập thành công");
-        }
+      const result = await loginAction(values);
+      if (!result.success) {
+        toast.error(result.message);
+      } else {
+        toast.success("Đăng nhập tài khoản thành công");
+        router.push("/admin/dashboard");
+      }
 
     } catch (error) {
-        toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
+      toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
     }
   };
 
@@ -78,14 +80,14 @@ const LoginForm = () => {
             />
 
             <div className="flex items-center justify-between">
-              
+
               <Link href="/forgot-password" className="text-sm font-medium text-primary">
                 Quên mật khẩu?
               </Link>
             </div>
 
-            <Button type="submit" className="w-full">
-              Đăng nhập
+            <Button disabled={form.formState.isSubmitting} type="submit" className="w-full">
+              {form.formState.isSubmitting ? "Đang xử lý..." : "Đăng nhập"}
             </Button>
           </form>
         </Form>
@@ -101,7 +103,7 @@ const LoginForm = () => {
             </span>
           </div>
         </div>
-        
+
         <div className="grid grid-cols-2 gap-4 w-full">
           <Button variant="outline" className="w-full">
             Google
@@ -110,10 +112,10 @@ const LoginForm = () => {
             Facebook
           </Button>
         </div>
-        
+
         <div className="text-center mt-4">
           <p className="text-sm text-gray-500">
-            Bạn chưa có tài khoản? 
+            Bạn chưa có tài khoản?
             <a href="/signup" className="font-semibold text-primary ml-1">
               Đăng ký
             </a>

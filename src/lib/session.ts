@@ -1,0 +1,46 @@
+import 'server-only';
+
+import { SignJWT, jwtVerify } from "jose"
+import { env } from '@/env';
+import { cookies } from "next/headers"
+
+const key = new TextEncoder().encode(env.AUTH_JWT!)
+const cookieConfig = {
+    name: "sessionToken",
+    options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: env.NODE_ENV === "production"
+    },
+    duration: 48 * 60 * 60 * 1000
+}
+
+
+export async function createSession(userId: string, email: string, role: string) {
+    const expires = new Date(Date.now() + cookieConfig.duration);
+    const token = await new SignJWT({ userId, email, role })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setIssuedAt()
+        .setExpirationTime('2d')
+        .sign(key);
+
+    (await cookies()).set(cookieConfig.name, token, { ...cookieConfig.options, sameSite: 'lax', expires });
+}
+
+export async function verifySession() {
+    const cookie = (await cookies()).get(cookieConfig.name)?.value;
+    if (!cookie) {
+        return null
+    }
+    try {
+        const { payload } = await jwtVerify(cookie, key);
+        return payload
+    } catch (error) {
+        return null
+    }
+}
+
+export async function deleteSession() {
+    (await cookies()).delete(cookieConfig.name);
+}

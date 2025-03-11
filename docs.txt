@@ -1,0 +1,7 @@
+📌 Cấu trúc URL tối ưu cho từng loại trang
+Trang	Path tối ưu	Ví dụ
+🏠 Trang chủ (Landing Page)	 / /
+📂 Trang danh mục sản phẩm	/category/:category-slug	/category/dien-thoai
+🔍 Trang tìm kiếm sản phẩm	/search?q=tu-khoa	/search?q=iphone-14
+🎯 Trang lọc sản phẩm (Filter)	/category/:category-slug?filters...	/category/dien-thoai?brand=apple&price=1000000-5000000
+🛍️ Trang chi tiết sản phẩm	/product/:product-slug-:id	/product/iphone-14-pro-max-12345

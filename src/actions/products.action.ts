@@ -6,10 +6,16 @@ import { Product, ProductType } from '@/models/product.model';
 import { IProductInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
+import { getSession } from './auth.action';
 
 
 export const createProduct = async (product: IProductInput) => {
     try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
+
         const validation = ProductInputSchema.safeParse(product);
         if (!validation.success) {
             return { success: false, message: "Invalid product data.", errors: validation.error.format() };
@@ -36,12 +42,24 @@ export const createProduct = async (product: IProductInput) => {
 
 export const updateProduct = async (_id: string, product: IProductInput) => {
     try {
+
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
+
         const validation = ProductInputSchema.safeParse(product);
         if (!validation.success) {
             return { success: false, message: "Invalid product data.", errors: validation.error.format() };
         }
 
         await connectDb();
+
+        let existingProduct = await Product.findOne({ slug: product.slug });
+
+        if (existingProduct) {
+            return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
+        }
 
         const updatedProduct = await Product.findByIdAndUpdate(_id, product, { new: true });
         if (!updatedProduct) {
@@ -58,6 +76,12 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
 export const deleteProduct = async (productId: string) => {
     try {
+
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
+
         if (!mongoose.Types.ObjectId.isValid(productId)) {
             return { success: false, message: "Invalid product ID." };
         }

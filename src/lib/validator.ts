@@ -42,3 +42,11 @@ export const SignUpSchema = z.object({
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
 })
+
+export const BannerInputSchema = z.object({
+    title: z.string().min(3, { message: 'Tiêu đề phải có ít nhất 3 ký tự.' }),
+    description: z.string().optional(),
+    image: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
+    link: z.string({ message: 'Địa chỉ liên kết không hợp lệ.' }),
+    buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
+})
