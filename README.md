@@ -36,12 +36,7 @@ yarn install
 ```
 
 ### 3️⃣ Cấu Hình Biến Môi Trường
-Tạo file `.env` và thêm các thông tin sau:
-```env
-DATABASE_URL=your_database_url
-NEXT_PUBLIC_API_URL=your_api_url
-JWT_SECRET=your_secret_key
-```
+Copy nội dung file `.env.example` vào file mới với tên `.env` và thêm các thông tin còn thiếu
 
 ### 4️⃣ Chạy Ứng Dụng
 #### 🌍 Chạy Backend
