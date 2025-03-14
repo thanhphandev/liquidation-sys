@@ -26,7 +26,7 @@ export interface SubcategoryType extends ISubcategoryInput {
     _id: string;
 }
 
-const SubcategorySchema = new Schema({
+const SubcategorySchema = new Schema({z
     name: {
         type: String,
         required: true,
