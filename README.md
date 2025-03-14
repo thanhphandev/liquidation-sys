@@ -36,7 +36,15 @@ yarn install
 ```
 
 ### 3️⃣ Cấu Hình Biến Môi Trường
-Copy nội dung file `.env.example` vào file mới với tên `.env` và thêm các thông tin còn thiếu
+Chạy lệnh sau để tạo file `.env` mới, sau đó điền thông tin còn thiếu vào `.env`
+```bash
+npm run setup-env
+```
+
+Hoặc nếu thư mục dự án đã có sẵn `.env`, chạy lệnh sau để generate jwt-key
+```bash
+npm run jwt-key 
+```
 
 ### 4️⃣ Chạy Ứng Dụng
 #### 🌍 Chạy Backend
