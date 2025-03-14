@@ -30,6 +30,11 @@ const CollaboratorColumn = (
     cell: ({ row }) => <span>{row.getValue("orderCount")}</span>,
   },
   {
+    accessorKey: "commissionRate",
+    header: "Phần trăm hoa hồng",
+    cell: ({ row }) => <span>{row.getValue("commissionRate")}</span>,
+  },
+  {
     id: "actions",
     header: "Thao tác",
     cell: ({ row }) => (

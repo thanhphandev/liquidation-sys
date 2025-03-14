@@ -23,6 +23,11 @@ const CollaboratorSchema = new Schema({
         type: Number,
         require: true,
         default: 0,
+    },
+    commissionRate: {
+        type: Number,
+        require: true,
+        default: 0,
     }
 })
 

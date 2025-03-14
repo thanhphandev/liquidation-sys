@@ -25,7 +25,7 @@ export default function CollaboratorForm({ initialData, collaboratorId, setIsOpe
 
   const form = useForm<z.infer<typeof CollaboratorInputSchema>>({
     resolver: zodResolver(CollaboratorInputSchema),
-    defaultValues: initialData || { name: "", uidCode: "" },
+    defaultValues: initialData || { name: "", uidCode: "", commissionRate: 0 },
   });
 
   // Xử lý submit form
@@ -33,7 +33,6 @@ export default function CollaboratorForm({ initialData, collaboratorId, setIsOpe
     async (values: z.infer<typeof CollaboratorInputSchema>) => {
       try {
         let result;
-
         if (initialData && collaboratorId) {
           result = await updateCollaborator(collaboratorId, values);
         } else {
@@ -42,7 +41,7 @@ export default function CollaboratorForm({ initialData, collaboratorId, setIsOpe
 
         if (result.success) {
           setIsOpen(false);
-          toast.success(initialData ? "Danh mục đã được cập nhật" : "Danh mục đã được tạo");
+          toast.success(initialData ? "Cộng tác viên đã được cập nhật" : "Cộng tác viên đã được tạo");
           router.refresh();
           if (!initialData) form.reset();
         } else {
@@ -76,20 +75,52 @@ export default function CollaboratorForm({ initialData, collaboratorId, setIsOpe
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {["name", "uidCode", ].map((field) => (
+            {["name", "uidCode", "commissionRate"].map((field) => (
               <FormField
                 key={field}
                 control={form.control}
-                name={field as "name" | "uidCode" | "visitCount" | "orderCount"}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{field.name === "name" ? "Tên cộng tác viên" : "Mã cộng tác viên"}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={field.name === "name" ? "Nhập tên cộng tác viên" : "Nhập mã cộng tác viên"} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                name={field as "name" | "uidCode" | "visitCount" | "orderCount" | "commissionRate"}
+                render={({ field }) => {
+                  switch (field.name) {
+                    case "name":
+                      return (
+                        <FormItem>
+                          <FormLabel>Tên cộng tác viên</FormLabel>
+                          <FormControl>
+                            <Input placeholder={"Nhập tên cộng tác viên"} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    case "uidCode":
+                      return (
+                        <FormItem>
+                          <FormLabel>Mã cộng tác viên</FormLabel>
+                          <FormControl>
+                            <Input placeholder={"Nhập mã cộng tác viên"} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    case "commissionRate":
+                      return (
+                        <FormItem>
+                          <FormLabel>Phần trăm hoa hồng</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder={"Nhập phần trăm hoa hồng"}
+                              {...field}
+                              type="number"
+                              onChange={event => field.onChange(parseInt(event.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    default:
+                      return (<div></div>);
+                  }
+                }}
               />
             ))}
             <Button type="submit" disabled={form.formState.isSubmitting}>

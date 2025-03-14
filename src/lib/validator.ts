@@ -56,5 +56,6 @@ export const CollaboratorInputSchema = z.object({
     uidCode: z.string().optional(),
     visitCount: z.number().gte(0).default(0),
     orderCount: z.number().gte(0).default(0),
+    commissionRate: z.number({ message: 'Phần trăm hoa hồng phải là một số'}).gte(0, {message: 'Phần trăm hoa hồng phải là một số từ 0 trở lên' }).default(0)
 })
 
