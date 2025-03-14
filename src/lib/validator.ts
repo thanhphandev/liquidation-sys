@@ -17,6 +17,12 @@ export const CategoryInputSchema = z.object({
     image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
 })
 
+export const SubcategoryInputSchema = z.object({
+    name: z.string().min(3, { message: 'Tên danh mục phụ phải có ít nhất 3 ký tự.' }),
+    slug: z.string(),
+    categoryId: z.string(),
+})
+
 export const ProductInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),

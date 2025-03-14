@@ -103,10 +103,7 @@ export const deleteProduct = async (productId: string) => {
 
 export const getProductsByCategory = async (categoryId: string) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-            return { success: false, message: "Invalid category ID." };
-        }
-
+       
         await connectDb();
 
         const products = await Product.find({ category: categoryId })
@@ -115,7 +112,7 @@ export const getProductsByCategory = async (categoryId: string) => {
             .lean()
             .exec();
 
-        return { success: true, data: JSON.parse(JSON.stringify(products)) as ProductType[] };
+        return JSON.parse(JSON.stringify(products)) as ProductType[];
 
     } catch (error) {
         console.log(error);
@@ -125,7 +122,7 @@ export const getProductsByCategory = async (categoryId: string) => {
 
 export const getAllProducts = async () => {
     try {
-        await connectDb(); // Đảm bảo kết nối trước khi truy vấn
+        await connectDb();
 
         const products = await Product.find()
             .populate('category')
@@ -133,11 +130,29 @@ export const getAllProducts = async () => {
             .lean()
             .exec();
 
-        return { success: true, data: JSON.parse(JSON.stringify(products)) };
+        return JSON.parse(JSON.stringify(products)) as ProductType[]
 
     } catch (error) {
         console.error("Error fetching products:", error);
-        return { success: false, message: "Failed to fetch products." };
+        return [];
+    }
+};
+
+export const getPriorityProducts = async () => {
+    try {
+        await connectDb();
+
+        const products = await Product.find({ priority: true })
+            .populate('category')
+            .sort({ createdAt: -1 })
+            .lean()
+            .exec();
+
+        return JSON.parse(JSON.stringify(products)) as ProductType[];
+
+    } catch (error) {
+        console.error("Error fetching products:", error);
+        return [];
     }
 };
 

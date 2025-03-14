@@ -77,10 +77,9 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
     useEffect(() => {
         const fetchCategories = async () => {
-            const response = await getAllCategories()
-            if (response.success) {
-                setCategories(response.data || []);
-            }
+            const categories = await getAllCategories()
+            setCategories(categories || []);
+
         }
         fetchCategories();
 

@@ -3,11 +3,13 @@ import {
     ProductInputSchema,
     SignInSchema,
     SignUpSchema,
-    BannerInputSchema
+    BannerInputSchema,
+    SubcategoryInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
+export type ISubcategoryInput = z.infer<typeof SubcategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;

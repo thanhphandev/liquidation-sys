@@ -3,8 +3,8 @@ import { IProductInput } from '@/types';
 
 export interface ProductType extends Document, IProductInput {
     _id: string;
-    createAt: Date;
-    updateAt: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 const ProductSchema = new Schema({

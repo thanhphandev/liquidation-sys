@@ -6,7 +6,7 @@ const Page = async () => {
   const data = await getAllProducts()
   return (
     <div>
-      <ProductList products={data.data}/>
+      <ProductList products={data}/>
     </div>
   )
 }
