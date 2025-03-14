@@ -12,7 +12,7 @@ const CollaboratorSchema = new Schema({
     },
     uidCode: {
         type: String,
-        require: false,
+        require: true,
     },
     visitCount: {
         type: Number,

@@ -24,9 +24,9 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
 
         await connectDb();
 
-        const existingEntity = await Collaborator.findOne({ name: collaborator.name }).lean();
+        const existingEntity = await Collaborator.findOne({ uidCode: collaborator.uidCode }).lean();
         if (existingEntity) {
-            return { success: false, message: "Collaborator already exists." };
+            return { success: false, message: "Mã cộng tác viên đã tồn tại" };
         }
 
         const newEntity = await Collaborator.create(collaborator);
@@ -58,6 +58,11 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
         }
 
         await connectDb();
+
+        const existingUid = await Collaborator.findOne({ uidCode: updatedData.uidCode }).lean();
+        if (existingUid) {
+            return { success: false, message: "Mã cộng tác viên đã tồn tại" };
+        }
 
         const existingEntity = await Collaborator.findById(_id);
         if (!existingEntity) {

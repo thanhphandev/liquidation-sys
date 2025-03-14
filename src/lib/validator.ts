@@ -52,8 +52,8 @@ export const BannerInputSchema = z.object({
 })
 
 export const CollaboratorInputSchema = z.object({
-    name: z.string().nonempty({ message: 'Tên cộng tác viên không được đế trống' }),
-    uidCode: z.string().optional(),
+    name: z.string().nonempty({ message: 'Tên cộng tác viên không được để trống' }),
+    uidCode: z.string().nonempty({ message: 'Mã cộng tác viên không được để trống'}),
     visitCount: z.number().gte(0).default(0),
     orderCount: z.number().gte(0).default(0),
     commissionRate: z.number({ message: 'Phần trăm hoa hồng phải là một số'}).gte(0, {message: 'Phần trăm hoa hồng phải là một số từ 0 trở lên' }).default(0)

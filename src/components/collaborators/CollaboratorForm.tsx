@@ -111,7 +111,12 @@ export default function CollaboratorForm({ initialData, collaboratorId, setIsOpe
                               placeholder={"Nhập phần trăm hoa hồng"}
                               {...field}
                               type="number"
-                              onChange={event => field.onChange(parseInt(event.target.value))}
+                              onChange={event => {
+                                if(event.target.value === "") {
+                                  return field.onChange(event.target.value);
+                                }
+                                return field.onChange(parseInt(event.target.value));
+                              }}
                             />
                           </FormControl>
                           <FormMessage />
