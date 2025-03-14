@@ -50,3 +50,11 @@ export const BannerInputSchema = z.object({
     link: z.string({ message: 'Địa chỉ liên kết không hợp lệ.' }),
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
+
+export const CollaboratorInputSchema = z.object({
+    name: z.string().nonempty({ message: 'Tên cộng tác viên không được đế trống' }),
+    uidCode: z.string().optional(),
+    visitCount: z.number().gte(0).default(0),
+    orderCount: z.number().gte(0).default(0),
+})
+

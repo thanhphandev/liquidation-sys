@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySession } from '@/lib/session';
+import { middlewareList } from './middlewares/middlewareList';
 
 export async function middleware(req: NextRequest) {
 
-    const session = await verifySession();
-    if (!session && req.nextUrl.pathname.startsWith('/admin')) {
-        return NextResponse.redirect(new URL(`/login`, req.url));
+    let res = NextResponse.next();
+
+    for(const middleware of middlewareList) {
+        const { res: resNext, stop} = await middleware(req, res);
+        if(stop) {
+            return resNext;
+        } else {
+            res = resNext;
+        }
     }
-
-    return NextResponse.next();
-
+    return res;
 }
 
 export const config = {

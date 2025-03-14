@@ -1,5 +1,5 @@
 import { ISignUp } from '@/types';
-import { Document, Schema, model, Model, models} from 'mongoose';
+import { Document, Schema, model, Model, models } from 'mongoose';
 
 export interface UserType extends Document, ISignUp {
     _id: string;
@@ -21,11 +21,16 @@ const UserSchema = new Schema({
     name: {
         type: String,
         required: true,
-    }, role: {
+    },
+    phone: {
+        type: String,
+        required: true,
+    },
+    role: {
         type: String,
         enum: ['user', 'admin'],
         default: 'user',
-    } 
+    }
 },
     {
         timestamps: true,

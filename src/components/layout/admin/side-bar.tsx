@@ -74,6 +74,12 @@ const menuItems: MenuItemType[] = [
         link: '/admin/users',
     },
     {
+        id: 'collaborators',
+        title: 'Cộng tác viên',
+        icon: Users,
+        link: '/admin/collaborators',
+    },
+    {
         id: 'analytics',
         title: 'Phân tích',
         icon: BarChart3,
@@ -151,7 +157,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
                 ref={sidebarRef}
                 className={`fixed left-0 top-0 h-screen bg-gradient-to-br from-[#6a11cb] to-[#2575fc]
  z-50 transition-all duration-300 shadow-xl
-                    ${isExpandMenu ? 'w-50' : 'w-20'} 
+                    ${isExpandMenu ? 'w-55' : 'w-20'} 
                     ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
                     pt-5 flex flex-col`}
             >
