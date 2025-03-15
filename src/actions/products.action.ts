@@ -23,7 +23,7 @@ export const createProduct = async (product: IProductInput) => {
 
         await connectDb();
 
-        let existingProduct = await Product.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct) {
             return { success: false, message: "Slug bị trùng lập" };
@@ -55,7 +55,7 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
         await connectDb();
 
-        let existingProduct = await Product.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct) {
             return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
@@ -130,6 +130,7 @@ export const getAllProducts = async () => {
             .lean()
             .exec();
 
+        console.log(products);
         return JSON.parse(JSON.stringify(products)) as ProductType[]
 
     } catch (error) {

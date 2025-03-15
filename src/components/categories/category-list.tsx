@@ -9,51 +9,112 @@ import { CategoryType } from '@/models/category.model';
 import { CategoryForm } from './category-form';
 import { toast } from 'react-hot-toast'
 import { deleteCategory } from '@/actions/categories.action';
+import { SubcategoryForm } from './subcategory-form';
+
+enum FormType {
+  NONE,
+  CREATE_FORM,
+  UPDATE_FORM,
+  CREATE_SUB_FORM
+}
 
 const CategoryList = ({ data }: { data: CategoryType[] }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType | null>(null);
+  console.log(data);
+  const [modal, setModal] = useState<{
+    isOpen: boolean,
+    selectedCategory: CategoryType | null
+    type: FormType
+  }>({
+    isOpen: false,
+    selectedCategory: null,
+    type: FormType.NONE
+  });
+
+  const handleAddSubcategory = (category: CategoryType) => {
+    setModal({
+      isOpen: true,
+      selectedCategory: category,
+      type: FormType.CREATE_SUB_FORM
+    });
+  };
 
   const handleEdit = (category: CategoryType) => {
-    setSelectedCategory(category);
-    setIsOpen(true);
+    setModal({
+      isOpen: true,
+      selectedCategory: category,
+      type: FormType.UPDATE_FORM
+    });
   };
 
-  const handleDelete = async(category: CategoryType) => {
-      try {
-        const result = await deleteCategory(category._id);
-        if(!result.success){
-          toast.error(result.message || "Đã xảy ra lỗi");
-        }
-        toast.success("Danh mục đã được xóa thành công");
-        
-      } catch (error) {
-        toast.error("Đã xảy ra lỗi khi xóa danh mục");
-        console.error(error);
+  const handleCreate = () => {
+    setModal({
+      isOpen: true,
+      selectedCategory: null,
+      type: FormType.CREATE_FORM
+    })
+  }
+
+  const setIsOpen = (isOpen: boolean) => {
+    setModal((modal) => ({
+      ...modal,
+      isOpen: isOpen
+    }))
+  }
+
+  const handleDelete = async (category: CategoryType) => {
+    try {
+      const result = await deleteCategory(category._id);
+      if (!result.success) {
+        toast.error(result.message || "Đã xảy ra lỗi");
       }
+      toast.success("Danh mục đã được xóa thành công");
+
+    } catch (error) {
+      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      console.error(error);
+    }
   };
+
+  const formBuilder = () => {
+
+    if (!modal.isOpen) return false;
+
+    switch (modal.type) {
+      case FormType.CREATE_FORM:
+        return (
+          <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Thêm Danh Mục"}>
+            <CategoryForm setIsOpen={setIsOpen} />
+          </ModalAction>
+        )
+      case FormType.UPDATE_FORM:
+        return (
+          <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Chỉnh Sửa Danh Mục"}>
+            <CategoryForm initialData={modal.selectedCategory!} setIsOpen={setIsOpen} categoryId={modal.selectedCategory!._id} />
+          </ModalAction>
+        )
+      case FormType.CREATE_SUB_FORM:
+        return (
+          <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Thêm Danh Mục Con"}>
+            <SubcategoryForm setIsOpen={setIsOpen} categoryId={modal.selectedCategory!._id} />
+          </ModalAction>
+        )
+    }
+  }
 
   return (
     <>
       <div className="flex justify-between mb-4">
         <h1 className="text-2xl font-bold">Danh Mục</h1>
-        <Button onClick={() => { setSelectedCategory(null); setIsOpen(true); }}>
+        <Button onClick={() => {
+          handleCreate();
+        }}>
           Thêm Danh Mục
         </Button>
       </div>
-      
-      <DataTable columns={columns(handleEdit, handleDelete)} data={data} />
 
-      <ModalAction isOpen={isOpen} setIsOpen={setIsOpen} title={"Thêm Danh Mục"}>
-        <CategoryForm setIsOpen={setIsOpen} />
-      </ModalAction>
+      <DataTable columns={columns(handleEdit, handleAddSubcategory, handleDelete)} data={data} />
 
-      {selectedCategory && (
-        <ModalAction isOpen={isOpen} setIsOpen={setIsOpen} title={"Chỉnh Sửa Danh Mục"}>
-          <CategoryForm initialData={selectedCategory} setIsOpen={setIsOpen} categoryId={selectedCategory._id} />
-        </ModalAction>
-      )}
-
+      {formBuilder()}
     </>
   );
 };

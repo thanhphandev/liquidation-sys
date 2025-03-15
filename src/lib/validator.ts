@@ -13,8 +13,9 @@ export const PhoneSchema = z
 export const CategoryInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên danh mục phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
-    slug: z.string(),
-    image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
+    slug: z.string().optional(),
+    image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }).or(z.literal("")).optional(),
+    has_parent: z.boolean().default(false)
 })
 
 export const SubcategoryInputSchema = z.object({

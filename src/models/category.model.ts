@@ -1,9 +1,9 @@
-import { ICategoryInput, ISubcategoryInput } from "@/types";
-import { Schema, Document, models, Model, model, Types, } from "mongoose";
+import { ICategoryInput } from "@/types";
+import { Schema, models, Model, model, Types, } from "mongoose";
 
 export interface CategoryType extends ICategoryInput {
     _id: string;
-    subcategories: SubcategoryType[]
+    subcategories: CategoryType[]
 }
 
 const CategorySchema = new Schema({
@@ -17,29 +17,14 @@ const CategorySchema = new Schema({
     },
     image_url: {
         type: String,
-        required: true,
+        required: false,
     },
-    subcategories: [{ type: Types.ObjectId, ref: 'subcategories' }],
+    has_parent: {
+        type: Boolean,
+        require: true,
+        default: false,
+    },
+    subcategories: [{ type: Types.ObjectId, ref: 'Categories' }],
 })
 
-export interface SubcategoryType extends ISubcategoryInput {
-    _id: string;
-}
-
-const SubcategorySchema = new Schema({z
-    name: {
-        type: String,
-        required: true,
-    },
-    slug: {
-        type: String,
-        required: true,
-    },
-    categoryId: {
-        type: String,
-        required: true,
-    },
-})
-
-export const Subcategory = (models.subcategories as Model<SubcategoryType>) || model<SubcategoryType>("subcategories", SubcategorySchema);
-export const Category = (models.categories as Model<CategoryType>) || model<CategoryType>("categories", CategorySchema);
+export const Category = (models.Categories as Model<CategoryType>) || model<CategoryType>("Categories", CategorySchema);

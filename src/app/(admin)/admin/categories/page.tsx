@@ -4,9 +4,10 @@ import CategoryList from '@/components/categories/category-list'
 
 const page = async () => {
   const result = await getAllCategories();
+  console.log(result);
   return (
     <div className="container mx-auto py-10">
-      <CategoryList data={result.data || []} />
+      <CategoryList data={result || []} />
     </div>
   )
 }
