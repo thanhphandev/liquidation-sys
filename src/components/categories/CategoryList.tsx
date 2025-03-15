@@ -1,15 +1,15 @@
 "use client";
 
-import { DataTable } from '@/components/categories/category-table';
+import { DataTable } from '@/components/categories/CategoryTable';
 import { Button } from '@/components/ui/button';
-import { columns } from '@/components/categories/column';
+import { columns } from '@/components/categories/CategoryColumn';
 import React, { useState } from 'react';
 import { ModalAction } from '@/components/widgets/modal-action';
 import { CategoryType } from '@/models/category.model';
-import { CategoryForm } from './category-form';
+import { CategoryForm } from '@/components/categories/CategoryForm';
 import { toast } from 'react-hot-toast'
 import { deleteCategory } from '@/actions/categories.action';
-import { SubcategoryForm } from './subcategory-form';
+import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
 
 enum FormType {
   NONE,

@@ -2,6 +2,7 @@ import { getAllCategories } from '@/actions/categories.action';
 import { getPriorityProducts } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
 import ProductCard from '@/components/products/product-card';
+import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link'
 
@@ -48,7 +49,7 @@ export default async function Home() {
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
                 <img
-                  src={category.image_url}
+                  src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}
                   width={500}
                   height={500}
