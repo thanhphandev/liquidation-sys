@@ -54,4 +54,4 @@ const ProductSchema = new Schema({
     }
 )
 
-export const Product = (models.products as Model<ProductType>) || model<ProductType>("products", ProductSchema)
+export const Product = (models.Products as Model<ProductType>) || model<ProductType>("Products", ProductSchema)
