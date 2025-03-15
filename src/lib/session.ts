@@ -37,6 +37,7 @@ export async function verifySession() {
         const { payload } = await jwtVerify(cookie, key);
         return payload
     } catch (error) {
+        console.log(`❌ Failed to verify session:`, error);
         return null
     }
 }

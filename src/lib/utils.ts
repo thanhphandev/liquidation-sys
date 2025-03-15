@@ -18,3 +18,15 @@ export const generateSlug = (text: string) => {
 export function formatMoney(amount: number): string {
   return amount.toLocaleString("vi-VN", { style: "currency", currency: "VND" });
 }
+
+export function formatDate(dateString: Date, includeTime: boolean = false): string {
+  const date = new Date(dateString);
+  const formattedDate = date.toLocaleDateString('vi-VN');
+
+  if (includeTime) {
+    const formattedTime = date.toLocaleTimeString('vi-VN');
+    return `${formattedDate} ${formattedTime}`;
+  }
+
+  return formattedDate;
+}

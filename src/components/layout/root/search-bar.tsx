@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React from 'react'
 import { ProductType } from '@/models/product.model'
+import Image from 'next/image'
 
 interface SearchBarProps {
     products: ProductType[]
@@ -92,9 +93,11 @@ const SearchBar = ({ products, onClose }: SearchBarProps) => {
                                 className="flex items-center p-3 hover:bg-gray-100 cursor-pointer transition-all"
                                 onClick={() => handleSuggestionClick(product.slug)}
                             >
-                                <img
+                                <Image
                                     src={product.media?.[0] || '/placeholder.jpg'}
                                     alt={product.name}
+                                    width={48}
+                                    height={48}
                                     className="w-12 h-12 object-cover rounded-md mr-3"
                                 />
                                 <div>

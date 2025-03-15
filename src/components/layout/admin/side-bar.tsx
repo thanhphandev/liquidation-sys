@@ -126,7 +126,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
+    }, [setIsMobileMenuOpen]);
 
     useEffect(() => {
         const activeMenu = getActiveMenu();
@@ -143,7 +143,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [pathname]);
+    }, [pathname, setIsMobileMenuOpen]);
 
     return (
         <>

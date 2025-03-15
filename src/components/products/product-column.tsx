@@ -12,6 +12,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CategoryType } from "@/models/category.model";
 
 export const columns: ColumnDef<ProductType>[] = [
     {
@@ -59,7 +60,7 @@ export const columns: ColumnDef<ProductType>[] = [
         accessorKey: "category",
         header: "Danh mục",
         cell: ({ row }) => {
-            const category = row.getValue("category") as any;
+            const category = row.getValue("category") as CategoryType;
             return <div>{category?.name || "Chưa phân loại"}</div>;
         },
     },

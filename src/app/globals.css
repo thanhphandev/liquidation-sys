@@ -44,7 +44,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-primary: #2C3E50;
-  --color-eggshell: #F5F3E7;
+  --color-eggshell: #CA8A04;
   --color-primary-dark: #4d3b37;
   --color-primary-light: #7a6863;
   --color-eggshell-light: #f3f0ee;

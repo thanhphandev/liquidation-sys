@@ -3,10 +3,11 @@
 import { connectDb } from '@/lib/mongodb';
 import { ProductInputSchema } from '@/lib/validator';
 import { Product, ProductType } from '@/models/product.model';
-import { IProductInput } from '@/types';
+import { IProductDetails, IProductInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { getSession } from './auth.action';
+import { Category } from '@/models/category.model';
 
 
 export const createProduct = async (product: IProductInput) => {
@@ -23,7 +24,7 @@ export const createProduct = async (product: IProductInput) => {
 
         await connectDb();
 
-        let existingProduct = await Product.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct) {
             return { success: false, message: "Slug bị trùng lập" };
@@ -55,7 +56,7 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
         await connectDb();
 
-        let existingProduct = await Product.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct) {
             return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
@@ -101,22 +102,45 @@ export const deleteProduct = async (productId: string) => {
     }
 };
 
-export const getProductsByCategory = async (categoryId: string) => {
+export const getProductsByCategory = async (slug: string, limit: number = 6) => {
     try {
        
         await connectDb();
 
-        const products = await Product.find({ category: categoryId })
+        const category = await Category.findOne({ slug }).lean().exec();
+        if (!category) {
+            return [];
+        }
+
+        const products = await Product.find({ category: category._id })
             .populate('category')
             .sort({ createdAt: -1 })
+            .limit(limit)
             .lean()
             .exec();
 
-        return JSON.parse(JSON.stringify(products)) as ProductType[];
+        return JSON.parse(JSON.stringify(products)) as IProductDetails[];
 
     } catch (error) {
         console.log(error);
-        return { success: false, message: "Failed to fetch products by category." };
+        return [];
+    }
+};
+
+export const getProductBySlug = async (slug: string) => {
+    try {
+        await connectDb();
+
+        const product = await Product.findOne({ slug })
+            .populate('category')
+            .lean()
+            .exec();
+
+        return product ? (JSON.parse(JSON.stringify(product)) as IProductDetails) : null;
+
+    } catch (error) {
+        console.error("Failed to get product by slug:", error);
+        return null;
     }
 };
 
@@ -138,17 +162,18 @@ export const getAllProducts = async () => {
     }
 };
 
-export const getPriorityProducts = async () => {
+export const getPriorityProducts = async (limit: number = 6) => {
     try {
         await connectDb();
 
         const products = await Product.find({ priority: true })
             .populate('category')
             .sort({ createdAt: -1 })
+            .limit(limit)
             .lean()
             .exec();
 
-        return JSON.parse(JSON.stringify(products)) as ProductType[];
+        return JSON.parse(JSON.stringify(products)) as IProductDetails[];
 
     } catch (error) {
         console.error("Error fetching products:", error);

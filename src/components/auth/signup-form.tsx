@@ -37,6 +37,7 @@ const SignUpForm = () => {
                 toast.error(result.message);
             }
         } catch (error) {
+            console.log(`❌ Failed to sign up:`, error);
             toast.error("Đã xảy ra lỗi");
         }
     };

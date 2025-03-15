@@ -1,5 +1,5 @@
 import { ICategoryInput, ISubcategoryInput } from "@/types";
-import { Schema, Document, models, Model, model, Types, } from "mongoose";
+import { Schema, models, Model, model, Types, } from "mongoose";
 
 export interface CategoryType extends ICategoryInput {
     _id: string;
@@ -26,7 +26,7 @@ export interface SubcategoryType extends ISubcategoryInput {
     _id: string;
 }
 
-const SubcategorySchema = new Schema({z
+const SubcategorySchema = new Schema({
     name: {
         type: String,
         required: true,

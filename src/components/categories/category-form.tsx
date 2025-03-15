@@ -21,6 +21,12 @@ interface CategoryFormProps {
   setIsOpen: (value: boolean) => void;
 }
 
+type FieldError = {
+  _errors: string[];
+};
+
+type FormErrors = Record<string, FieldError>;
+
 export function CategoryForm({ initialData, categoryId, setIsOpen }: CategoryFormProps) {
   const router = useRouter();
 

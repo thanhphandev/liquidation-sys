@@ -27,7 +27,7 @@ export const ProductInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
     slug: z.string(),
-    price: z.number().int().positive({ message: 'Giá sản phẩm phải là số dương.' }),
+    price: z.number(),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),
     category: z.string({ required_error: 'Danh mục không được để trống.' }),
