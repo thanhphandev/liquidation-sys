@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { CategoryType } from "@/models/category.model";
 import React from "react";
 
@@ -29,7 +29,7 @@ interface DataTableProps {
   data: CategoryType[];
 }
 
-export function DataTable({ columns, data }: DataTableProps) {
+function CategoryTable({ columns, data }: DataTableProps) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
@@ -41,7 +41,6 @@ export function DataTable({ columns, data }: DataTableProps) {
       rowSelection,
     },
     onRowSelectionChange: setRowSelection,
-    getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -82,7 +81,6 @@ export function DataTable({ columns, data }: DataTableProps) {
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                !row.original.has_parent ?
                 <React.Fragment key={row.id}>
                   <TableRow
                     key={row.id}
@@ -96,25 +94,6 @@ export function DataTable({ columns, data }: DataTableProps) {
                       </TableCell>
                     ))}
                   </TableRow>
-                  {row.getIsExpanded() && (
-                    row.subRows.map((subrow) =>
-                      <TableRow
-                        key={subrow.id}
-                        data-state={subrow.getIsSelected() && "selected"}
-                        // onClick={() => subrow.toggleSelected()}
-                        className="cursor-pointer"
-                      >
-                        {subrow.getVisibleCells().map((subcell) => (
-                          <TableCell key={subcell.id}>
-                            {flexRender(subcell.column.columnDef.cell, subcell.getContext())}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    )
-                  )}
-                </React.Fragment>
-                : 
-                <React.Fragment key={row.id}>
                 </React.Fragment>
               ))
             ) : (
@@ -130,3 +109,5 @@ export function DataTable({ columns, data }: DataTableProps) {
     </div>
   );
 }
+
+export default memo(CategoryTable);

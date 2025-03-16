@@ -1,9 +1,9 @@
 "use client";
 
-import { DataTable } from '@/components/categories/CategoryTable';
+import CategoryTable from '@/components/categories/CategoryTable';
 import { Button } from '@/components/ui/button';
 import { columns } from '@/components/categories/CategoryColumn';
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ModalAction } from '@/components/widgets/modal-action';
 import { CategoryType } from '@/models/category.model';
 import { CategoryForm } from '@/components/categories/CategoryForm';
@@ -19,7 +19,6 @@ enum FormType {
 }
 
 const CategoryList = ({ data }: { data: CategoryType[] }) => {
-  console.log(data);
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCategory: CategoryType | null
@@ -30,21 +29,21 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
     type: FormType.NONE
   });
 
-  const handleAddSubcategory = (category: CategoryType) => {
+  const handleAddSubcategory =  useCallback((category: CategoryType) => {
     setModal({
       isOpen: true,
       selectedCategory: category,
       type: FormType.CREATE_SUB_FORM
     });
-  };
+  },[]);
 
-  const handleEdit = (category: CategoryType) => {
+  const handleEdit = useCallback((category: CategoryType) => {
     setModal({
       isOpen: true,
       selectedCategory: category,
       type: FormType.UPDATE_FORM
     });
-  };
+  },[]);
 
   const handleCreate = () => {
     setModal({
@@ -61,7 +60,7 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
     }))
   }
 
-  const handleDelete = async (category: CategoryType) => {
+  const handleDelete = useCallback(async (category: CategoryType) => {
     try {
       const result = await deleteCategory(category._id);
       if (!result.success) {
@@ -73,7 +72,13 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
       toast.error("Đã xảy ra lỗi khi xóa danh mục");
       console.error(error);
     }
-  };
+  },[]);
+
+  const columnsFactory = useMemo(() => columns(handleEdit, handleAddSubcategory, handleDelete), [
+    handleEdit,
+    handleAddSubcategory,
+    handleDelete
+  ])
 
   const formBuilder = () => {
 
@@ -112,7 +117,7 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
         </Button>
       </div>
 
-      <DataTable columns={columns(handleEdit, handleAddSubcategory, handleDelete)} data={data} />
+      <CategoryTable columns={columnsFactory} data={data} />
 
       {formBuilder()}
     </>

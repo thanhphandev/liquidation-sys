@@ -1,4 +1,3 @@
-import React from 'react'
 import { getAllCategories } from '@/actions/categories.action'
 import CategoryList from '@/components/categories/CategoryList'
 
