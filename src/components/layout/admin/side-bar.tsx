@@ -18,7 +18,9 @@ import {
   PlusSquare,
   ChevronLeft
 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { logOutAction } from '@/actions/auth.action';
+import toast from 'react-hot-toast';
 
 type MenuItemType = {
   id: string;
@@ -104,6 +106,16 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
   const [expandedSubMenu, setExpandedSubMenu] = useState<string | null>(null);
   const pathname = usePathname();
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    const result = await logOutAction();
+    if (result.success) {
+      router.push('/login');
+    } else {
+      toast.error(result.message);
+    }
+  }
 
   const toggleSubMenu = (id: string) => {
     setExpandedSubMenu(expandedSubMenu === id ? null : id);
@@ -249,6 +261,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
           <button
             className={`w-full flex items-center p-3 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-colors duration-200
                         ${isExpandMenu ? 'justify-start' : 'justify-center'}`}
+            onClick={() => handleLogout()}
           >
             <LogOut className={`${isExpandMenu ? 'mr-3' : ''}`} size={20} />
             {isExpandMenu && <span>Đăng xuất</span>}
