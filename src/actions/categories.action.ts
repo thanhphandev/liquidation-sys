@@ -146,7 +146,6 @@ export const getAllCategories = async () => {
     try {
         await connectDb();
         const categories = await Category.find({ has_parent: false}).populate("subcategories").lean().exec();
-        console.log(categories)
         return JSON.parse(JSON.stringify(categories)) as CategoryType[]
 
     } catch (error) {

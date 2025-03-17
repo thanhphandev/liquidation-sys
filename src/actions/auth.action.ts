@@ -17,8 +17,8 @@ export const checkBreachedPassword = async (password: string) => {
 
     const data = await response.text();
     const items = data.split("\n");
-    for (let item of items) {
-        let hashSuffix = item.slice(0, 35).toLocaleLowerCase();
+    for (const item of items) {
+        const hashSuffix = item.slice(0, 35).toLocaleLowerCase();
         if (hash === hashPrefix + hashSuffix) {
             return "pwned"
         }

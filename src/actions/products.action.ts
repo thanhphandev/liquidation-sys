@@ -130,7 +130,6 @@ export const getAllProducts = async () => {
             .lean()
             .exec();
 
-        console.log(products);
         return JSON.parse(JSON.stringify(products)) as ProductType[]
 
     } catch (error) {

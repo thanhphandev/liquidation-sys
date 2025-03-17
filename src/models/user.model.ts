@@ -1,11 +1,11 @@
-import { ISignUp } from '@/types';
-import { Document, Schema, model, Model, models} from 'mongoose';
+import { IUserInput } from '@/types';
+import { Document, Schema, model, Model, models } from 'mongoose';
 
-export interface UserType extends Document, ISignUp {
+export interface UserType extends Document, IUserInput {
     _id: string;
-    role: string;
     createAt: Date;
     updateAt: Date;
+    collaboratorCode: string;
 }
 
 const UserSchema = new Schema({
@@ -21,15 +21,24 @@ const UserSchema = new Schema({
     name: {
         type: String,
         required: true,
-    }, role: {
+    },
+    phone: {
         type: String,
-        enum: ['user', 'admin'],
+        required: false,
+    },
+    role: {
+        type: String,
+        enum: ['user', 'admin', 'collaborator'],
         default: 'user',
-    } 
+    },
+    collaboratorCode: {
+        type: String,
+        require: false
+    }
 },
     {
         timestamps: true,
     }
 )
 
-export const User = (models.users as Model<UserType>) || model<UserType>("users", UserSchema)
+export const User = (models.Users as Model<UserType>) || model<UserType>("Users", UserSchema)
