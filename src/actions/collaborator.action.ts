@@ -3,7 +3,7 @@
 import { connectDb } from "@/lib/mongodb";
 import { CollaboratorInputSchema, CollaboratorUpdateSchema } from "@/lib/validator";
 import { User } from "@/models/user.model";
-import { ICollaboratorInput } from "@/types";
+import { ICollaborator, ICollaboratorInput, ICollaboratorUpdate } from "@/types";
 import { checkBreachedPassword, getSession, hashPassword } from "./auth.action";
 import { ZodError } from "zod";
 import { revalidatePath } from "next/cache";
@@ -66,7 +66,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
 //WARN: Nguy cơ bảo mật
 // Tham số updatedData có thể chứa nhiều value hơn cần thiết, có nguy cơ bị lợi dụng truyền vào những field
 // nguy hiểm như password, role. Cần xem xét để sửa.
-export const updateCollaborator = async (_id: string, updatedData: ICollaboratorInput) => {
+export const updateCollaborator = async (_id: string, updatedData: ICollaboratorUpdate) => {
     try {
 
         const session = await getSession();
@@ -92,7 +92,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
             data: {
                 ...object,
                 password: undefined
-            } as ICollaboratorInput,
+            } as ICollaborator,
         };
 
     } catch (error) {
@@ -113,10 +113,10 @@ export const getAllCollaborators = async () => {
 
         const transformObject = JSON.parse(JSON.stringify(collaborators));
 
-        return transformObject.map((e: ICollaboratorInput) => ({
+        return transformObject.map((e: ICollaborator) => ({
             ...e,
             password: undefined
-        }))  as ICollaboratorInput[] ;
+        }))  as ICollaborator[] ;
 ;
     } catch (error) {
         console.error(`❌ Failed to get all collaborator:`, error);
@@ -142,7 +142,7 @@ export const getCollaboratorById = async (id: string) => {
             data: {
                 ...object,
                 password: undefined
-            } as ICollaboratorInput,
+            } as ICollaborator,
         };
 
     } catch (error) {
@@ -150,4 +150,25 @@ export const getCollaboratorById = async (id: string) => {
         return { success: false, message: "Failed to fetch product by ID." };
     }
 }
+
+export const deleteCollaborator = async (_id: string) => {
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to delete collaborator." };
+        }
+
+        await connectDb();
+
+        await User.findByIdAndDelete(_id);
+
+        revalidatePath("/admin/collaborators");
+
+        return { success: true, message: "Deleted successfully." };
+    } catch (error) {
+        console.error(`❌ Failed to delete collaborator:`, error);
+        return { success: false, message: "Failed to delete collaborator." };
+    }
+}
+
 

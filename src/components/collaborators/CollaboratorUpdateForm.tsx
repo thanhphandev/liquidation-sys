@@ -3,31 +3,31 @@
 import { useForm } from "react-hook-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
-import { CollaboratorInputSchema } from "@/lib/validator";
 import { Button } from "../ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ICollaboratorInput } from "@/types";
+import { ICollaboratorInput, ICollaboratorUpdate } from "@/types";
 import { Check, Loader2 } from "lucide-react";
-import { createCollaborator } from "@/actions/collaborator.action";
+import { updateCollaborator } from "@/actions/collaborator.action";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Input } from "../ui/input";
+import { CollaboratorUpdateSchema } from "@/lib/validator";
 
 const modelName = "cộng tác viên";
 
-export default function CollaboratorUpdateForm({ initialData }: { initialData: ICollaboratorInput }) {
+export default function CollaboratorUpdateForm({ id, initialData }: { id: string, initialData: ICollaboratorInput }) {
 
   const router = useRouter();
 
-  const form = useForm<ICollaboratorInput>({
-    resolver: zodResolver(CollaboratorInputSchema),
+  const form = useForm<ICollaboratorUpdate>({
+    resolver: zodResolver(CollaboratorUpdateSchema),
     defaultValues: initialData
   });
 
 
-  const onSubmit = async (data: ICollaboratorInput) => {
+  const onSubmit = async (data: ICollaboratorUpdate) => {
     try {
-      const result = await createCollaborator(data);
+      const result = await updateCollaborator(id, data);
 
       if (result.success) {
         toast.success(`Cập nhật ${modelName} thành công`);

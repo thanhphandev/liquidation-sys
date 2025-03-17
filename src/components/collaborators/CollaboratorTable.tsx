@@ -19,11 +19,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useState } from "react";
-import { IUser } from "@/types";
+import { ICollaborator } from "@/types";
 
 interface CollaboratorTableProps {
-  columns: ColumnDef<IUser>[];
-  data: IUser[];
+  columns: ColumnDef<ICollaborator>[];
+  data: ICollaborator[];
 }
 
 export default function CollaboratorTable({ columns, data }: CollaboratorTableProps) {

@@ -1,11 +1,10 @@
+import UserCreateForm from "@/components/users/UserCreateForm";
 
-export default async function Page({ searchParams }: {
-  searchParams: Promise<{ role: string }>
-}) {
-  const { role } = (await searchParams);
+export default async function Page() {
+
   return (
     <div>
-      {role}
+      <UserCreateForm />
     </div>
   )
 }

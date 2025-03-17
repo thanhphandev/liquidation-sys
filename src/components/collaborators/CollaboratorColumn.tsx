@@ -3,12 +3,12 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { IUser } from "@/types";
+import { ICollaborator } from "@/types";
 
 const CollaboratorColumn = (
-  handleDelete: (collaborator: IUser) => void,
-  handleEdit: (collaborator: IUser) => void
-): ColumnDef<IUser>[] => [
+  handleDelete: (collaborator: ICollaborator) => void,
+  handleEdit: (collaborator: ICollaborator) => void
+): ColumnDef<ICollaborator>[] => [
   {
     accessorKey: "name",
     header: "Tên cộng tác viên",

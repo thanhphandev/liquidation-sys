@@ -133,8 +133,8 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
               </svg>
-              <h3 className='font-bold text-2xl'>Bạn muốn xóa danh mục {modal.selectedCategory?.name}</h3>
-              <p>Hành động này sẽ không thể khôi phục</p>
+              <h3 className='font-bold text-2xl'>Bạn muốn xóa danh mục {modal.selectedCategory?.name}?</h3>
+              <p>Lưu ý hành động này sẽ không thể khôi phục</p>
               <div className='flex flex-row gap-2 justify-center'>
                 <Button onClick={() => confirmDelete()}>
                   Xác nhận

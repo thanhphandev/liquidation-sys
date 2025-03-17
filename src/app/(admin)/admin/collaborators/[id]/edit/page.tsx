@@ -16,7 +16,7 @@ export default async function Page({
 
   return (
     <div>
-      <CollaboratorUpdateForm initialData={result.data} />
+      <CollaboratorUpdateForm id={id} initialData={result.data} />
     </div>
   )
 }

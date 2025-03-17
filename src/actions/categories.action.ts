@@ -123,7 +123,7 @@ export const deleteCategory = async (_id: string) => {
     try {
         const session = await getSession();
         if (!session) {
-            return { success: false, message: "You must be logged in to create a category." };
+            return { success: false, message: "You must be logged in to delete a category." };
         }
 
         await connectDb();

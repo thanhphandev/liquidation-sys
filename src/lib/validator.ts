@@ -42,7 +42,11 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-})
+    confirmPassword: z.string(),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+    message: "Nhập lại mật khẩu chưa chính xác",
+    path: ["confirmPassword"]
+});
 
 export const BannerInputSchema = z.object({
     title: z.string().min(3, { message: 'Tiêu đề phải có ít nhất 3 ký tự.' }),
