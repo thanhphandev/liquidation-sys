@@ -20,7 +20,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 interface ModalActionProps {
   children: React.ReactNode;
   isOpen: boolean;
-  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>
+  setIsOpen: ((open: boolean) => void)
   title: string;
   description?: string;
 }

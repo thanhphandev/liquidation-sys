@@ -5,9 +5,9 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  // getPaginationRowModel,
   getSortedRowModel,
   getFilteredRowModel,
+  getExpandedRowModel,
   RowSelectionState,
 } from "@tanstack/react-table";
 
@@ -20,15 +20,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { CategoryType } from "@/models/category.model";
+import React from "react";
 
 interface DataTableProps {
   columns: ColumnDef<CategoryType>[];
   data: CategoryType[];
 }
 
-export function DataTable({ columns, data }: DataTableProps) {
+function CategoryTable({ columns, data }: DataTableProps) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
@@ -42,7 +43,9 @@ export function DataTable({ columns, data }: DataTableProps) {
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getSubRows: (originalRow: CategoryType) => originalRow.subcategories
   });
 
   return (
@@ -78,18 +81,20 @@ export function DataTable({ columns, data }: DataTableProps) {
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  onClick={() => row.toggleSelected()}
-                  className="cursor-pointer"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    // onClick={() => row.toggleSelected()}
+                    className="cursor-pointer"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </React.Fragment>
               ))
             ) : (
               <TableRow>
@@ -104,3 +109,5 @@ export function DataTable({ columns, data }: DataTableProps) {
     </div>
   );
 }
+
+export default memo(CategoryTable);

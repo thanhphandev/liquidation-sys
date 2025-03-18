@@ -13,6 +13,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { loginAction } from '@/actions/auth.action';
 import { useRouter } from 'next/navigation';
+import { InputPassword } from '../ui/input-password';
 
 const LoginForm = () => {
   const router = useRouter();
@@ -34,8 +35,7 @@ const LoginForm = () => {
         toast.success("Đăng nhập tài khoản thành công");
         router.push("/admin/dashboard");
       }
-
-    } catch (error) {
+    } catch {
       console.log(`❌ Failed to login:`, error);
       toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
     }
@@ -73,7 +73,7 @@ const LoginForm = () => {
                 <FormItem>
                   <FormLabel>Mật khẩu</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="********" {...field} />
+                    <InputPassword placeholder="********" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

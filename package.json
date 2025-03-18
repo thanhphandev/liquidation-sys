@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "setup-env": "node setupEnvVar.mjs",
+    "jwt-key": "node setupJwtKey.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",

@@ -6,13 +6,14 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
+import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
 export default async function Home() {
   const newProducts = await getPriorityProducts();
   const categories = await getAllCategories();
   const categoryData = await Promise.all(
     categories.map(async category => {
-      const { products, total } = await getProductsByCategory(category.slug, 1, 6);
+      const { products, total } = await getProductsByCategory(category.slug ? category.slug : "", 1, 6);
       return { category, products, total };
     })
   );
@@ -46,7 +47,7 @@ export default async function Home() {
             </Link>
           </div>
           <CategoryProductList
-            categorySlug={category.slug}
+            categorySlug={category.slug ? category.slug : ""}
             initialProducts={products}
             total={total}
           />
@@ -65,7 +66,7 @@ export default async function Home() {
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
                 <img
-                  src={category.image_url}
+                  src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}
                   width={500}
                   height={500}

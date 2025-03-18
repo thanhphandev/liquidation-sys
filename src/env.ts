@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 export const envSchema = z.object({
-    MONGO_URI: z.string(),
+    MONGO_URI: z.string().nonempty(),
     NODE_ENV: z.enum(["development", "production", "test"]),
-    AUTH_JWT: z.string(),
+    AUTH_JWT: z.string().nonempty(),
     CLOUDINARY_CLOUD_NAME: z.string(),
     CLOUDINARY_API_KEY: z.string(),
     CLOUDINARY_API_SECRET: z.string(),

@@ -1,27 +1,36 @@
 "use client";
-
-import { CategoryType } from "@/models/category.model";
 import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ICollaborator } from "@/types";
 import Image from "next/image";
 
-export const columns = (
-  handleEdit: (category: CategoryType) => void,
-  handleDelete: (category: CategoryType) => void
-): ColumnDef<CategoryType>[] => [
+const CollaboratorColumn = (
+  handleDelete: (collaborator: ICollaborator) => void,
+  handleEdit: (collaborator: ICollaborator) => void
+): ColumnDef<ICollaborator>[] => [
   {
     accessorKey: "name",
-    header: "Tên danh mục",
+    header: "Tên cộng tác viên",
     cell: ({ row }) => <span>{row.getValue("name")}</span>,
   },
   {
-    accessorKey: "slug",
-    header: "Slug",
-    cell: ({ row }) => <span>{row.getValue("slug")}</span>,
+    accessorKey: "email",
+    header: "Email",
+    cell: ({ row }) => <span>{row.getValue("email")}</span>,
   },
   {
+    accessorKey: "phone",
+    header: "Số điện thoại",
+    cell: ({ row }) => <span>{row.getValue("phone")}</span>,
+  },
+  {
+    accessorKey: "collaboratorCode",
+    header: "Mã cộng tác viên",
+    cell: ({ row }) => <span>{row.getValue("collaboratorCode")}</span>,
+  },
+    {
     accessorKey: "image_url",
     header: "Ảnh",
     cell: ({ row }) => (
@@ -39,7 +48,9 @@ export const columns = (
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem onClick={() => handleEdit(row.original)}>Sửa</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => handleEdit(row.original)}>
+              Chỉnh sửa
+          </DropdownMenuItem>
           <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
             Xóa
           </DropdownMenuItem>
@@ -48,3 +59,5 @@ export const columns = (
     ),
   },
 ];
+
+export default CollaboratorColumn;

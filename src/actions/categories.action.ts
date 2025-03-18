@@ -9,111 +9,158 @@ import { ZodError } from 'zod';
 import { getSession } from './auth.action';
 
 export const createCategory = async (category: ICategoryInput) => {
-  try {
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
 
-    const session = await getSession();
-    if (!session) {
-      return { success: false, message: "You must be logged in to create a category." };
+        const validation = CategoryInputSchema.safeParse(category);
+        if (!validation.success) {
+            return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+        }
+
+        await connectDb();
+
+        const existingCategory = await Category.findOne({ name: category.name }).lean();
+        if (existingCategory) {
+            return { success: false, message: "Category already exists." };
+        }
+
+        const newCategory = await Category.create(category);
+
+        return { success: true, message: 'create category successful', data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
+    } catch (error) {
+        console.error(`❌ Failed to create category:`, error);
+
+        if (error instanceof ZodError) {
+            return { success: false, message: "Validation error.", errors: error.format() };
+        }
+        revalidatePath('/admin/categories');
+
+        return { success: false, message: "Failed to create category." };
     }
+};
+export const createSubcategory = async (parentCategoryId: string, category: ICategoryInput) => {
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
 
-    const validation = CategoryInputSchema.safeParse(category);
-    if (!validation.success) {
-      return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+        const validation = CategoryInputSchema.safeParse(category);
+        if (!validation.success) {
+            return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+        }
+
+        await connectDb();
+
+        const existingCategory = await Category.findOne({ name: category.name }).lean();
+        if (existingCategory) {
+            return { success: false, message: "Category already exists." };
+        }
+
+        category.has_parent = true;
+
+        const newCategory = await Category.create(category);
+
+        await Category.findByIdAndUpdate(parentCategoryId, { $push: { subcategories: newCategory._id } })
+
+        return { success: true, message: 'create category successful', data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
+    } catch (error) {
+        console.error(`❌ Failed to create category:`, error);
+
+        if (error instanceof ZodError) {
+            return { success: false, message: "Validation error.", errors: error.format() };
+        }
+        revalidatePath('/admin/categories');
+
+        return { success: false, message: "Failed to create category." };
     }
-
-    await connectDb();
-
-    const existingCategory = await Category.findOne({ name: category.name }).lean();
-    if (existingCategory) {
-      return { success: false, message: "Category already exists." };
-    }
-
-    const newCategory = await Category.create(category);
-
-    return { success: true, message: 'create category successful', data: JSON.parse(JSON.stringify(newCategory)) as CategoryType };
-  } catch (error) {
-    console.error(`❌ Failed to create category:`, error);
-
-    if (error instanceof ZodError) {
-      return { success: false, message: "Validation error.", errors: error.format() };
-    }
-    revalidatePath('/admin/categories');
-
-    return { success: false, message: "Failed to create category." };
-  }
 };
 
 
 export const updateCategory = async (_id: string, updatedData: ICategoryInput) => {
-  try {
+    try {
 
-    const session = await getSession();
-    if (!session) {
-      return { success: false, message: "You must be logged in to create a category." };
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to create a category." };
+        }
+
+        const validation = CategoryInputSchema.safeParse(updatedData);
+        if (!validation.success) {
+            return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+        }
+
+        await connectDb();
+
+        const existingCategory = await Category.findById(_id);
+        if (!existingCategory) {
+            return { success: false, message: "Category not found." };
+        }
+
+        // Cập nhật danh mục
+        const updatedCategory = await Category.findByIdAndUpdate(_id, updatedData, { new: true });
+
+        // Xóa cache trang admin categories để cập nhật dữ liệu
+        revalidatePath("/admin/categories");
+
+        return { success: true, data: JSON.parse(JSON.stringify(updatedCategory)) as CategoryType };
+    } catch (error) {
+        console.error(`❌ Failed to update category:`, error);
+
+        if (error instanceof ZodError) {
+            return { success: false, message: "Validation error.", errors: error.format() };
+        }
+
+        return { success: false, message: "Failed to update category." };
     }
-
-    const validation = CategoryInputSchema.safeParse(updatedData);
-    if (!validation.success) {
-      return { success: false, message: "Invalid category data.", errors: validation.error.format() };
-    }
-
-    await connectDb();
-
-    const existingCategory = await Category.findById(_id);
-    if (!existingCategory) {
-      return { success: false, message: "Category not found." };
-    }
-
-    // Cập nhật danh mục
-    const updatedCategory = await Category.findByIdAndUpdate(_id, updatedData, { new: true });
-
-    // Xóa cache trang admin categories để cập nhật dữ liệu
-    revalidatePath("/admin/categories");
-
-    return { success: true, data: JSON.parse(JSON.stringify(updatedCategory)) as CategoryType };
-  } catch (error) {
-    console.error(`❌ Failed to update category:`, error);
-
-    if (error instanceof ZodError) {
-      return { success: false, message: "Validation error.", errors: error.format() };
-    }
-
-    return { success: false, message: "Failed to update category." };
-  }
 };
 
 
 export const deleteCategory = async (_id: string) => {
-  try {
-    const session = await getSession();
-    if (!session) {
-      return { success: false, message: "You must be logged in to create a category." };
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to delete a category." };
+        }
+
+        await connectDb();
+
+        const existingCategory = await Category.findById(_id);
+        if (!existingCategory) {
+            return { success: false, message: "Category not found." };
+        }
+
+        await Category.findByIdAndDelete(_id);
+        revalidatePath("/admin/categories");
+        return { success: true, message: "Category deleted successfully." };
+    } catch (error) {
+        console.error(`❌ Failed to delete category:`, error);
+        return { success: false, message: "Failed to delete category." };
     }
-
-    await connectDb();
-
-    const existingCategory = await Category.findById(_id);
-    if (!existingCategory) {
-      return { success: false, message: "Category not found." };
-    }
-
-    await Category.findByIdAndDelete(_id);
-    revalidatePath("/admin/categories");
-    return { success: true, message: "Category deleted successfully." };
-  } catch (error) {
-    console.error(`❌ Failed to delete category:`, error);
-    return { success: false, message: "Failed to delete category." };
-  }
 }
 
-export const getAllCategories = async () => {
-  try {
-    await connectDb();
-    const categories = await Category.find().lean();
-    return JSON.parse(JSON.stringify(categories)) as CategoryType[]
+export const getAllParentCategories = async () => {
+    try {
+        await connectDb();
+        const categories = await Category.find({ has_parent: false}).populate("subcategories").lean().exec();
+        return JSON.parse(JSON.stringify(categories)) as CategoryType[]
 
-  } catch (error) {
-    console.error(`❌ Failed to get all categories:`, error);
-    return [];
-  }
+    } catch (error) {
+        console.error(`❌ Failed to get all categories:`, error);
+        return [];
+    }
+}
+export const getAllCategories = async () => {
+    try {
+        await connectDb();
+        const categories = await Category.find().lean().exec();
+        return JSON.parse(JSON.stringify(categories)) as CategoryType[]
+
+    } catch (error) {
+        console.error(`❌ Failed to get all categories:`, error);
+        return [];
+    }
 }

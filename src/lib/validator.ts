@@ -13,14 +13,9 @@ export const PhoneSchema = z
 export const CategoryInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên danh mục phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
-    slug: z.string(),
-    image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
-})
-
-export const SubcategoryInputSchema = z.object({
-    name: z.string().min(3, { message: 'Tên danh mục phụ phải có ít nhất 3 ký tự.' }),
-    slug: z.string(),
-    categoryId: z.string(),
+    slug: z.string().optional(),
+    image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }).or(z.literal("")).optional(),
+    has_parent: z.boolean().default(false)
 })
 
 export const ProductInputSchema = z.object({
@@ -47,7 +42,11 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-})
+    confirmPassword: z.string(),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+    message: "Nhập lại mật khẩu chưa chính xác",
+    path: ["confirmPassword"]
+});
 
 export const BannerInputSchema = z.object({
     title: z.string().min(3, { message: 'Tiêu đề phải có ít nhất 3 ký tự.' }),
@@ -56,6 +55,30 @@ export const BannerInputSchema = z.object({
     link: z.string({ message: 'Địa chỉ liên kết không hợp lệ.' }),
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
+
+export const RoleSchema = z.enum(['user', 'admin', 'collaborator']);
+
+export const UserInputSchema = z.object({
+    email: Email,
+    password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
+    phone: PhoneSchema,
+    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    role: RoleSchema,
+});
+
+export const UserUpdateSchema = UserInputSchema.omit({ password: true });
+
+export const CollaboratorInputSchema = UserInputSchema.extend({
+    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
+        .optional(),
+});
+
+export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
+    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
+        .optional(),
+}).omit({ role: true });
 
 export const OrderInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),

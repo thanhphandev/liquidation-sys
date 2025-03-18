@@ -36,11 +36,14 @@ yarn install
 ```
 
 ### 3️⃣ Cấu Hình Biến Môi Trường
-Tạo file `.env` và thêm các thông tin sau:
-```env
-DATABASE_URL=your_database_url
-NEXT_PUBLIC_API_URL=your_api_url
-JWT_SECRET=your_secret_key
+Chạy lệnh sau để tạo file `.env` mới, sau đó điền thông tin còn thiếu vào `.env`
+```bash
+npm run setup-env
+```
+
+Hoặc nếu thư mục dự án đã có sẵn `.env`, chạy lệnh sau để generate jwt-key
+```bash
+npm run jwt-key 
 ```
 
 ### 4️⃣ Chạy Ứng Dụng
