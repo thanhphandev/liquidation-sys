@@ -9,12 +9,14 @@ import { toast } from 'react-hot-toast'
 import ProductGallery from './product-gallery'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useCartStore } from '@/stores/cart-store'
 
 interface IProductDetailsProps {
   product: IProductDetails
 }
 
 const ProductDetails = ({ product }: IProductDetailsProps) => {
+  const { addToCart } = useCartStore();
   const [quantity, setQuantity] = useState(1)
   const router = useRouter()
 
@@ -25,13 +27,37 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     }
   }
 
+  const handleCheckout = () => {
+    if (product.quantity === 0) {
+      toast.error('Sản phẩm đã hết hàng')
+      return;
+    }
+    addToCart({
+      _id: product._id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      quantity,
+      image: product.media[0]
+    })
+    router.push('/checkout')
+  }
+
   const handleAddToCart = () => {
     if (quantity > product.quantity) {
       toast.error(`Chỉ còn ${product.quantity} sản phẩm trong kho`)
       return;
     }
-    // TODO: Implement add to cart functionality
-    toast.success(`Adding ${quantity} of ${product.name} to cart`)
+    const cartProductData = {
+      _id: product._id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      quantity,
+      image: product.media[0]
+    }
+    addToCart(cartProductData)
+    toast.success('Đã thêm sản phẩm vào giỏ hàng')
   }
 
   const handleShareProduct = () => {
@@ -123,6 +149,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                     className="w-16 text-center border-y border-gray-300 py-1"
                   />
                   <button
+                    disabled={quantity >= product.quantity}
                     onClick={() => setQuantity(quantity + 1)}
                     className="bg-gray-100 px-3 py-1 rounded-r border border-gray-300"
                   >
@@ -133,46 +160,41 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
               </div>
 
               {/* Redesigned action buttons */}
-              <div className="flex flex-col space-y-3">
-                {/* Main Buy Now button */}
+              {product.quantity > 0 ? <div className="flex flex-col space-y-4">
+                {/* Main Buy Now button - Elegant gradient */}
                 <button
-                  onClick={() => router.push('/checkout')}
-                  className="bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-bold text-lg transition-all duration-200 flex items-center justify-center shadow-md"
+                  onClick={handleCheckout}
+                  className="bg-gradient-to-r from-red-500 to-rose-600 text-white py-3 px-4 rounded-lg font-bold text-lg transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl disabled:opacity-50 hover:scale-[1.02]"
                   disabled={product.quantity === 0}
                 >
                   <ShoppingBag className="h-5 w-5 mr-2" />
                   Mua Ngay
                 </button>
 
-                {/* Secondary buttons row */}
-                <div className="grid grid-cols-2 gap-3">
+                {/* Secondary buttons row with elegant gradients */}
+                <div className="grid grid-cols-2 gap-4">
                   <button
                     onClick={handleAddToCart}
                     disabled={product.quantity === 0}
-                    className="bg-primary hover:bg-primary-dark text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-200 disabled:opacity-50"
+                    className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-300 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-[1.02]"
                   >
                     <ShoppingBag className="h-5 w-5" />
                     <span>Thêm Vào Giỏ</span>
                   </button>
 
                   <button
-                    onClick={() => window.open(`tel:0974 059 437}`)}
-                    className="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-200"
+                    onClick={() => window.open(`tel:0974 059 437`)}
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02]"
                   >
                     <Phone className="h-5 w-5" />
                     <span>Gọi Ngay</span>
                   </button>
                 </div>
-
-                {/* Share button */}
-                {/* <button
-                  onClick={handleShareProduct}
-                  className="border border-gray-300 bg-white hover:bg-gray-50 py-2 px-4 rounded-md flex items-center justify-center transition-all duration-200"
-                >
-                  <Share2 className="h-5 w-5 mr-2" />
-                  <span>Chia sẻ sản phẩm</span>
-                </button> */}
-              </div>
+              </div> : (
+                <div className="bg-red-100 text-center text-red-800 p-2 rounded-md">
+                  Sản phẩm đã hết hàng
+                </div>
+              )}
             </div>
           </div>
         </div>

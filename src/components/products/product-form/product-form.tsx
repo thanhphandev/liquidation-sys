@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useDropzone } from "react-dropzone";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { Check, ImagePlus, Loader2, Trash2, Upload, Play, Pause } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 
 // UI Components
 import { Button } from "@/components/ui/button";

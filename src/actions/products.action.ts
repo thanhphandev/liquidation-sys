@@ -160,7 +160,7 @@ export const getAllProducts = async (limit?: number) => {
             query = query.limit(limit);
         }
 
-        const products = await query.exec(); 
+        const products = await query.exec();
 
         return JSON.parse(JSON.stringify(products)) as IProductDetails[];
 
@@ -192,20 +192,41 @@ export const getPriorityProducts = async (limit: number = 6) => {
 
 export const getProductById = async (productId: string) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(productId)) {
-            return { success: false, message: "Invalid product ID." };
-        }
-
         await connectDb();
 
         const product = await Product.findById(productId)
             .lean()
             .exec();
 
-        return { success: true, data: JSON.parse(JSON.stringify(product)) as ProductType };
+        return JSON.parse(JSON.stringify(product)) as ProductType;
 
     } catch (error) {
         console.log(error);
-        return { success: false, message: "Failed to fetch product by ID." };
+        return null;
     }
 }
+
+export const updateProductQuantity = async (productId: string, quantity: number) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: "Invalid product ID." };
+        }
+
+        await connectDb();
+
+        const product = await Product.findByIdAndUpdate(
+            productId,
+            { quantity },
+            { new: true }
+        ).lean();
+
+        if (!product) {
+            return { success: false, message: "Product not found." };
+        }
+
+        return { success: true, data: JSON.parse(JSON.stringify(product)) as ProductType };
+    } catch (error) {
+        console.error(error);
+        return { success: false, message: "Failed to update product quantity." };
+    }
+};

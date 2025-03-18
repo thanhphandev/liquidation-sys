@@ -8,14 +8,16 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
 import { getAllProducts } from '@/actions/products.action';
-import type { ProductType } from '@/models/product.model';
+import type { IProductDetails } from '@/types';
+import { useCartStore } from '@/stores/cart-store'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
-    const [products, setProducts] = useState<ProductType[]>([]);
+    const [products, setProducts] = useState<IProductDetails[]>([]);
+    const { cartProducts } = useCartStore();
     const pathname = usePathname();
 
     const categories: CategoryType[] = [
@@ -78,6 +80,8 @@ const Header = () => {
             ]
         }
     ];
+
+    const cartNotification = cartProducts.reduce((acc, item) => acc + item.quantity, 0);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -217,17 +221,12 @@ const Header = () => {
                         <Link
                             href="/checkout"
                             className={cn(
-                                "p-2 rounded-full text-primary hover:bg-gray-100 transition-colors relative flex flex-col items-center",
-                                pathname === "/checkout" && "bg-gray-100"
-                            )}
+                                "p-2 rounded-full text-primary hover:bg-gray-100 transition-colors relative flex flex-col items-center")}
                             aria-label="Giỏ hàng"
                         >
                             <ShoppingBag className={"text-primary"} size={20} />
                             <span className='text-sm'>Giỏ hàng</span>
-                            {/* {
-                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
-
-                            } */}
+                            {cartNotification > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{cartNotification}</span>}
                         </Link>
                         <button
                             className="md:hidden p-2 rounded-full hover:bg-gray-100 transition-colors"

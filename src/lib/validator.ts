@@ -79,3 +79,14 @@ export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
         .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
         .optional(),
 }).omit({ role: true });
+
+export const OrderInputSchema = z.object({
+    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    email: Email.optional().or(z.literal("")),
+    phone: PhoneSchema,
+    province: z.string().min(1, { message: 'Vui lòng chọn Tỉnh/Thành phố.' }),
+    district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
+    address: z.string().optional(),
+    note: z.string().optional(),
+    referralCode: z.string().optional(),
+});
