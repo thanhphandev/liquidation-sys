@@ -17,11 +17,17 @@ export const CategoryInputSchema = z.object({
     image_url: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }),
 })
 
+export const SubcategoryInputSchema = z.object({
+    name: z.string().min(3, { message: 'Tên danh mục phụ phải có ít nhất 3 ký tự.' }),
+    slug: z.string(),
+    categoryId: z.string(),
+})
+
 export const ProductInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
     slug: z.string(),
-    price: z.number().int().positive({ message: 'Giá sản phẩm phải là số dương.' }),
+    price: z.number(),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),
     category: z.string({ required_error: 'Danh mục không được để trống.' }),
@@ -50,3 +56,14 @@ export const BannerInputSchema = z.object({
     link: z.string({ message: 'Địa chỉ liên kết không hợp lệ.' }),
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
+
+export const OrderInputSchema = z.object({
+    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    email: Email.optional().or(z.literal("")),
+    phone: PhoneSchema,
+    province: z.string().min(1, { message: 'Vui lòng chọn Tỉnh/Thành phố.' }),
+    district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
+    address: z.string().optional(),
+    note: z.string().optional(),
+    referralCode: z.string().optional(),
+});

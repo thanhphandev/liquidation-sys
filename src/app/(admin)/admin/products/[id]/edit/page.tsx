@@ -13,15 +13,15 @@ const Page = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return; // Tránh lỗi nếu `id` chưa có
+    if (!id) return;
 
     const fetcher = async () => {
-      const response = await getProductById(id as string);
+      const data = await getProductById(id as string);
 
-      if (!response?.success) {
+      if (!data) {
         notFound()
       } else {
-        setProduct(response.data);
+        setProduct(data);
       }
       setLoading(false);
     };

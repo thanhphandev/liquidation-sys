@@ -110,10 +110,10 @@ export const getAllCategories = async () => {
   try {
     await connectDb();
     const categories = await Category.find().lean();
-    return { success: true, data: JSON.parse(JSON.stringify(categories)) as CategoryType[] }
+    return JSON.parse(JSON.stringify(categories)) as CategoryType[]
 
   } catch (error) {
     console.error(`❌ Failed to get all categories:`, error);
-    return { success: false, message: "Failed to get all categories." };
+    return [];
   }
 }

@@ -5,7 +5,7 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  getPaginationRowModel,
+  // getPaginationRowModel,
   getSortedRowModel,
   getFilteredRowModel,
   RowSelectionState,

@@ -36,6 +36,7 @@ const LoginForm = () => {
       }
 
     } catch (error) {
+      console.log(`❌ Failed to login:`, error);
       toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
     }
   };

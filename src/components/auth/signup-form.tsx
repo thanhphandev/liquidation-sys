@@ -27,7 +27,7 @@ const SignUpForm = () => {
         },
     });
 
-    const onSubmit = async(values: ISignUp) => {
+    const onSubmit = async (values: ISignUp) => {
         try {
             const result = await signUpAction(values);
             if (result.success) {
@@ -37,6 +37,7 @@ const SignUpForm = () => {
                 toast.error(result.message);
             }
         } catch (error) {
+            console.log(`❌ Failed to sign up:`, error);
             toast.error("Đã xảy ra lỗi");
         }
     };
@@ -111,8 +112,8 @@ const SignUpForm = () => {
                             )}
                         />
 
-                        <Button type="submit" className="w-full">
-                            Đăng ký
+                        <Button disabled={form.formState.isSubmitting} type="submit" className="w-full">
+                            {form.formState.isSubmitting ? "Đang xử lý..." : "Đăng ký"}
                         </Button>
 
                         <div className="text-center mt-4">

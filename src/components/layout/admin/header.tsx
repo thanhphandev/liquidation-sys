@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu, X, User, LogOut, Bell, Settings } from 'lucide-react';
-import Image from 'next/image';
+import { Menu, User, LogOut, Bell, Settings } from 'lucide-react';
 
 interface HeaderProps {
     toggleSidebar: () => void;

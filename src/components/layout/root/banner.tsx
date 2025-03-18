@@ -57,7 +57,7 @@ const Banner = () => {
                             <p className="mb-6 text-white/90 text-lg">{banner.description}</p>
                             <Link
                                 href={banner.link}
-                                className="px-6 py-3 bg-white text-primary hover:bg-gray-200 rounded-md transition-colors font-medium inline-flex items-center"
+                                className="px-3 py-2 md:px-6 md:py-3 bg-white text-primary hover:bg-gray-200 rounded-md transition-colors font-medium inline-flex items-center"
                             >
                                 {banner.buttonText}
                                 <ArrowRight className="ml-2" />

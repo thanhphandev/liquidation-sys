@@ -5,6 +5,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export const columns = (
   handleEdit: (category: CategoryType) => void,
@@ -24,7 +25,7 @@ export const columns = (
     accessorKey: "image_url",
     header: "Ảnh",
     cell: ({ row }) => (
-      <img src={row.getValue("image_url")} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
+      <Image src={row.getValue("image_url")} width={150} height={150} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
     ),
   },
   {

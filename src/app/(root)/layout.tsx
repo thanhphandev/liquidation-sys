@@ -1,11 +1,13 @@
-import Banner from '@/components/layout/app/banner'
+import Footer from '@/components/layout/root/footer'
+import Header from '@/components/layout/root/header'
 import React from 'react'
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div>
-        <Banner />
-        {children}
+      <Header />
+      {children}
+      <Footer />
     </div>
   )
 }
