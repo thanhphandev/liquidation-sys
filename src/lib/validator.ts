@@ -65,4 +65,5 @@ export const OrderInputSchema = z.object({
     district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
     address: z.string().optional(),
     note: z.string().optional(),
+    referralCode: z.string().optional(),
 });

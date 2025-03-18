@@ -3,24 +3,43 @@
 import { OrderInputSchema } from "@/lib/validator"
 import { Order } from "@/models/order.model"
 import { ICartProduct, IOrderDetails, IOrderInput } from "@/types"
+import { v4 as uuidv4 } from 'uuid';
 
-export const createOrder = async (order: IOrderInput, items: ICartProduct[], totalPrice: number) => {
+export const createOrder = async (
+    order: IOrderInput, 
+    items: ICartProduct[], 
+    totalPrice: number, 
+) => {
     try {
-        const validation = OrderInputSchema.safeParse(order)
+        const validation = OrderInputSchema.safeParse(order);
         if (!validation.success) {
-            return { success: false, message: "Invalid order data.", errors: validation.error.format() }
+            return { 
+                success: false, 
+                message: "Invalid order data.", 
+                errors: validation.error.flatten() 
+            };
         }
-        const orderId = `ORD-${Math.random().toString(36).substring(2, 12).toUpperCase()}`;
-        const newOrder = await Order.create(
-            { ...order, orderId, items, totalPrice }
-        )
-        return { success: true, message: "Order created successfully", data: JSON.parse(JSON.stringify(newOrder)) as IOrderDetails }
-            
+
+        const orderId = `ORD-${uuidv4().split('-')[0].toUpperCase()}`;
+        const newOrder = await Order.create({
+            ...order,
+            orderId,
+            items,
+            totalPrice
+        });
+
+        return { 
+            success: true, 
+            message: "Order created successfully", 
+            data: JSON.parse(JSON.stringify(newOrder)) as IOrderDetails 
+        };
+
     } catch (error) {
-        console.log(`❌ Failed to create order: `, error)
-        return { success: false, message: "Failed to create order." }
+        console.error(`❌ Failed to create order: `, error);
+        return { success: false, message: "Failed to create order." };
     }
-}
+};
+
 
 export const getOrders = async () => {
     try {

@@ -35,13 +35,13 @@ export interface IFilterOptions {
 }
 
 export type IOrderDetails = IOrderInput & {
-    _id: string,
-    orderId: string,
-    items: ICartProduct[],
+    _id: string;
+    orderId: string;
+    items: ICartProduct[];
     totalPrice: number,
-    status: 'pending' | 'completed' | 'cancelled'
-    createdAt: Date,
-    updatedAt: Date,
+    status: 'pending' | 'completed' | 'cancelled';
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export type ICartProduct = {

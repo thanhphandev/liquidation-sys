@@ -27,6 +27,7 @@ const OrderSchema = new Schema<IOrderDetails>(
             enum: ['pending', 'completed', 'cancelled'], 
             default: 'pending' 
         },
+        referralCode: { type: String },
         note: { type: String, default: '' },
     },
     { timestamps: true }

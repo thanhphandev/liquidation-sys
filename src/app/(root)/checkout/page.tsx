@@ -1,8 +1,8 @@
 'use client'
 
 import { useCartStore } from '@/stores/cart-store'
-import React, { useState } from 'react'
-import { Trash2, ArrowLeft, ShoppingBag, Truck, CreditCard } from 'lucide-react'
+import React from 'react'
+import { Trash2, ArrowLeft, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { formatMoney } from '@/lib/utils'
 import { toast } from 'react-hot-toast'
@@ -10,8 +10,7 @@ import Image from 'next/image'
 import CheckoutForm from '@/components/checkout/checkout-form'
 
 const CartProducts = () => {
-  const { cartProducts, updateQuantity, clearCart } = useCartStore();
-  const [isLoading, setIsLoading] = useState(false);
+  const { cartProducts, updateQuantity } = useCartStore();
 
   const handleQuantityChange = (_id: string, quantity: number) => {
     if (quantity < 0) return;
@@ -19,21 +18,6 @@ const CartProducts = () => {
     if (quantity === 0) {
       toast.success(`Đã xóa sản phẩm khỏi giỏ hàng`);
     }
-  };
-
-  const handleClearCart = () => {
-    if (confirm('Bạn có chắc muốn xóa tất cả sản phẩm khỏi giỏ hàng?')) {
-      clearCart();
-      toast.success('Đã xóa tất cả sản phẩm khỏi giỏ hàng');
-    }
-  };
-
-  const handleCheckout = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      toast.success('Đặt hàng thành công');
-    }, 1500);
   };
 
   const totalPrice = cartProducts.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -71,7 +55,7 @@ const CartProducts = () => {
           <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <h2 className="text-xl font-bold mb-6 flex items-center">
               <ShoppingBag className="mr-2" size={20} />
-              Giỏ Hàng Của Bạn ({cartProducts.length} sản phẩm)
+              Giỏ Hàng Của Bạn
             </h2>
 
             <div className="space-y-6">
@@ -136,14 +120,13 @@ const CartProducts = () => {
             </div>
             <div className="flex justify-between text-gray-600 mt-10">
 
-              <span className='font-bold'>Tạm tính ({cartProducts.length} sản phẩm)</span>
-              <span className="font-medium text-xl text-blue-500">{formatMoney(totalPrice)}</span>
+              <span className='font-bold text-sm'>Tạm tính ({cartProducts.length} sản phẩm)</span>
+              <span className="font-bold text-xl text-gray-700">{formatMoney(totalPrice)}</span>
             </div>
           </div>
           <CheckoutForm
             cartProducts={cartProducts}
             totalPrice={totalPrice}
-            onOrderComplete={handleCheckout}
           />
         </div>
 

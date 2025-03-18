@@ -5,6 +5,7 @@ import React from 'react'
 
 const CategoryPage = async ({ params }: { params: Promise<{ category: string }> }) => {
     const categorySlug = (await params).category;
+    
     const { products, total, category } = await getProductsByCategory(categorySlug, 1, 20);
     return (
         <div className='container py-4'>

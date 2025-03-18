@@ -14,16 +14,18 @@ import { useRouter } from 'next/navigation'
 import { DISTRICTS, PROVINCES } from '@/lib/consts'
 import type { Province, District } from '@/types'
 import { createOrder } from '@/actions/order.action'
+import { useCartStore } from '@/stores/cart-store'
+import { getProductById, updateProductQuantity } from '@/actions/products.action'
 
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
   totalPrice: number
-  onOrderComplete: (orderData: any) => void
 }
 
-const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFormProps) => {
+const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   const [provinces, setProvinces] = useState<Province[]>([])
   const [districts, setDistricts] = useState<District[]>([])
+  const { clearCart } = useCartStore();
   const [filteredDistricts, setFilteredDistricts] = useState<District[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
@@ -37,7 +39,8 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
       province: '',
       district: '',
       address: '',
-      note: ''
+      note: '',
+      referralCode: '',
     }
   })
 
@@ -60,35 +63,54 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
     setIsSubmitting(true)
 
     try {
-      // Get province and district names
-      const selectedProvince = provinces.find(p => p.code === data.province)
-      const selectedDistrict = districts.find(d => d.code === data.district)
 
-      // Construct order data
+      const selectedProvince = provinces.find(p => p.code === data.province);
+      const selectedDistrict = districts.find(d => d.code === data.district);
+
+      for (const product of cartProducts) {
+        const productData = await getProductById(product._id);
+        if (!productData || productData?.quantity < product.quantity) {
+          toast.error(`Sản phẩm "${productData?.name}" không đủ hàng.`);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       const orderData = {
         name: data.name,
         phone: data.phone,
         email: data.email,
         province: selectedProvince?.name || '',
         district: selectedDistrict?.name || '',
+        referralCode: data.referralCode,
         address: data.address,
         note: data.note,
+      };
+
+      // Gửi yêu cầu tạo đơn hàng
+      const response = await createOrder(orderData, cartProducts, totalPrice);
+      if (!response.success) {
+        toast.error(response.message || 'Có lỗi xảy ra khi đặt hàng.');
+        return;
       }
       
-      const response = await createOrder(orderData, cartProducts, totalPrice)
-      if (!response.success) {
-        toast.error(response.message || 'Có lỗi xảy ra khi đặt hàng.')
-        return
+      for (const product of cartProducts) {
+        const productData = await getProductById(product._id);
+        if (productData?.quantity !== undefined) {
+          await updateProductQuantity(product._id, productData.quantity - product.quantity);
+        }
       }
 
-      toast.success('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.')
-      router.push('/order-success')
+      clearCart();
+      toast.success('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
+      router.push(`/order-success`);
     } catch (error) {
-      console.error('Error submitting order:', error)
+      console.error('Error submitting order:', error);
+      toast.error('Có lỗi xảy ra. Vui lòng thử lại sau.');
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -97,7 +119,7 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-xl font-semibold mb-4">Thông Tin Giao Hàng</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-4">
               <FormField
                 control={form.control}
                 name="name"
@@ -146,23 +168,23 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tỉnh/Thành Phố *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Chọn Tỉnh/Thành Phố" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
+                    <FormControl>
+                      <select
+                        {...field}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        value={field.value}
+                        className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="" disabled>
+                          Chọn Tỉnh/Thành Phố
+                        </option>
                         {provinces.map((province) => (
-                          <SelectItem key={province.code} value={province.code}>
+                          <option key={province.code} value={province.code}>
                             {province.name}
-                          </SelectItem>
+                          </option>
                         ))}
-                      </SelectContent>
-                    </Select>
+                      </select>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -174,24 +196,38 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Quận/Huyện *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      disabled={!watchedProvince}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Chọn Quận/Huyện" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
+                    <FormControl>
+                      <select
+                        {...field}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        value={field.value}
+                        disabled={!watchedProvince}
+                        className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="" disabled>
+                          Chọn Quận/Huyện
+                        </option>
                         {filteredDistricts.map((district) => (
-                          <SelectItem key={district.code} value={district.code}>
+                          <option key={district.code} value={district.code}>
                             {district.name}
-                          </SelectItem>
+                          </option>
                         ))}
-                      </SelectContent>
-                    </Select>
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="referralCode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mã giới thiệu (Nếu có)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Mã giới thiệu" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -202,7 +238,7 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
                 name="address"
                 render={({ field }) => (
                   <FormItem className="col-span-2">
-                    <FormLabel>Địa Chỉ Chi Tiết *</FormLabel>
+                    <FormLabel>Địa Chỉ Chi Tiết </FormLabel>
                     <FormControl>
                       <Input placeholder="Nhập địa chỉ chi tiết" {...field} />
                     </FormControl>
@@ -246,7 +282,7 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
                   Đang xử lý...
                 </>
               ) : (
-                'Hoàn Tất Đặt Hàng'
+                'Đặt Hàng Ngay'
               )}
             </button>
           </div>
