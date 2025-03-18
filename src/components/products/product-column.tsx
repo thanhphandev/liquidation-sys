@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
+import { CategoryType } from "@/models/category.model";
 
 export const columns: ColumnDef<ProductType>[] = [
   {
@@ -62,21 +63,42 @@ export const columns: ColumnDef<ProductType>[] = [
     cell: ({ row }) => {
       const category = row.getValue("category") as any;
       return <div>{category?.name || "Chưa phân loại"}</div>;
+    }},
+    {
+        accessorKey: "price",
+        header: "Giá",
+        cell: ({ row }) => {
+            const price = parseFloat(row.getValue("price"));
+            const formatted = formatMoney(price);
+            return <div>{formatted}</div>;
+        },
     },
-  },
-  {
-    accessorKey: "priority",
-    header: "Ưu tiên",
-    cell: ({ row }) => (
-      <div>{row.getValue("priority") ? "Ưu tiên" : "Thường"}</div>
-    ),
-  },
-  {
-    id: "actions",
-    header: "Hành động",
-    cell: ({ row }) => {
-      const product = row.original;
-      const router = useRouter(); // Thêm useRouter()
+    {
+        accessorKey: "quantity",
+        header: "SL",
+        cell: ({ row }) => <div>{row.getValue("quantity")}</div>,
+    },
+    {
+        accessorKey: "category",
+        header: "Danh mục",
+        cell: ({ row }) => {
+            const category = row.getValue("category") as CategoryType;
+            return <div>{category?.name || "Chưa phân loại"}</div>;
+        },
+    },
+    {
+        accessorKey: "priority",
+        header: "Ưu tiên",
+        cell: ({ row }) => (
+            <div>{row.getValue("priority") ? "Ưu tiên" : "Thường"}</div>
+        ),
+    },
+    {
+        id: "actions",
+        header: "Hành động",
+        cell: ({ row }) => {
+            const product = row.original;
+            const router = useRouter(); // Thêm useRouter()
 
       return (
         <DropdownMenu>

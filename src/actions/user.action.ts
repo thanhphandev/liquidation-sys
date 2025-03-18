@@ -168,5 +168,3 @@ export const deleteUser = async (_id: string) => {
         return { success: false, message: "Failed to delete collaborator." };
     }
 }
-
-

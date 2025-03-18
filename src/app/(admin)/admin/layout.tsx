@@ -1,7 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react';
-import { cn } from '@/lib/utils';
+import React, { useState } from 'react';
 import SideBar from '@/components/layout/admin/side-bar';
 import Header from '@/components/layout/admin/header';
 

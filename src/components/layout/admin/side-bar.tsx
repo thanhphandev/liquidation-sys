@@ -134,34 +134,34 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
 
   const isActiveMenu = (link: string) => pathname.startsWith(link);
 
-  // Close the sidebar when clicking outside on mobile
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node) && window.innerWidth < 1024) {
+// Close the sidebar when clicking outside on mobile
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node) && window.innerWidth < 1024) {
+                setIsMobileMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [setIsMobileMenuOpen]);
+
+    useEffect(() => {
+        const activeMenu = getActiveMenu();
+        if (activeMenu) setExpandedSubMenu(activeMenu);
+
+        // Close mobile menu when path changes
         setIsMobileMenuOpen(false);
-      }
-    };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+        const handleResize = () => {
+            if (window.innerWidth >= 1024) {
+                setIsMobileMenuOpen(false);
+            }
+        };
 
-  useEffect(() => {
-    const activeMenu = getActiveMenu();
-    if (activeMenu) setExpandedSubMenu(activeMenu);
-
-    // Close mobile menu when path changes
-    setIsMobileMenuOpen(false);
-
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [pathname]);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [pathname, setIsMobileMenuOpen]);
 
   return (
     <>

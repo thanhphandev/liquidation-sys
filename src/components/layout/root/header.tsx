@@ -132,8 +132,8 @@ const Header = () => {
     };
 
     return (
-        <header className={cn('sticky top-0 z-50 transition-all duration-300', isScrolled ? 'bg-white shadow-md' : 'bg-eggshell border-b border-gray-300')}>
-            <div className='container mx-auto py-4 px-4'>
+        <header className={cn('sticky top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
+            <div className='mx-auto py-4 px-4'>
                 <div className='flex items-center justify-between'>
                     <Link href='/' className='flex flex-col'>
                         <span className='text-2xl font-bold text-primary'>TLLX</span>
@@ -295,7 +295,7 @@ const Header = () => {
 
                                         {/* Mobile Subcategories */}
                                         {category.subcategories && category.subcategories.length > 0 && activeCategory === category._id && (
-                                            <div className={cn("rounded-md my-1 py-1 px-2 ml-4 animate-fadeIn", isScrolled ? "bg-white": "bg-eggshell")}>
+                                            <div className={cn("rounded-md my-1 py-1 px-2 ml-4 animate-fadeIn bg-white")}>
                                                 {category.subcategories.map(subcat => (
                                                     <Link
                                                         key={subcat._id}

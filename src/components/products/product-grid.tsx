@@ -3,39 +3,97 @@
 import { useState } from 'react'
 import ProductCard from '@/components/products/product-card'
 import React from 'react'
-import type { ProductType } from '@/models/product.model'
+import type { IProductDetails } from '@/types'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 
 interface ProductGridProps {
-  products: ProductType[]
-  initialItemsCount?: number
+  products: IProductDetails[]
+  title?: string
+  viewAllLink?: string
+  viewAllText?: string
   loadMoreCount?: number
+  initialVisibleCount?: number
+  fetchMoreFn?: (skip: number, limit: number) => Promise<IProductDetails[]>
+  categoryId?: string
 }
 
 const ProductGrid = ({ 
-  products, 
-  initialItemsCount = 10, 
-  loadMoreCount = 10 
+  products: initialProducts = [],
+  title,
+  viewAllLink,
+  viewAllText = "Xem tất cả",
+  loadMoreCount = 6,
+  initialVisibleCount = 10,
+  fetchMoreFn,
+  categoryId
 }: ProductGridProps) => {
-  const [visibleProducts, setVisibleProducts] = useState(initialItemsCount)
+  const [products, setProducts] = useState<IProductDetails[]>(initialProducts)
+  const [visibleCount, setVisibleCount] = useState(Math.min(initialVisibleCount, initialProducts.length))
   const [isLoading, setIsLoading] = useState(false)
+  const [allLoaded, setAllLoaded] = useState(initialProducts.length <= initialVisibleCount)
   
-  const handleLoadMore = () => {
+  const handleLoadMore = async () => {
     setIsLoading(true)
     
-    setTimeout(() => {
-      setVisibleProducts(prev => Math.min(prev + loadMoreCount, products.length))
+    try {
+      if (fetchMoreFn && categoryId) {
+        // Fetch more products using the provided function
+        const moreProducts = await fetchMoreFn(visibleCount, loadMoreCount)
+        
+        if (moreProducts && moreProducts.length > 0) {
+          setProducts(prevProducts => [...prevProducts, ...moreProducts])
+          setVisibleCount(prevCount => prevCount + moreProducts.length)
+          
+          // Check if we've loaded all available products
+          if (moreProducts.length < loadMoreCount) {
+            setAllLoaded(true)
+          }
+        } else {
+          setAllLoaded(true)
+        }
+      } else {
+        // Client-side pagination with existing products
+        const newVisibleCount = Math.min(visibleCount + loadMoreCount, products.length)
+        setVisibleCount(newVisibleCount)
+        
+        if (newVisibleCount >= products.length) {
+          setAllLoaded(true)
+        }
+      }
+    } catch (error) {
+      console.error("Error loading more products:", error)
+    } finally {
       setIsLoading(false)
-    }, 600)
+    }
   }
   
-  const currentProducts = products.slice(0, visibleProducts)
-  const hasMoreProducts = visibleProducts < products.length
+  const currentProducts = products.slice(0, visibleCount)
+  const hasMoreProducts = !allLoaded
+  
+  if (products.length === 0) {
+    return (
+      <p className="text-center py-8 text-gray-500">Không có sản phẩm.</p>
+    )
+  }
   
   return (
     <div className="space-y-3">
+      {title && (
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-2xl md:text-3xl font-bold">{title}</h2>
+          {viewAllLink && (
+            <Link href={viewAllLink} className="flex items-center text-primary hover:text-primary-dark">
+              <span className="text-sm">{viewAllText}</span>
+              <ArrowRight className="ml-2" size={16} />
+            </Link>
+          )}
+        </div>
+      )}
+      
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {currentProducts.map(product => (
-          <ProductCard key={product._id} product={product}/>
+          <ProductCard key={product._id} product={product} />
         ))}
       </div>
       
@@ -58,7 +116,7 @@ const ProductGrid = ({
               <>
                 Xem thêm sản phẩm
                 <span className="text-sm ml-2">
-                  ({products.length - visibleProducts} sản phẩm khác)
+                  {fetchMoreFn ? "" : `(${products.length - visibleCount} sản phẩm khác)`}
                 </span>
               </>
             )}
@@ -66,7 +124,7 @@ const ProductGrid = ({
         </div>
       )}
       
-      {!hasMoreProducts && products.length > initialItemsCount && (
+      {!hasMoreProducts && products.length > initialVisibleCount && (
         <div className="text-center text-gray-500 mt-6">
           Đã hiển thị tất cả {products.length} sản phẩm
         </div>
