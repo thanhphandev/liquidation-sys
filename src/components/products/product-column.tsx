@@ -1,7 +1,5 @@
-import { ProductType } from "@/models/product.model";
 import { ColumnDef } from "@tanstack/react-table";
 import { formatMoney } from '@/lib/utils';
-import { useRouter } from "next/navigation"; // Thêm useRouter
 
 import {
   DropdownMenu,
@@ -13,9 +11,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
-import { CategoryType } from "@/models/category.model";
+import { ICategoryInput, IProductDetails } from "@/types";
+import Link from "next/link";
 
-export const columns: ColumnDef<ProductType>[] = [
+export const ProductColumn = (
+  handleDelete: (product: IProductDetails) => void
+): ColumnDef<IProductDetails>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -44,6 +45,20 @@ export const columns: ColumnDef<ProductType>[] = [
     cell: ({ row }) => <div className="capitalize">{row.getValue("name")}</div>,
   },
   {
+    id: "category",
+    accessorKey: "category",
+    header: "Danh mục",
+    cell: ({ row }) => {
+      const category = row.getValue("category") as ICategoryInput;
+      return <div>{category?.name || "Chưa phân loại"}</div>;
+    },
+    filterFn: (row, columnId, filterValue) => {
+      if(!row.original.category) return false;
+
+      return row.original.category.name == filterValue
+    },
+  },
+  {
     accessorKey: "price",
     header: "Giá",
     cell: ({ row }) => {
@@ -58,48 +73,17 @@ export const columns: ColumnDef<ProductType>[] = [
     cell: ({ row }) => <div>{row.getValue("quantity")}</div>,
   },
   {
-    accessorKey: "category",
-    header: "Danh mục",
+    accessorKey: "priority",
+    header: "Ưu tiên",
+    cell: ({ row }) => (
+      <div>{row.getValue("priority") ? "Ưu tiên" : "Thường"}</div>
+    ),
+  },
+  {
+    id: "actions",
+    header: "Hành động",
     cell: ({ row }) => {
-      const category = row.getValue("category") as any;
-      return <div>{category?.name || "Chưa phân loại"}</div>;
-    }},
-    {
-        accessorKey: "price",
-        header: "Giá",
-        cell: ({ row }) => {
-            const price = parseFloat(row.getValue("price"));
-            const formatted = formatMoney(price);
-            return <div>{formatted}</div>;
-        },
-    },
-    {
-        accessorKey: "quantity",
-        header: "SL",
-        cell: ({ row }) => <div>{row.getValue("quantity")}</div>,
-    },
-    {
-        accessorKey: "category",
-        header: "Danh mục",
-        cell: ({ row }) => {
-            const category = row.getValue("category") as CategoryType;
-            return <div>{category?.name || "Chưa phân loại"}</div>;
-        },
-    },
-    {
-        accessorKey: "priority",
-        header: "Ưu tiên",
-        cell: ({ row }) => (
-            <div>{row.getValue("priority") ? "Ưu tiên" : "Thường"}</div>
-        ),
-    },
-    {
-        id: "actions",
-        header: "Hành động",
-        cell: ({ row }) => {
-            const product = row.original;
-            const router = useRouter(); // Thêm useRouter()
-
+      const product = row.original;
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -117,10 +101,12 @@ export const columns: ColumnDef<ProductType>[] = [
             <DropdownMenuItem onClick={() => console.log("View product", product._id)}>
               Xem chi tiết
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push(`/admin/products/${product._id}/edit`)}>
-              Chỉnh sửa
+            <DropdownMenuItem>
+                <Link href={`/admin/products/${product._id}/edit`}>
+                  Chỉnh sửa
+                </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => console.log("Delete product", product._id)}>
+            <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
               Xóa
             </DropdownMenuItem>
           </DropdownMenuContent>

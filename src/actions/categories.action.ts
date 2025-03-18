@@ -142,10 +142,21 @@ export const deleteCategory = async (_id: string) => {
     }
 }
 
-export const getAllCategories = async () => {
+export const getAllParentCategories = async () => {
     try {
         await connectDb();
         const categories = await Category.find({ has_parent: false}).populate("subcategories").lean().exec();
+        return JSON.parse(JSON.stringify(categories)) as CategoryType[]
+
+    } catch (error) {
+        console.error(`❌ Failed to get all categories:`, error);
+        return [];
+    }
+}
+export const getAllCategories = async () => {
+    try {
+        await connectDb();
+        const categories = await Category.find().lean().exec();
         return JSON.parse(JSON.stringify(categories)) as CategoryType[]
 
     } catch (error) {

@@ -30,13 +30,10 @@ const UserSchema = new Schema({
         type: String,
         enum: ['user', 'admin', 'collaborator'],
         default: 'user',
-<<<<<<< HEAD
     },
     collaboratorCode: {
         type: String,
         require: false
-=======
->>>>>>> feature/main-layout
     }
 },
     {
@@ -44,8 +41,4 @@ const UserSchema = new Schema({
     }
 )
 
-<<<<<<< HEAD
 export const User = (models.Users as Model<UserType>) || model<UserType>("Users", UserSchema)
-=======
-export const User = (models.users as Model<UserType>) || model<UserType>("users", UserSchema)
->>>>>>> feature/main-layout

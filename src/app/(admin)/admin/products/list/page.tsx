@@ -1,12 +1,14 @@
+import { getAllCategories } from '@/actions/categories.action'
 import { getAllProducts } from '@/actions/products.action'
 import ProductList from '@/components/products/product-list'
 import React from 'react'
 
 const Page = async () => {
-  const data = await getAllProducts()
+  const data = await Promise.all([getAllProducts(), getAllCategories()])
+  console.log(data[0])
   return (
     <div>
-      <ProductList products={data}/>
+      <ProductList products={data[0]} categories={data[1]} />
     </div>
   )
 }

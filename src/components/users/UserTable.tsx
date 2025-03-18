@@ -5,10 +5,6 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-<<<<<<< HEAD:src/components/users/UserTable.tsx
-=======
-  // getPaginationRowModel,
->>>>>>> feature/main-layout:src/components/categories/category-table.tsx
   getSortedRowModel,
   getFilteredRowModel,
   RowSelectionState,
