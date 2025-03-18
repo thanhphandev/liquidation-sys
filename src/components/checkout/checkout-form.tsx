@@ -82,10 +82,7 @@ const CheckoutForm = ({ cartProducts, totalPrice, onOrderComplete }: CheckoutFor
       }
 
       toast.success('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.')
-      // onOrderComplete(orderData)
-
-      // Redirect to success page
-      // router.push('/order-success')
+      router.push('/order-success')
     } catch (error) {
       console.error('Error submitting order:', error)
     } finally {

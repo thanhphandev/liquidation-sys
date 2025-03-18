@@ -22,6 +22,11 @@ const OrderSchema = new Schema<IOrderDetails>(
             },
         ],
         totalPrice: { type: Number, required: true },
+        status: { 
+            type: String, 
+            enum: ['pending', 'completed', 'cancelled'], 
+            default: 'pending' 
+        },
         note: { type: String, default: '' },
     },
     { timestamps: true }

@@ -39,6 +39,7 @@ export type IOrderDetails = IOrderInput & {
     orderId: string,
     items: ICartProduct[],
     totalPrice: number,
+    status: 'pending' | 'completed' | 'cancelled'
     createdAt: Date,
     updatedAt: Date,
 }

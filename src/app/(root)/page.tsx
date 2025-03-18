@@ -23,7 +23,7 @@ export default async function Home() {
         <div className="container">
           <h2 className="text-2xl md:text-3xl font-bold mb-8">Danh Mục Phổ Biến</h2>
 
-          {/* <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {popularCategories.length > 0 && popularCategories.map(category => (
               <Link
                 key={category._id}
@@ -42,7 +42,7 @@ export default async function Home() {
                 </div>
               </Link>
             ))}
-          </div> */}
+          </div>
         </div>
       </section>
 
