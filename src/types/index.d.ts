@@ -4,13 +4,15 @@ import {
     SignInSchema,
     SignUpSchema,
     BannerInputSchema,
-    SubcategoryInputSchema
+    SubcategoryInputSchema,
+    OrderInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
 export type ISubcategoryInput = z.infer<typeof SubcategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
+export type IOrderInput = z.infer<typeof OrderInputSchema>;
 export type IProductDetails = IProductInput & {
     _id: string;
     category: {
@@ -30,4 +32,33 @@ export interface IFilterOptions {
         max: string;
     };
     sortBy: 'newest' | 'oldest' | 'price-asc' | 'price-desc';
+}
+
+export type IOrderDetails = IOrderInput & {
+    _id: string,
+    orderId: string,
+    items: ICartProduct[],
+    totalPrice: number,
+    createdAt: Date,
+    updatedAt: Date,
+}
+
+export type ICartProduct = {
+    _id: string;
+    name: string;
+    slug: string;
+    quantity: number;
+    price: number;
+    image: string;
+}
+
+export type Province = {
+  code: string
+  name: string
+}
+
+export type District = {
+  code: string
+  name: string
+  province_code: string
 }

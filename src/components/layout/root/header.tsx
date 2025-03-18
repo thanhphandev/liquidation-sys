@@ -8,14 +8,14 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
 import { getAllProducts } from '@/actions/products.action';
-import type { ProductType } from '@/models/product.model';
+import type { IProductDetails } from '@/types';
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
-    const [products, setProducts] = useState<ProductType[]>([]);
+    const [products, setProducts] = useState<IProductDetails[]>([]);
     const pathname = usePathname();
 
     const categories: CategoryType[] = [
@@ -217,9 +217,7 @@ const Header = () => {
                         <Link
                             href="/checkout"
                             className={cn(
-                                "p-2 rounded-full text-primary hover:bg-gray-100 transition-colors relative flex flex-col items-center",
-                                pathname === "/checkout" && "bg-gray-100"
-                            )}
+                                "p-2 rounded-full text-primary hover:bg-gray-100 transition-colors relative flex flex-col items-center")}
                             aria-label="Giỏ hàng"
                         >
                             <ShoppingBag className={"text-primary"} size={20} />

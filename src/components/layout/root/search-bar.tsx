@@ -4,17 +4,17 @@ import { useState, useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React from 'react'
-import { ProductType } from '@/models/product.model'
 import Image from 'next/image'
+import type { IProductDetails } from '@/types'
 
 interface SearchBarProps {
-    products: ProductType[]
+    products: IProductDetails[]
     onClose: () => void
 }
 
 const SearchBar = ({ products, onClose }: SearchBarProps) => {
     const [query, setQuery] = useState('')
-    const [suggestions, setSuggestions] = useState<ProductType[]>([])
+    const [suggestions, setSuggestions] = useState<IProductDetails[]>([])
     const inputRef = useRef<HTMLInputElement>(null)
     const router = useRouter()
 

@@ -56,3 +56,13 @@ export const BannerInputSchema = z.object({
     link: z.string({ message: 'Địa chỉ liên kết không hợp lệ.' }),
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
+
+export const OrderInputSchema = z.object({
+    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    email: Email.optional().or(z.literal("")),
+    phone: PhoneSchema,
+    province: z.string().min(1, { message: 'Vui lòng chọn Tỉnh/Thành phố.' }),
+    district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
+    address: z.string().optional(),
+    note: z.string().optional(),
+});
