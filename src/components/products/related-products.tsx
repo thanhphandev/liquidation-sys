@@ -26,7 +26,7 @@ const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedP
     setError(null)
 
     try {
-      const products = await getProductsByCategory(categorySlug, limit)
+      const { products } = await getProductsByCategory(categorySlug, 1, 4);
       setRelatedProducts(products)
     } catch (error) {
       console.error("Failed to fetch related products", error)

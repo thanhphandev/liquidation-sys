@@ -24,3 +24,10 @@ export type IProductDetails = IProductInput & {
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;
 export type IBannerInput = z.infer<typeof BannerInputSchema>;
+export interface IFilterOptions {
+    price: {
+        min: string;
+        max: string;
+    };
+    sortBy: 'newest' | 'oldest' | 'price-asc' | 'price-desc';
+}

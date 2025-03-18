@@ -4,9 +4,11 @@ import type { IProductDetails } from '@/types'
 import React, { useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
-import { Clock, Package, ShoppingBag, Share2, TimerReset, Menu } from 'lucide-react'
+import { Clock, Package, ShoppingBag, Share2, TimerReset, Menu, Phone } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import ProductGallery from './product-gallery'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 interface IProductDetailsProps {
   product: IProductDetails
@@ -14,6 +16,7 @@ interface IProductDetailsProps {
 
 const ProductDetails = ({ product }: IProductDetailsProps) => {
   const [quantity, setQuantity] = useState(1)
+  const router = useRouter()
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value)
@@ -31,13 +34,33 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     toast.success(`Adding ${quantity} of ${product.name} to cart`)
   }
 
+  const handleShareProduct = () => {
+    const productUrl = window.location.href;
+    const productTitle = product.name;
+
+    if (navigator.share) {
+      navigator.share({
+        title: productTitle,
+        text: `Xem sản phẩm ${productTitle} ngay!`,
+        url: productUrl
+      })
+        .then(() => console.log('Sản phẩm đã được chia sẻ'))
+        .catch((error) => console.error('Lỗi khi chia sẻ:', error));
+    } else {
+      navigator.clipboard.writeText(productUrl)
+        .then(() => toast.success('Đã sao chép link sản phẩm!'))
+        .catch(() => toast.error('Lỗi khi sao chép link!'));
+    }
+  };
+
+
   return (
-    <div className="">
+    <div className="bg-white">
       <nav className="p-4 text-sm">
         <ol className="flex items-center space-x-1">
-          <li><a href="/" className="text-gray-500 hover:text-primary">Trang chủ</a></li>
+          <li><Link href="/" className="text-gray-500 hover:text-primary">Trang chủ</Link></li>
           <li><span className="text-gray-400 mx-1">/</span></li>
-          <li><a href={`/category/${product.category.slug}`} className="text-gray-500 hover:text-primary">{product.category.name}</a></li>
+          <li><Link href={`/category/${product.category.slug}`} className="text-gray-500 hover:text-primary">{product.category.name}</Link></li>
           <li><span className="text-gray-400 mx-1">/</span></li>
           <li className="text-gray-700 font-medium truncate max-w-xs">{product.name}</li>
         </ol>
@@ -81,8 +104,8 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
               </div>
             </div>
 
-            <div className="flex flex-col space-y-4">
-              <div className="flex items-center space-x-4">
+            <div className="flex flex-col space-y-5">
+              <div className="flex items-center space-x-4 mb-4">
                 <label htmlFor="quantity" className="font-medium">Số lượng:</label>
                 <div className="flex items-center">
                   <button
@@ -109,18 +132,46 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                 <span className="text-sm text-gray-500">Còn lại: {product.quantity}</span>
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              {/* Redesigned action buttons */}
+              <div className="flex flex-col space-y-3">
+                {/* Main Buy Now button */}
                 <button
-                  onClick={handleAddToCart}
+                  onClick={() => router.push('/checkout')}
+                  className="bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-bold text-lg transition-all duration-200 flex items-center justify-center shadow-md"
                   disabled={product.quantity === 0}
-                  className="bg-primary hover:bg-primary-dark text-white flex-1 flex items-center justify-center py-2 px-4 rounded-md space-x-2 disabled:opacity-50"
                 >
-                  <ShoppingBag className="h-5 w-5" />
-                  <span>Thêm Vào Giỏ</span>
+                  <ShoppingBag className="h-5 w-5 mr-2" />
+                  Mua Ngay
                 </button>
-                <button className="btn border border-gray-300 bg-white hover:bg-gray-50 p-2 rounded">
-                  <Share2 className="h-5 w-5" />
-                </button>
+
+                {/* Secondary buttons row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    onClick={handleAddToCart}
+                    disabled={product.quantity === 0}
+                    className="bg-primary hover:bg-primary-dark text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-200 disabled:opacity-50"
+                  >
+                    <ShoppingBag className="h-5 w-5" />
+                    <span>Thêm Vào Giỏ</span>
+                  </button>
+
+                  <button
+                    onClick={() => window.open(`tel:0974 059 437}`)}
+                    className="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-md flex items-center justify-center space-x-2 transition-all duration-200"
+                  >
+                    <Phone className="h-5 w-5" />
+                    <span>Gọi Ngay</span>
+                  </button>
+                </div>
+
+                {/* Share button */}
+                {/* <button
+                  onClick={handleShareProduct}
+                  className="border border-gray-300 bg-white hover:bg-gray-50 py-2 px-4 rounded-md flex items-center justify-center transition-all duration-200"
+                >
+                  <Share2 className="h-5 w-5 mr-2" />
+                  <span>Chia sẻ sản phẩm</span>
+                </button> */}
               </div>
             </div>
           </div>
@@ -143,12 +194,12 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                 {product.description || 'Không có mô tả chi tiết cho sản phẩm này.'}
               </p>
 
-              {product.notes && (
+              {/* {product.notes && (
                 <>
                   <h4 className="font-medium mb-2">Ghi chú thêm:</h4>
                   <p className="text-gray-700 mb-4">{product.notes}</p>
                 </>
-              )}
+              )} */}
             </div>
 
             <div>
@@ -164,7 +215,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                   </tr>
                   <tr>
                     <td className="py-3 text-gray-600">Kích thước</td>
-                    <td className="py-3 font-medium">{product.dimensions}</td>
+                    <td className="py-3 font-medium">{product.dimensions || "Chưa cập nhật"}</td>
                   </tr>
                   <tr>
                     <td className="py-3 text-gray-600">Trạng thái</td>
@@ -180,7 +231,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
             <div className="mt-8">
               <h3 className="text-lg font-semibold mb-4 pb-2 border-b border-gray-200">Lưu ý khi sử dụng</h3>
               <div className="flex gap-2 flex-wrap">
-              {product.defects.map((defect, index) => (
+                {product.defects.map((defect, index) => (
                   <div key={index} className="bg-red-100 text-red-800 p-2 rounded-md">
                     {defect}
                   </div>
@@ -192,7 +243,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       </div>
 
       {/* Related Products */}
-      <div className="mt-4 p-3">
+      <div className="my-4 p-4">
         <RelatedProducts
           currentProductId={product._id}
           categorySlug={product.category.slug}
