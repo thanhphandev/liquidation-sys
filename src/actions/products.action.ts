@@ -59,7 +59,7 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
         const existingProduct = await Product.findOne({ slug: product.slug });
 
-        if (existingProduct) {
+        if (existingProduct && existingProduct._id.toString() !== _id) {
             return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
         }
 
@@ -241,9 +241,9 @@ export const searchProducts = async (query: string) => {
         { $text: { $search: query } },
         { score: { $meta: "textScore" } }
     )
-    .sort({ score: { $meta: "textScore" } })
-    .limit(10)
-    .lean();
+        .sort({ score: { $meta: "textScore" } })
+        .limit(10)
+        .lean();
 
     return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
 }

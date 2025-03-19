@@ -64,7 +64,6 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
             if (result.success) {
                 toast.success(initialData ? "Cập nhật sản phẩm thành công" : "Tạo sản phẩm thành công");
-                router.push("/admin/products/list");
             } else {
                 toast.error(result.message || "Có lỗi xảy ra khi tạo sản phẩm.");
             }
