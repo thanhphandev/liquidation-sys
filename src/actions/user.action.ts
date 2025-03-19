@@ -162,3 +162,14 @@ export const deleteUser = async (_id: string) => {
         return { success: false, message: "Failed to delete collaborator." };
     }
 }
+
+export const getAvailableReferralCodes = async (): Promise<string[]> => {
+    try {
+        await connectDb();
+        const referralCodes = await User.find().distinct("collaboratorCode");
+        return referralCodes.filter(Boolean); // Lọc bỏ giá trị null hoặc undefined
+    } catch (error) {
+        console.error(`❌ Failed to get available referral codes:`, error);
+        return [];
+    }
+};
