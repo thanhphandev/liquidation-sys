@@ -3,16 +3,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import React from 'react'
 import Image from 'next/image'
 import type { IProductDetails } from '@/types'
+import { searchProducts } from '@/actions/products.action'
 
 interface SearchBarProps {
-    products: IProductDetails[]
     onClose: () => void
 }
 
-const SearchBar = ({ products, onClose }: SearchBarProps) => {
+const SearchBar = ({ onClose }: SearchBarProps) => {
     const [query, setQuery] = useState('')
     const [suggestions, setSuggestions] = useState<IProductDetails[]>([])
     const inputRef = useRef<HTMLInputElement>(null)
@@ -23,19 +22,16 @@ const SearchBar = ({ products, onClose }: SearchBarProps) => {
     }, [])
 
     useEffect(() => {
-        if (query.trim().length > 1) {
-            const filteredProducts = products
-                .filter(product =>
-                    product.name.toLowerCase().includes(query.toLowerCase()) ||
-                    (product.description?.toLowerCase().includes(query.toLowerCase()))
-                )
-                .slice(0, 5)
-
-            setSuggestions(filteredProducts)
+        if (query.trim().length > 3) {
+            const fetchSuggestions = async () => {
+                const results = await searchProducts(query)
+                setSuggestions(results)
+            }
+            fetchSuggestions()
         } else {
             setSuggestions([])
         }
-    }, [query, products])
+    }, [query])
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -80,7 +76,6 @@ const SearchBar = ({ products, onClose }: SearchBarProps) => {
                     >
                         <Search />
                     </button>
-                    
                 </div>
             </form>
 
@@ -94,7 +89,7 @@ const SearchBar = ({ products, onClose }: SearchBarProps) => {
                                 onClick={() => handleSuggestionClick(product.slug)}
                             >
                                 <Image
-                                    src={product.media?.[0] || '/placeholder.jpg'}
+                                    src={product.media[0]}
                                     alt={product.name}
                                     width={48}
                                     height={48}
