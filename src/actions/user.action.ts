@@ -106,14 +106,11 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 export const getAllUsers = async () => {
     try {
         await connectDb();
-        const users = await User.find().lean();
+        const users = await User.find().select("-password").lean();
 
         const transformObject = JSON.parse(JSON.stringify(users));
 
-        return transformObject.map((e: IUser) => ({
-            ...e,
-            password: undefined
-        }))  as IUser[] ;
+        return transformObject as IUser[];
 
     } catch (error) {
         console.error(`❌ Failed to get all users:`, error);
@@ -130,17 +127,14 @@ export const getUserById = async (id: string) => {
 
         await connectDb();
 
-        const collaborator = await User.findById(id)
+        const collaborator = await User.findById(id).select("-password")
             .lean()
             .exec();
 
         const object = JSON.parse(JSON.stringify(collaborator));
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as IUser,
+            data: object as IUser,
         };
 
     } catch (error) {

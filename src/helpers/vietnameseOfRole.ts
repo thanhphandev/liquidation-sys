@@ -8,6 +8,6 @@ export default function vietnameseOfRole(role: string): string {
         case "user":
            return "Người dùng";
         default:
-           return "Unidetified"
+           return "Unidentified"
     }
 }
