@@ -10,8 +10,6 @@ import toast from "react-hot-toast";
 export default function useSession() {
     const [info, setInfo] = useState<IUser | null>(null);
 
-    console.log("Render")
-
     useEffect(() => {
         const fetchSession = async () => {
 

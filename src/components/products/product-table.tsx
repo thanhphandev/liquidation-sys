@@ -1,6 +1,6 @@
 "use client"
 
-import React, { Fragment, useEffect, useState } from 'react'
+import React, { Fragment, useState } from 'react'
 import {
   ColumnFiltersState,
   SortingState,
@@ -128,10 +128,6 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     }
     return columnFilters[0].value as string
   }
-
-  useEffect(() => {
-    console.log(columnFilters)
-  }, [columnFilters])
 
   return (
     <>

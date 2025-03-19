@@ -5,7 +5,7 @@ import React from 'react'
 
 const Page = async () => {
   const data = await Promise.all([getAllProducts(), getAllParentCategories()])
-  console.log(data[0])
+
   return (
     <div>
       <ProductList products={data[0]} categories={data[1]} />
