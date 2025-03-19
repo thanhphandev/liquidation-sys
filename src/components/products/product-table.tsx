@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import {
   ColumnFiltersState,
   SortingState,
@@ -12,7 +12,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, CircleX } from 'lucide-react'
 import {
   Table,
   TableBody,
@@ -122,11 +122,11 @@ export function ProductTable({ data, categories }: ProductTableProps) {
       }
     ])
   }
-  const getFilterValue = () => {
+  const getFilterValue = (): string => {
     if (!columnFilters[0]) {
       return ""
     }
-    return columnFilters[0].value
+    return columnFilters[0].value as string
   }
 
   useEffect(() => {
@@ -147,25 +147,47 @@ export function ProductTable({ data, categories }: ProductTableProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="ml-auto">
-                Danh mục <ChevronDown className="ml-2 h-4 w-4" />
+                { getFilterValue() == "" ? `Danh mục` : getFilterValue()} <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {categories.map((e) => {
+              {categories.map((category) => {
                 return (
-                  <DropdownMenuCheckboxItem
-                    key={e._id}
-                    className="capitalize"
-                    checked={getFilterValue() === e.name}
-                    onCheckedChange={() => {
-                      handleSetFilter(e.name);
-                    }}>
-                    {e.name}
-                  </DropdownMenuCheckboxItem>
+                  <Fragment key={category._id}>
+                    <DropdownMenuCheckboxItem
+                      key={category._id}
+                      className="capitalize"
+                      checked={getFilterValue() === category.name}
+                      onCheckedChange={() => {
+                        handleSetFilter(category.name);
+                      }}>
+                      {category.name}
+                    </DropdownMenuCheckboxItem>
+                    {
+                      category.subcategories.length > 0
+                      &&
+                      category.subcategories.map((subcategory) => (
+                        <DropdownMenuCheckboxItem
+                          key={subcategory._id}
+                          className="capitalize pl-12"
+                          checked={getFilterValue() === subcategory.name}
+                          onCheckedChange={() => {
+                            handleSetFilter(subcategory.name);
+                          }}>
+                          {subcategory.name}
+                        </DropdownMenuCheckboxItem>
+                      ))
+                    }
+                  </Fragment>
                 )
               })}
             </DropdownMenuContent>
           </DropdownMenu>
+          { getFilterValue() != "" &&
+          <Button variant={"outline"} onClick={() => setColumnFilters([])}>
+            <CircleX size={16} />
+          </Button>
+          }
         </div>
         <div className="rounded-md border">
           <Table>
@@ -207,7 +229,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={table.getHeaderGroups().length}
+                    colSpan={6}
                     className="h-24 text-center"
                   >
                     No results.

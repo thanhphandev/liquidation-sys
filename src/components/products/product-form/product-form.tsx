@@ -19,7 +19,7 @@ import { ProductInputSchema } from "@/lib/validator";
 import { CategoryType } from "@/models/category.model";
 import { generateSlug } from "@/lib/utils";
 import { IProductInput } from "@/types";
-import { getAllCategories } from "@/actions/categories.action";
+import { getAllParentCategories } from "@/actions/categories.action";
 import BasicInformation from "./basic-information";
 import AdditionalDetails from "./additional-details";
 import MediaUploader from "./media-uploader";
@@ -76,7 +76,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
     useEffect(() => {
         const fetchCategories = async () => {
-            const categories = await getAllCategories()
+            const categories = await getAllParentCategories()
             setCategories(categories || []);
 
         }
