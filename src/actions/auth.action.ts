@@ -3,10 +3,17 @@
 import { connectDb } from "@/lib/mongodb";
 import { createSession, verifySession, deleteSession } from '@/lib/session';
 import { User } from "@/models/user.model";
-import { ISignIn, ISignUp } from "@/types";
+import { ISignIn, ISignUp, IUser } from "@/types";
 import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
+import { getUserById } from "./user.action";
+
+type Result<T> = {
+    success: boolean,
+    message?: string,
+    data?: T
+}
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -109,12 +116,12 @@ export const loginAction = async (data: ISignIn) => {
 export const logOutAction = async () => {
     try {
         const session = await getSession();
-        if(!session){
+        if (!session) {
             return { success: false, message: "Invalid action." };
         }
         await deleteSession();
         return { success: true, message: "Logout successful." };
-        
+
     } catch (error) {
         console.error(`❌ Failed to logout:`, error);
         return { success: false, message: "Failed to logout." };
@@ -127,4 +134,26 @@ export const getSession = async () => {
         return null
     }
     return session
+}
+
+export const getCurrentUser = async (): Promise<Result<IUser>> => {
+    const session = await getSession();
+
+    if (!session) {
+        console.error("Lỗi không lấy được session hiện tại")
+        return { success: false, message: "Lỗi không lấy được session hiện tại" };
+    }
+
+    const result = await getUserById(session.userId);
+
+    if (!result.success || !result.data) {
+        console.error("Lỗi không lấy được thông tin người dùng")
+        return { success: false, message: "Lỗi không lấy được thông tin người dùng" };
+    }
+
+    return {
+        success: true,
+        message: "Lấy thông tin người dùng thành công",
+        data: result.data
+    };
 }

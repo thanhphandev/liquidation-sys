@@ -199,7 +199,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
         </div>
 
         {/* Menu items with scrollable container */}
-        <div className="px-3 no-scrollbar overflow-y-auto flex-1">
+        <div className="px-3 scrollbar-sidebar overflow-y-auto flex-1">
           <ul className="space-y-2">
             {menuItems.map((item) => (
               <li key={item.id}>
