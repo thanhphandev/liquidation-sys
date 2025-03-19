@@ -63,12 +63,6 @@ export const updateSetting = async (setting: ISetting): Promise<Result<ISetting>
 
         await connectDb();
 
-        const existingSettings = await Settings.find().lean();
-
-        if (existingSettings.length == 0) {
-            return await createSetting(setting);
-        }
-
         const latestSettings = await Settings.find()
             .sort({ createdAt: -1 })
             .limit(1)
