@@ -95,6 +95,11 @@ export const updateCategory = async (_id: string, updatedData: ICategoryInput) =
 
         await connectDb();
 
+        const sameNameCategory = await Category.findOne({ name: updatedData.name});
+        if (sameNameCategory) {
+            return { success: false, message: "Đã tồn tại danh mục cùng tên" };
+        }
+
         const existingCategory = await Category.findById(_id);
         if (!existingCategory) {
             return { success: false, message: "Category not found." };
