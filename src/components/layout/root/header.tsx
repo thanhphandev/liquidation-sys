@@ -11,7 +11,11 @@ import { getAllProducts } from '@/actions/products.action';
 import type { IProductDetails } from '@/types';
 import { useCartStore } from '@/stores/cart-store'
 
-const Header = () => {
+type Props = {
+  categories: CategoryType[]
+}
+
+const Header = ({ categories }: Props) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -19,67 +23,6 @@ const Header = () => {
     const [products, setProducts] = useState<IProductDetails[]>([]);
     const { cartProducts } = useCartStore();
     const pathname = usePathname();
-
-    const categories: CategoryType[] = [
-        {
-            _id: '1',
-            name: 'Nội thất',
-            slug: 'furniture',
-            image_url: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80',
-            subcategories: [{
-                _id: '1',
-                name: 'Sofas',
-                slug: 'sofas',
-                categoryId: '1'
-            },
-            {
-                _id: '2',
-                name: 'Ghế',
-                slug: 'chairs',
-                categoryId: '1'
-            },
-            {
-                _id: '3',
-                name: 'Bàn',
-                slug: 'tables',
-                categoryId: '1'
-            }
-            ]
-        },
-        {
-            _id: '2',
-            name: 'Thiết bị điện',
-            slug: 'electronics',
-            image_url: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80',
-            subcategories: []
-        },
-        {
-            _id: '3',
-            name: 'Quần áo',
-            slug: 'clothing',
-            image_url: 'https://images.unsplash.com/photo-1513364776143-5fef28a66643?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80',
-            subcategories: [
-                {
-                    _id: '4',
-                    name: 'Áo phông',
-                    slug: 'shirts',
-                    categoryId: '3'
-                },
-                {
-                    _id: '5',
-                    name: 'Giày',
-                    slug: 'pants',
-                    categoryId: '3'
-                },
-                {
-                    _id: '6',
-                    name: 'Thắt lưng',
-                    slug: 'dresses',
-                    categoryId: '3'
-                }
-            ]
-        }
-    ];
 
     const cartNotification = cartProducts.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -159,7 +102,7 @@ const Header = () => {
                                         href={`/category/${category.slug}`}
                                         className={cn(
                                             'text-sm font-medium transition-colors',
-                                            isActivePath(category.slug)
+                                            isActivePath(category.slug ?? "")
                                                 ? 'text-primary font-semibold bg-eggshell-light rounded-md px-4 py-2'
                                                 : 'text-gray-700 hover:text-primary'
                                         )}
@@ -171,7 +114,7 @@ const Header = () => {
                                             size={16}
                                             className={cn(
                                                 'transition-colors',
-                                                isActivePath(category.slug) ? 'text-primary' : 'text-gray-500 group-hover:text-primary'
+                                                isActivePath(category.slug ?? "") ? 'text-primary' : 'text-gray-500 group-hover:text-primary'
                                             )}
                                         />
                                     )}
@@ -191,7 +134,7 @@ const Header = () => {
                                                     href={`/category/${category.slug}/${subcat.slug}`}
                                                     className={cn(
                                                         'block px-3 py-2 text-sm rounded-md transition-colors',
-                                                        isActivePath(category.slug, subcat.slug)
+                                                        isActivePath(category.slug ?? "", subcat.slug)
                                                             ? 'bg-gray-100 text-primary font-medium'
                                                             : 'text-gray-700 hover:bg-gray-100 hover:text-primary'
                                                     )}
@@ -264,7 +207,7 @@ const Header = () => {
                                                 href={`/category/${category.slug}`}
                                                 className={cn(
                                                     "block px-2 py-3 transition-colors",
-                                                    isActivePath(category.slug)
+                                                    isActivePath(category.slug ?? "")
                                                         ? "text-primary font-bold"
                                                         : "text-gray-700 hover:text-primary"
                                                 )}
@@ -277,7 +220,7 @@ const Header = () => {
                                                     onClick={() => toggleSubcategory(category._id)}
                                                     className={cn(
                                                         "p-2",
-                                                        isActivePath(category.slug) ? "text-primary" : "text-gray-500"
+                                                        isActivePath(category.slug ?? "") ? "text-primary" : "text-gray-500"
                                                     )}
                                                     aria-label={`Toggle ${category.name} subcategories`}
                                                 >
@@ -301,7 +244,7 @@ const Header = () => {
                                                         href={`/category/${category.slug}/${subcat.slug}`}
                                                         className={cn(
                                                             "block px-3 py-2 text-sm transition-colors",
-                                                            isActivePath(category.slug, subcat.slug)
+                                                            isActivePath(category.slug ?? "", subcat.slug)
                                                                 ? "text-primary font-bold"
                                                                 : "text-gray-600 hover:text-black"
                                                         )}

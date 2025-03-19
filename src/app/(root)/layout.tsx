@@ -1,11 +1,12 @@
+import { getAllParentCategories } from '@/actions/categories.action'
 import Footer from '@/components/layout/root/footer'
 import Header from '@/components/layout/root/header'
-import React from 'react'
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+const Layout = async ({ children }: { children: React.ReactNode }) => {
+  const result = await getAllParentCategories();
   return (
     <div>
-      <Header />
+      <Header categories={result || []} />
       {children}
       <Footer />
     </div>
