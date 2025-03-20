@@ -33,4 +33,4 @@ const OrderSchema = new Schema<IOrderDetails>(
     { timestamps: true }
 );
 
-export const Order = (models.orders as Model<IOrderDetails>) || model<IOrderDetails>('orders', OrderSchema); 
+export const Order = (models.Orders as Model<IOrderDetails>) || model<IOrderDetails>('Orders', OrderSchema); 

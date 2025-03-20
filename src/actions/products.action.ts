@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { getSession } from './auth.action';
 import { Category } from '@/models/category.model';
+import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
 
 export const createProduct = async (product: IProductInput) => {
@@ -58,7 +59,7 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
         const existingProduct = await Product.findOne({ slug: product.slug });
 
-        if (existingProduct) {
+        if (existingProduct && existingProduct._id.toString() !== _id) {
             return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
         }
 
@@ -230,3 +231,20 @@ export const updateProductQuantity = async (productId: string, quantity: number)
         return { success: false, message: "Failed to update product quantity." };
     }
 };
+
+export const searchProducts = async (query: string) => {
+    if (!query.trim()) return []
+
+    await connectDb()
+
+    const products = await Product.find(
+        { $text: { $search: query } },
+        { score: { $meta: "textScore" } }
+    )
+        .sort({ score: { $meta: "textScore" } })
+        .limit(10)
+        .lean();
+
+    return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
+}
+

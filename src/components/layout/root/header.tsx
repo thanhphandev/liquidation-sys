@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
-import { getAllProducts } from '@/actions/products.action';
 import type { IProductDetails } from '@/types';
 import { useCartStore } from '@/stores/cart-store'
 
@@ -20,7 +19,6 @@ const Header = ({ categories }: Props) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
-    const [products, setProducts] = useState<IProductDetails[]>([]);
     const { cartProducts } = useCartStore();
     const pathname = usePathname();
 
@@ -61,14 +59,6 @@ const Header = ({ categories }: Props) => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
-
-    useEffect(() => {
-        const fetchProducts = async () => {
-            const data = await getAllProducts()
-            setProducts(data || [])
-        }
-        fetchProducts()
-    }, [])
 
 
     const isActivePath = (categorySlug: string, subcategorySlug?: string) => {
@@ -191,7 +181,7 @@ const Header = ({ categories }: Props) => {
                 {/* Search Panel */}
                 {isSearchOpen && (
                     <div className="py-3">
-                        <SearchBar products={products} onClose={() => setIsSearchOpen(false)} />
+                        <SearchBar onClose={() => setIsSearchOpen(false)} />
                     </div>
                 )}
 

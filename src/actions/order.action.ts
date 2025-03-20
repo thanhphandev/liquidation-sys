@@ -11,7 +11,7 @@ export const createOrder = async (
     totalPrice: number, 
 ) => {
     try {
-        const validation = OrderInputSchema.safeParse(order);
+        const validation = await OrderInputSchema.safeParseAsync(order);
         if (!validation.success) {
             return { 
                 success: false, 

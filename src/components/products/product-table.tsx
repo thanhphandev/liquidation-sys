@@ -224,10 +224,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="h-24 text-center"
-                  >
+                  <TableCell colSpan={table.getAllColumns().length} className="h-24 text-center border-t">
                     No results.
                   </TableCell>
                 </TableRow>

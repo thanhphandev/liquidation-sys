@@ -31,7 +31,6 @@ interface ProductFormProps {
 }
 
 const ProductForm = ({ initialData, productId }: ProductFormProps) => {
-    const router = useRouter();
     const [categories, setCategories] = useState<CategoryType[]>([]);
 
     const form = useForm<IProductInput>({
@@ -63,8 +62,8 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
             }
 
             if (result.success) {
+                form.reset();
                 toast.success(initialData ? "Cập nhật sản phẩm thành công" : "Tạo sản phẩm thành công");
-                router.push("/admin/products/list");
             } else {
                 toast.error(result.message || "Có lỗi xảy ra khi tạo sản phẩm.");
             }

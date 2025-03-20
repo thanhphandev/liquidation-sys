@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { Card, CardContent,  CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { CollaboratorInputSchema } from "@/lib/validator";
 import { Button } from "../ui/button";
@@ -12,6 +12,8 @@ import { createCollaborator } from "@/actions/collaborator.action";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Input } from "../ui/input";
+import { RefreshCw } from "lucide-react";
+import generateCollaboratorCode from "@/helpers/generateCollaboratorCode";
 
 const modelName = "cộng tác viên";
 
@@ -33,26 +35,26 @@ export default function CollaboratorCreateForm() {
 
 
   const onSubmit = async (data: ICollaboratorInput) => {
-      try {
-          const result = await createCollaborator(data);
+    try {
+      const result = await createCollaborator(data);
 
-          if (result.success) {
-              toast.success(`Tạo ${modelName} thành công`);
-              router.push("/admin/collaborators");
-          } else {
-              toast.error(result.message || `Có lỗi xảy ra khi tạo ${modelName}.`);
-          }
-      } catch (error) {
-          console.error("Error creating product:", error);
-          toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
+      if (result.success) {
+        toast.success(`Tạo ${modelName} thành công`);
+        router.push("/admin/collaborators");
+      } else {
+        toast.error(result.message || `Có lỗi xảy ra khi tạo ${modelName}.`);
       }
+    } catch (error) {
+      console.error("Error creating product:", error);
+      toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
+    }
   };
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Thêm cộng tác viên</CardTitle>
         <CardDescription>
-          Nhập thông tin cộng tác viên 
+          Nhập thông tin cộng tác viên
         </CardDescription>
       </CardHeader>
 
@@ -60,90 +62,97 @@ export default function CollaboratorCreateForm() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
 
-                <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{`Tên ${modelName} *` }</FormLabel>
-                            <FormControl>
-                                <Input
-                                    {...field}
-                                    placeholder={`Nhập tên ${modelName}`}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{`Tên ${modelName} *`}</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder={`Nhập tên ${modelName}`}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                                <Input
-                                    {...field}
-                                    placeholder={`Nhập email`}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder={`Nhập email`}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Số điện thoại</FormLabel>
-                            <FormControl>
-                                <Input
-                                    {...field}
-                                    placeholder={`Nhập số điện thoại`}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Số điện thoại</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder={`Nhập số điện thoại`}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Mật khẩu</FormLabel>
-                            <FormControl>
-                                <Input
-                                    {...field}
-                                    placeholder={`Nhập mật khẩu`}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mật khẩu</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder={`Nhập mật khẩu`}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                    control={form.control}
-                    name="collaboratorCode"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Mã cộng tác viên</FormLabel>
-                            <FormControl>
-                                <Input
-                                    {...field}
-                                    placeholder={`Nhập mã cộng tác viên`}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+            <FormField
+              control={form.control}
+              name="collaboratorCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mã cộng tác viên</FormLabel>
+                  <div className="flex items-center space-x-2">
+                    <FormControl>
+                      <Input {...field} placeholder="Nhập mã cộng tác viên" />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => form.setValue("collaboratorCode", generateCollaboratorCode())}
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Random
+                    </Button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Submit Button */}
             <div className="flex justify-end">

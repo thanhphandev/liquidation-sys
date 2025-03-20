@@ -31,4 +31,4 @@ const BannerSchema =  new Schema({
     }
 })
 
-export const Banner = (models.banners as Model<BannerType>) || model<BannerType>("banners", BannerSchema)
+export const Banner = (models.Banners as Model<BannerType>) || model<BannerType>("Banners", BannerSchema)

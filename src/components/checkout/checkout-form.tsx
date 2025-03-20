@@ -8,14 +8,14 @@ import { useForm } from 'react-hook-form'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
 import { DISTRICTS, PROVINCES } from '@/lib/consts'
 import type { Province, District } from '@/types'
 import { createOrder } from '@/actions/order.action'
 import { useCartStore } from '@/stores/cart-store'
-import { getProductById, updateProductQuantity } from '@/actions/products.action'
+import { getProductById } from '@/actions/products.action'
+import { useSearchParams } from 'next/navigation'
 
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
@@ -29,6 +29,8 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   const [filteredDistricts, setFilteredDistricts] = useState<District[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams();
+  const referralCode = searchParams.get('ref') || '';
 
   const form = useForm<IOrderInput>({
     resolver: zodResolver(OrderInputSchema),
@@ -40,7 +42,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       district: '',
       address: '',
       note: '',
-      referralCode: '',
+      referralCode,
     }
   })
 
@@ -93,14 +95,10 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         toast.error(response.message || 'Có lỗi xảy ra khi đặt hàng.');
         return;
       }
-      
-      for (const product of cartProducts) {
-        const productData = await getProductById(product._id);
-        if (productData?.quantity !== undefined) {
-          await updateProductQuantity(product._id, productData.quantity - product.quantity);
-        }
-      }
 
+      // Thay đổi logic trừ số lượng đơn hàng
+      // Khi đơn hàng được đánh dấu là `completed` sẽ mới trừ đi số lượng sản phẩm và ẩn hoặc xóa bỏ sản phẩm
+      
       clearCart();
       toast.success('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/order-success`);

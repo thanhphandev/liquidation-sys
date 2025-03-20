@@ -1,7 +1,7 @@
 import { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, Trash2, AlertCircle, FileVideo, FileIcon } from "lucide-react";
+import { ImagePlus, Trash2, AlertCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { UseFormReturn } from "react-hook-form";
 import { IProductInput } from "@/types";
@@ -11,7 +11,7 @@ interface FileWithPreview extends File {
     uploadProgress?: number;
     uploadedUrl?: string;
     error?: string;
-    id: string; // Unique ID for each file
+    id: string;
 }
 
 interface MediaUploaderProps {
@@ -28,6 +28,14 @@ const MediaUploader = ({
     const [files, setFiles] = useState<FileWithPreview[]>([]);
     const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
     const [isUploading, setIsUploading] = useState(false);
+
+    useEffect(() => {
+      if (form.getValues("media")?.length === 0) {
+          setFiles([]);
+          setUploadedUrls([]);
+      }
+  }, [form.watch("media")]);
+
 
     // Initialize media from form or from initialMedia prop
     useEffect(() => {

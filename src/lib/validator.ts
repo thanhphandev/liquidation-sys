@@ -1,3 +1,4 @@
+import { getAvailableReferralCodes } from '@/actions/user.action';
 import { z } from 'zod';
 
 export const Email = z.string().email({
@@ -81,14 +82,18 @@ export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
 }).omit({ role: true });
 
 export const OrderInputSchema = z.object({
-    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-    email: Email.optional().or(z.literal("")),
-    phone: PhoneSchema,
-    province: z.string().min(1, { message: 'Vui lòng chọn Tỉnh/Thành phố.' }),
-    district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
+    name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
+    email: z.string().email().optional().or(z.literal("")),
+    phone: z.string().optional(),
+    province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
+    district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
     address: z.string().optional(),
     note: z.string().optional(),
-    referralCode: z.string().optional(),
+    referralCode: z.string().optional().refine(async (code) => {
+        if (!code) return true;
+        const validCodes = await getAvailableReferralCodes();
+        return validCodes.includes(code);
+    }, { message: "Mã giới thiệu không hợp lệ." }),
 });
 
 export const SettingInputSchema = z.object({

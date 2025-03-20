@@ -12,7 +12,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
         <>
             {children}
             <Toaster
-                position="top-right"
+                position="top-left"
                 reverseOrder={false}
             />
         </>
