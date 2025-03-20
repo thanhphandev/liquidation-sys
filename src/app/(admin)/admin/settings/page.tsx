@@ -1,16 +1,11 @@
-import { getSetting } from "@/actions/setting.action";
+import { getSettings } from "@/actions/setting.action";
 import SettingForm from "@/components/setting/SettingForm";
 
 export default async function Page() {
 
-  const result = await getSetting();
-
-  if(!result.data) {
-    //WARN: 
-    return "Error"
-  }
+  const result = await getSettings();
 
   return (
-    <SettingForm initialData={result.data} />
+    <SettingForm initialData={result} />
   )
 }

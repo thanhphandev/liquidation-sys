@@ -9,23 +9,23 @@ export interface SettingType extends Document {
 const SettingSchema = new Schema({
     siteName: {
         type: String,
-        required: true,
+        required: false,
     },
     siteLogo: {
         type: String,
-        required: true,
+        required: false,
     },
     metaTitle: {
         type: String,
-        required: true,
+        required: false,
     },
     metaDescription: {
         type: String,
-        required: true,
+        required: false,
     },
     contactPhone: {
         type: String,
-        required: true,
+        required: false,
     },
     contactEmail: {
         type: String,

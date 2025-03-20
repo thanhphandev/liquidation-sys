@@ -10,13 +10,13 @@ import { ISetting } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Check, Loader2 } from "lucide-react";
-import { updateSetting } from "@/actions/setting.action";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useState } from 'react';
+import { createOrUpdateSettings } from '@/actions/setting.action';
 
 type Props = {
-  initialData: ISetting;
+  initialData: ISetting | null;
 }
 
 export default function SetingForm({ initialData }: Props) {
@@ -26,7 +26,17 @@ export default function SetingForm({ initialData }: Props) {
 
   const form = useForm<ISetting>({
     resolver: zodResolver(SettingInputSchema),
-    defaultValues: initialData
+    defaultValues: initialData || {
+      siteName: "",
+      siteLogo: "",
+      metaTitle: "",
+      metaDescription: "",
+      contactPhone: "",
+      contactEmail: "",
+      maintenanceMode: false,
+      minPaymentAmount: 0,
+      affiliateCommissionRate: 0,
+    }
   });
 
 
@@ -35,7 +45,7 @@ export default function SetingForm({ initialData }: Props) {
 
       if (!form.formState.isDirty) return;
 
-      const result = await updateSetting(data);
+      const result = await createOrUpdateSettings(data);
 
       if (result.success) {
         toast.success("Cập nhật thông tin thành công");
@@ -155,22 +165,6 @@ export default function SetingForm({ initialData }: Props) {
               />
               <FormField
                 control={form.control}
-                name="contactEmail"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email liên hệ *</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Nhập email liên hệ"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="maintenanceMode"
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
@@ -224,7 +218,6 @@ export default function SetingForm({ initialData }: Props) {
                         <Input
                           type="number"
                           {...field}
-                          // onChange={(e) => field.onChange(Number(e.target.value))}
                           min={0}
                           step={0.01}
                           onChange={event => {
