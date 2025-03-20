@@ -4,7 +4,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICollaborator } from "@/types";
-import Image from "next/image";
 
 const CollaboratorColumn = (
   handleDelete: (collaborator: ICollaborator) => void,
