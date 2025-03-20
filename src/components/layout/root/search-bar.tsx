@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import type { IProductDetails } from '@/types'
 import { searchProducts } from '@/actions/products.action'
+import { formatMoney } from '@/lib/utils'
 
 interface SearchBarProps {
     onClose: () => void
@@ -22,7 +23,7 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
     }, [])
 
     useEffect(() => {
-        if (query.trim().length > 3) {
+        if (query.trim().length > 2) {
             const fetchSuggestions = async () => {
                 const results = await searchProducts(query)
                 setSuggestions(results)
@@ -33,14 +34,6 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
         }
     }, [query])
 
-    const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if (query.trim()) {
-            router.push(`/search?q=${encodeURIComponent(query.trim())}`)
-            onClose()
-        }
-    }
-
     const handleSuggestionClick = (slug: string) => {
         router.push(`/product/${slug}`)
         onClose()
@@ -48,7 +41,7 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
 
     return (
         <div className="relative w-full max-w-lg mx-auto">
-            <form onSubmit={handleSearch} className="relative">
+            <form className="relative">
                 <input
                     ref={inputRef}
                     type="text"
@@ -97,7 +90,7 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
                                 />
                                 <div>
                                     <p className="font-medium text-gray-900">{product.name}</p>
-                                    <p className="text-sm text-gray-600">{product.price.toLocaleString('vi-VN')}₫</p>
+                                    <p className="text-sm text-gray-600">{formatMoney(product.price)}</p>
                                 </div>
                             </div>
                         ))
