@@ -1,37 +1,25 @@
-'use client'
-
-import React, { useState } from 'react';
-import SideBar from '@/components/layout/admin/side-bar';
-import Header from '@/components/layout/admin/header';
+import { getCurrentUser } from '@/actions/auth.action';
+import MainLayout from '@/components/layout/admin/MainLayout';
+import { redirect } from 'next/navigation';
 
 interface AdminLayoutProps {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }
 
-const AdminLayout = ({ children }: AdminLayoutProps) => {
-    const [isExpandMenu, setExpandMenu] = useState(true);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
-    return (
-        <>
-            <Header toggleSidebar={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
-            <SideBar
-                isExpandMenu={isExpandMenu}
-                setExpandMenu={setExpandMenu}
-                isMobileMenuOpen={isMobileMenuOpen}
-                setIsMobileMenuOpen={setIsMobileMenuOpen}
-            />
+  const result = await getCurrentUser();
 
-            <main className={`transition-all duration-300 
-          ${isExpandMenu ? 'lg:ml-55' : 'lg:ml-20'}
-          min-h-[calc(100vh-4rem)]`}
-            >
-                <div className="p-4 md:p-6 mx-auto max-w-7xl">
-                    {children}
-                </div>
-            </main>
-        </>
-    );
+  //TODO: Cần xử lí lại chỗ này
+  if(!result.data) {
+    redirect("/")
+  }
+
+  return (
+    <MainLayout user={result.data}>
+      {children}
+    </MainLayout>
+  );
 };
 
 export default AdminLayout;

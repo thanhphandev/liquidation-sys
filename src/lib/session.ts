@@ -3,6 +3,7 @@ import 'server-only';
 import { SignJWT, jwtVerify } from "jose"
 import { env } from '@/env';
 import { cookies } from "next/headers"
+import { JwtPayload } from '@/types';
 
 const key = new TextEncoder().encode(env.AUTH_JWT!)
 const cookieConfig = {
@@ -28,14 +29,15 @@ export async function createSession(userId: string, email: string, role: string)
     (await cookies()).set(cookieConfig.name, token, { ...cookieConfig.options, sameSite: 'lax', expires });
 }
 
-export async function verifySession() {
+export async function verifySession(): Promise<JwtPayload | null> {
     const cookie = (await cookies()).get(cookieConfig.name)?.value;
     if (!cookie) {
         return null
     }
     try {
         const { payload } = await jwtVerify(cookie, key);
-        return payload
+
+        return payload as JwtPayload
     } catch (error) {
         console.log(`❌ Failed to verify session:`, error);
         return null

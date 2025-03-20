@@ -6,6 +6,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Fragment } from "react";
 
 interface BasicInformationProps {
   form: UseFormReturn<IProductInput>;
@@ -56,7 +57,6 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           control={form.control}
           name="category"
           render={({ field }) => {
-            const selectedCategory = categories.find(cat => cat._id === field.value);
             return (
               <FormItem>
                 <FormLabel>Danh mục *</FormLabel>
@@ -64,16 +64,29 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Chọn danh mục">
-                        {selectedCategory ? selectedCategory.name : "Chọn danh mục"}
                       </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category._id} value={category._id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
+                    {categories.map((category) => {
+                      return (
+                        <Fragment key={category._id}>
+                          <SelectItem key={category._id} value={category._id}>
+                            {category.name}
+                          </SelectItem>
+                          {
+                            category.subcategories.length > 0
+                            &&
+                            category.subcategories.map((subcategory) => (
+                              <SelectItem className="pl-8" key={subcategory._id} value={subcategory._id}>
+                                  {subcategory.name}
+                              </SelectItem>
+                            ))
+                          }
+                        </Fragment>
+                      )
+                    }
+                    )}
                   </SelectContent>
                 </Select>
                 <FormMessage />

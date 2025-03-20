@@ -95,6 +95,11 @@ export const updateCategory = async (_id: string, updatedData: ICategoryInput) =
 
         await connectDb();
 
+        const sameNameCategory = await Category.findOne({ name: updatedData.name});
+        if (sameNameCategory) {
+            return { success: false, message: "Đã tồn tại danh mục cùng tên" };
+        }
+
         const existingCategory = await Category.findById(_id);
         if (!existingCategory) {
             return { success: false, message: "Category not found." };
@@ -128,13 +133,28 @@ export const deleteCategory = async (_id: string) => {
 
         await connectDb();
 
-        const existingCategory = await Category.findById(_id);
+        const existingCategory = await Category.findById(_id).populate("subcategories").lean().exec();
         if (!existingCategory) {
             return { success: false, message: "Category not found." };
         }
 
+        if (existingCategory.has_parent) {
+            await Category.updateMany(
+                { subcategories: existingCategory._id },
+                { $pull: { subcategories: existingCategory._id } }
+            );
+        }
+
+        if (existingCategory.subcategories.length > 0) {
+            existingCategory.subcategories.forEach(async (subcategory) => {
+                await Category.findByIdAndDelete(subcategory._id);
+            });
+        }
+
         await Category.findByIdAndDelete(_id);
+
         revalidatePath("/admin/categories");
+
         return { success: true, message: "Category deleted successfully." };
     } catch (error) {
         console.error(`❌ Failed to delete category:`, error);
@@ -145,7 +165,7 @@ export const deleteCategory = async (_id: string) => {
 export const getAllParentCategories = async () => {
     try {
         await connectDb();
-        const categories = await Category.find({ has_parent: false}).populate("subcategories").lean().exec();
+        const categories = await Category.find({ has_parent: false }).populate("subcategories").lean().exec();
         return JSON.parse(JSON.stringify(categories)) as CategoryType[]
 
     } catch (error) {
@@ -164,3 +184,4 @@ export const getAllCategories = async () => {
         return [];
     }
 }
+

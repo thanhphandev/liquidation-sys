@@ -3,7 +3,7 @@
 import { CategoryType } from "@/models/category.model";
 import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreVertical, CornerDownRight } from "lucide-react";
+import { MoreVertical, CornerDownRight, ChevronRight, ChevronsDown, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import imageUrlOrDefault from "@/helpers/imageUrlOrDeafault";
 
@@ -66,9 +66,16 @@ export const columns = (
       id: "subcatgory",
       header: "Danh mục con",
       cell: ({ row }) => (
-        row.original.has_parent ||
+        (row.original.has_parent || row.original.subcategories.length == 0)
+        ||
         <Button variant={"outline"} onClick={row.getToggleExpandedHandler()}>
           Danh mục con
+          {row.getIsExpanded()
+            ?
+            <ChevronDown size={16} />
+            :
+            <ChevronRight size={16} />
+          }
         </Button>
       ),
     },

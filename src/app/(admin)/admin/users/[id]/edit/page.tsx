@@ -9,7 +9,7 @@ export default async function Page({
 }) {
   const { id } = await params;
   const result = await getUserById(id);
-  console.log(result)
+
   if (!result.data) {
     notFound()
   }

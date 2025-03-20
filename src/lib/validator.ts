@@ -95,3 +95,19 @@ export const OrderInputSchema = z.object({
         return validCodes.includes(code);
     }, { message: "Mã giới thiệu không hợp lệ." }),
 });
+
+export const SettingInputSchema = z.object({
+    siteName: z.string().min(3, { message: 'Tên site phải có ít nhất 3 kí tự' }),
+    siteLogo: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }).optional().or(z.literal("")),
+    metaTitle: z.string(),
+    metaDescription: z.string(),
+    contactPhone: PhoneSchema,
+    contactEmail: Email.optional().or(z.literal("")),
+    maintenanceMode: z.boolean(),
+    minPaymentAmount: z.number(),
+    affiliateCommissionRate: z.number(),
+})
+
+export const BlacklistSchema = z.object({
+    ipAddress: z.string(),
+}) 

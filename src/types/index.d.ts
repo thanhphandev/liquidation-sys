@@ -8,9 +8,16 @@ import {
     CollaboratorInputSchema,
     RoleSchema,
     UserUpdateSchema,
-    OrderInputSchema
+    OrderInputSchema,
+    SettingInputSchema,
+    BlacklistSchema
 } from '@/lib/validator';
 import { z } from 'zod';
+
+export type IDate = {
+    createdAt: Date;
+    updatedAt: Date;
+}
 
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
@@ -22,9 +29,8 @@ export type IProductDetails = IProductInput & {
         name: string;
         slug: string;
     };
-    createdAt: Date;
-    updatedAt: Date;
-}
+} & IDate
+
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;
 export type IBannerInput = z.infer<typeof BannerInputSchema>;
@@ -61,9 +67,7 @@ export type IOrderDetails = IOrderInput & {
     items: ICartProduct[];
     totalPrice: number,
     status: 'pending' | 'completed' | 'cancelled';
-    createdAt: Date;
-    updatedAt: Date;
-}
+} & IDate
 
 export type ICartProduct = {
     _id: string;
@@ -84,3 +88,15 @@ export type District = {
   name: string
   province_code: string
 }
+
+export type JwtPayload = {
+    userId: string,
+    email: string,
+    role: IRole,
+    iat: number,
+    exp: number
+}
+
+export type ISetting = z.infer<typeof SettingInputSchema>;
+
+export type IBlacklist = z.infer<typeof BlacklistSchema>;
