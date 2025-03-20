@@ -18,9 +18,7 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
 
   const handleLogout = async () => {
     const result = await logOutAction();
-    if (result.success) {
-      router.push('/login');
-    } else {
+    if (!result.success) {
       toast.error(result.message);
     }
   }
@@ -87,7 +85,7 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
               <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center">
                 <User size={16} className="mr-2 text-emerald-600" /> Hồ sơ
               </button>
-              <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center" onClick={() => {}}>
+              <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center" onClick={() => { }}>
                 <Settings size={16} className="mr-2 text-emerald-600" /> Cài đặt
               </button>
               <button className="cursor-pointer w-full px-4 py-2 text-left text-red-600 hover:bg-gray-50 text-sm flex items-center border-t border-gray-100" onClick={() => handleLogout()}>
