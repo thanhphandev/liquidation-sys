@@ -8,7 +8,6 @@ import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { getSession } from './auth.action';
 import { Category } from '@/models/category.model';
-import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
 
 export const createProduct = async (product: IProductInput) => {
@@ -154,6 +153,7 @@ export const getAllProducts = async (limit?: number) => {
 
         let query = Product.find()
             .populate('category')
+            .populate('subcategory')
             .sort({ createdAt: -1 })
             .lean();
 
