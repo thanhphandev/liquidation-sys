@@ -30,13 +30,6 @@ const CollaboratorColumn = (
     header: "Mã cộng tác viên",
     cell: ({ row }) => <span>{row.getValue("collaboratorCode")}</span>,
   },
-    {
-    accessorKey: "image_url",
-    header: "Ảnh",
-    cell: ({ row }) => (
-      <Image src={row.getValue("image_url")} width={150} height={150} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
-    ),
-  },
   {
     id: "actions",
     header: "Thao tác",
