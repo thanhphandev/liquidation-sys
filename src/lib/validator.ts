@@ -99,8 +99,8 @@ export const OrderInputSchema = z.object({
 export const SettingInputSchema = z.object({
     siteName: z.string().min(3, { message: 'Tên site phải có ít nhất 3 kí tự' }),
     siteLogo: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }).optional().or(z.literal("")),
-    metaTitle: z.string(),
-    metaDescription: z.string(),
+    metaTitle: z.string().optional(),
+    metaDescription: z.string().optional(),
     contactPhone: PhoneSchema,
     contactEmail: Email.optional().or(z.literal("")),
     maintenanceMode: z.boolean(),

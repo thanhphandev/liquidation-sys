@@ -1,6 +1,7 @@
+import type { ISetting } from '@/types';
 import { Model, Schema, model, models } from 'mongoose';
 
-export interface SettingType extends Document {
+export interface SettingType extends Document, ISetting {
     _id: string;
     createdAt: Date;
     updatedAt: Date;

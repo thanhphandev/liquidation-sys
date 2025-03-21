@@ -34,6 +34,10 @@ const UserSchema = new Schema({
     collaboratorCode: {
         type: String,
         require: false
+    },
+    referralEarnings: {
+        type: Number,
+        default: 0,
     }
 },
     {
