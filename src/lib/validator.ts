@@ -109,5 +109,10 @@ export const SettingInputSchema = z.object({
 })
 
 export const BlacklistSchema = z.object({
-    ipAddress: z.string(),
-}) 
+  ipAddress: z.string()
+    .min(1, { message: "Vui lòng nhập địa chỉ IP" })
+    .refine(value => {
+      const ipRegex = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+      return ipRegex.test(value);
+    }, { message: "Địa chỉ IP không hợp lệ" })
+});

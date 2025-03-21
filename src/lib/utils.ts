@@ -30,3 +30,8 @@ export function formatDate(dateString: Date, includeTime: boolean = false): stri
 
   return formattedDate;
 }
+
+export function getFormattedIP(ip: string) {
+  if (!ip) return "UNKNOWN";
+  return ip.startsWith("::ffff:") ? ip.substring(7) : ip;
+}
