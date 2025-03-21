@@ -27,6 +27,7 @@ export const ProductInputSchema = z.object({
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),
     category: z.string({ required_error: 'Danh mục không được để trống.' }),
+    subcategory: z.string({ required_error: 'Danh mục không được để trống.' }).optional(),
     priority: z.boolean(),
     dimensions: z.string(),
     defects: z.string().array(),

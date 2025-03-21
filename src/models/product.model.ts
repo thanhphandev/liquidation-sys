@@ -48,6 +48,12 @@ const ProductSchema = new Schema({
         ref: 'Categories',
         required: true,
     },
+    subcategory: {
+        type: Schema.Types.ObjectId,
+        ref: 'Categories',
+        required: false,
+        set: (v: string) => v === '' ? null : v
+    },
 },
     {
         timestamps: true,

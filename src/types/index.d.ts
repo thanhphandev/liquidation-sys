@@ -29,6 +29,11 @@ export type IProductDetails = IProductInput & {
         name: string;
         slug: string;
     };
+    subcategory: {
+        _id: string;
+        name: string;
+        slug: string;
+    };
 } & IDate
 
 export type ISignIn = z.infer<typeof SignInSchema>;
