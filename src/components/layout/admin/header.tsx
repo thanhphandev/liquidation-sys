@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { Menu, User, LogOut, Bell, Settings } from 'lucide-react';
 import { logOutAction } from '@/actions/auth.action';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { IUser } from '@/types';
 
@@ -14,7 +13,6 @@ interface HeaderProps {
 
 const Header = ({ toggleSidebar, user }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const router = useRouter();
 
   const handleLogout = async () => {
     const result = await logOutAction();

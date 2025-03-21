@@ -13,7 +13,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
     const { fetchSettings } = useSettingsStore();
     useEffect(() => {
         fetchSettings()
-    }, [])
+    }, [fetchSettings])
 
     return (
         <>

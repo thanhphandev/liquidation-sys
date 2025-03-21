@@ -35,7 +35,7 @@ const LoginForm = () => {
         toast.success("Đăng nhập tài khoản thành công");
         router.push("/admin/dashboard");
       }
-    } catch {
+    } catch (error) {
       console.log(`❌ Failed to login:`, error);
       toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
     }

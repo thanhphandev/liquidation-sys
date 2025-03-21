@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import {
   LayoutDashboard,
@@ -114,7 +114,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
     setExpandedSubMenu(expandedSubMenu === id ? null : id);
   }
 
-  const getActiveMenu = () => {
+  const getActiveMenu = useCallback(() => {
     for (const item of menuItems) {
       if (item.link && pathname.startsWith(item.link)) return item.id;
       if (item.subMenu) {
@@ -123,7 +123,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
       }
     }
     return null;
-  };
+  }, [pathname]);
 
   const isActiveMenu = (link: string) => pathname.startsWith(link);
 
@@ -154,7 +154,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [pathname, setIsMobileMenuOpen]);
+    }, [pathname, setIsMobileMenuOpen, getActiveMenu]);
 
   return (
     <>

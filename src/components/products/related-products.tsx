@@ -34,11 +34,11 @@ const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedP
     } finally {
       setIsLoading(false)
     }
-  }, [categorySlug, limit])
+  }, [categorySlug])
 
   useEffect(() => {
     fetchRelatedProducts()
-  }, [])
+  }, [fetchRelatedProducts])
 
   const filteredProducts = useMemo(() =>
     relatedProducts.filter(product =>

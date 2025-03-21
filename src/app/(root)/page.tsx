@@ -1,4 +1,4 @@
-import { getAllCategories, getAllParentCategories } from '@/actions/categories.action';
+import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
 import LiquidationButton from '@/components/layout/root/liquidation-button'
@@ -7,6 +7,7 @@ import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
 import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
+import Image from 'next/image';
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();
@@ -66,7 +67,7 @@ export default async function Home() {
                 href={`/category/${category.slug}`}
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
-                <img
+                <Image
                   src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}
                   width={500}

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { ShoppingCart, Tag, Heart } from 'lucide-react'
+import { ShoppingCart, Tag } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
 import { IProductDetails } from '@/types'
@@ -16,7 +16,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCartStore();
   const [isHovered, setIsHovered] = React.useState(false);
-  const [isFavorite, setIsFavorite] = React.useState(false);
+  // const [isFavorite, setIsFavorite] = React.useState(false);
 
   const handleAddToCart = () => {
     const cartProduct = {

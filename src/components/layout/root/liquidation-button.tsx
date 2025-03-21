@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUp, Package, Package2, ShoppingBag } from "lucide-react";
+import { Package, Package2, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 const LiquidationButton = () => {
