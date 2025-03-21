@@ -1,14 +1,14 @@
 "use client";
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import CollaboratorColumn from './CollaboratorColumn';
 import CollaboratorTable from './CollaboratorTable';
 import { ICollaborator } from '@/types';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ModalAction } from '../widgets/modal-action';
 import { deleteCollaborator } from '@/actions/collaborator.action';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 
 export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
@@ -20,7 +20,6 @@ export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
     selectedCollaborator: null
   });
 
-  const router = useRouter();
 
   const handleDelete = async (collaborator: ICollaborator) => {
     setModal({
@@ -35,10 +34,6 @@ export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
       isOpen: isOpen
     }))
   }
-
-  const handleEdit = async (collaborator: ICollaborator) => {
-    router.push(`/admin/collaborators/${collaborator._id}/edit`)
-  };
 
   const confirmDelete = async () => {
     try {
@@ -65,12 +60,12 @@ export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
     <>
       <div className="flex justify-between mb-4">
         <h1 className="text-2xl font-bold">Cộng tác viên</h1>
-        <Button onClick={() => { router.push('/admin/collaborators/create')}}>
+        <Link className={buttonVariants()} href={"/admin/users/create"} >
           Thêm cộng tác viên
-        </Button>
+        </Link>
       </div>
 
-      <CollaboratorTable columns={CollaboratorColumn(handleDelete, handleEdit)} data={data} />
+      <CollaboratorTable columns={CollaboratorColumn(handleDelete)} data={data} />
 
       <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Xóa Danh Mục"}>
         <div className='flex flex-col items-center gap-2'>

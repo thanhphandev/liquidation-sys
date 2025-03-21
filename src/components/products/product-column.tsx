@@ -52,10 +52,24 @@ export const ProductColumn = (
       const category = row.getValue("category") as ICategoryInput;
       return <div>{category?.name || "Chưa phân loại"}</div>;
     },
-    filterFn: (row, columnId, filterValue) => {
+    filterFn: (row, _, filterValue) => {
       if(!row.original.category) return false;
 
       return row.original.category.name == filterValue
+    },
+  },
+  {
+    id: "subcategory",
+    accessorKey: "subcategory",
+    header: "Danh mục con",
+    cell: ({ row }) => {
+      const category = row.getValue("subcategory") as ICategoryInput;
+      return <div>{category?.name || "Chưa phân loại"}</div>;
+    },
+    filterFn: (row, _, filterValue) => {
+      if(!row.original.subcategory) return false;
+
+      return row.original.subcategory.name == filterValue
     },
   },
   {

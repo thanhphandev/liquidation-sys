@@ -13,12 +13,12 @@ const OrderSchema = new Schema<IOrderDetails>(
         address: { type: String },
         items: [
             {
-                _id: { type: Types.ObjectId, required: true, ref: 'products' },
-                name: { type: String, required: true },
-                slug: { type: String, required: true },
-                price: { type: Number, required: true },
-                quantity: { type: Number, required: true },
-                image: { type: String, required: true },
+                 type: Types.ObjectId, required: true, ref: 'products' 
+                // name: { type: String, required: true },
+                // slug: { type: String, required: true },
+                // price: { type: Number, required: true },
+                // quantity: { type: Number, required: true },
+                // image: { type: String, required: true },
             },
         ],
         totalPrice: { type: Number, required: true },

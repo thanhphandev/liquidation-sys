@@ -27,6 +27,7 @@ export const ProductInputSchema = z.object({
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),
     category: z.string({ required_error: 'Danh mục không được để trống.' }),
+    subcategory: z.string({ required_error: 'Danh mục không được để trống.' }).optional(),
     priority: z.boolean(),
     dimensions: z.string(),
     defects: z.string().array(),
@@ -84,7 +85,7 @@ export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
 export const OrderInputSchema = z.object({
     name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
     email: z.string().email().optional().or(z.literal("")),
-    phone: z.string().optional(),
+    phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
     address: z.string().optional(),

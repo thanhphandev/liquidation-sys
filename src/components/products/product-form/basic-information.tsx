@@ -1,4 +1,5 @@
 import { UseFormReturn } from "react-hook-form";
+import { Button } from '@/components/ui/button'
 import { IProductInput } from "@/types";
 import { CategoryType } from "@/models/category.model";
 
@@ -6,7 +7,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Fragment } from "react";
+import { CircleX } from "lucide-react";
 
 interface BasicInformationProps {
   form: UseFormReturn<IProductInput>;
@@ -14,6 +15,21 @@ interface BasicInformationProps {
 }
 
 const BasicInformation = ({ form, categories }: BasicInformationProps) => {
+
+  const subcategories = () => {
+    const category = categories.find(e => e._id === form.getValues("category"));
+    console.log(category)
+    if (!category) return [];
+    return category.subcategories;
+  }
+  const handleReset = () => {
+    if (form.getValues("subcategory") !== "") {
+      form.setValue("subcategory", "");
+    } else {
+      form.setValue("category", "");
+    }
+  }
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium">Thông Tin Cơ Bản</h3>
@@ -52,7 +68,8 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             </FormItem>
           )}
         />
-
+      </div>
+      <div className="flex flex-row gap-2">
         <FormField
           control={form.control}
           name="category"
@@ -60,7 +77,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             return (
               <FormItem>
                 <FormLabel>Danh mục *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Chọn danh mục">
@@ -70,20 +87,9 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
                   <SelectContent>
                     {categories.map((category) => {
                       return (
-                        <Fragment key={category._id}>
-                          <SelectItem key={category._id} value={category._id}>
-                            {category.name}
-                          </SelectItem>
-                          {
-                            category.subcategories.length > 0
-                            &&
-                            category.subcategories.map((subcategory) => (
-                              <SelectItem className="pl-8" key={subcategory._id} value={subcategory._id}>
-                                  {subcategory.name}
-                              </SelectItem>
-                            ))
-                          }
-                        </Fragment>
+                        <SelectItem key={category._id} value={category._id}>
+                          {category.name}
+                        </SelectItem>
                       )
                     }
                     )}
@@ -94,9 +100,46 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             );
           }}
         />
-
+        {subcategories().length > 0 &&
+          <>
+            <FormField
+              control={form.control}
+              name="subcategory"
+              render={({ field }) => {
+                return (
+                  <FormItem>
+                    <FormLabel>Danh mục con*</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Chọn danh mục">
+                          </SelectValue>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {subcategories().map((category) => {
+                          return (
+                            <SelectItem key={category._id} value={category._id}>
+                              {category.name}
+                            </SelectItem>
+                          )
+                        }
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
+            />
+            <div className="h-1/1 pt-[22px]">
+              <Button type="button" variant={"outline"} onClick={() => handleReset()}>
+                <CircleX size={16} />
+              </Button>
+            </div>
+          </>
+        }
       </div>
-
       <FormField
         control={form.control}
         name="description"

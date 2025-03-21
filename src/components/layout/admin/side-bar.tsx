@@ -7,7 +7,6 @@ import {
   ShoppingBag,
   ListOrdered,
   Users,
-  BarChart3,
   Settings,
   ChevronDown,
   ChevronRight,
@@ -35,7 +34,7 @@ const menuItems: MenuItemType[] = [
     id: 'dashboard',
     title: 'Tổng quan',
     icon: LayoutDashboard,
-    link: '/admin/dashboard',
+    link: '/admin',
   },
   {
     id: 'categories',
@@ -80,12 +79,6 @@ const menuItems: MenuItemType[] = [
     title: 'Cộng tác viên',
     icon: Users,
     link: '/admin/collaborators',
-  },
-  {
-    id: 'analytics',
-    title: 'Phân tích',
-    icon: BarChart3,
-    link: '/admin/analytics',
   },
   {
     id: 'settings',
@@ -199,7 +192,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
         </div>
 
         {/* Menu items with scrollable container */}
-        <div className="px-3 scrollbar-sidebar overflow-y-auto flex-1">
+        <div className="px-3 scrollbar-sidebar hover:scrollbar-sidebar--larger overflow-y-auto flex-1">
           <ul className="space-y-2">
             {menuItems.map((item) => (
               <li key={item.id}>

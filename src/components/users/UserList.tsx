@@ -1,14 +1,14 @@
 "use client";
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { IUser } from '@/types';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ModalAction } from '../widgets/modal-action';
 import toast from 'react-hot-toast';
 import UserColumn from './UserColumn';
 import UserTable from './UserTable';
 import { deleteUser } from '@/actions/user.action';
+import Link from 'next/link';
 
 
 export default function UserList({ data }: { data: IUser[] }) {
@@ -19,8 +19,6 @@ export default function UserList({ data }: { data: IUser[] }) {
     isOpen: false,
     selectedUser: null
   });
-
-  const router = useRouter();
 
   const handleDelete = async (user: IUser) => {
     setModal({
@@ -35,10 +33,6 @@ export default function UserList({ data }: { data: IUser[] }) {
       isOpen: isOpen
     }))
   }
-
-  const handleEdit = async (user: IUser) => {
-    router.push(`/admin/users/${user._id}/edit`)
-  };
 
   const confirmDelete = async () => {
     try {
@@ -65,12 +59,12 @@ export default function UserList({ data }: { data: IUser[] }) {
     <>
       <div className="flex justify-between mb-4">
         <h1 className="text-2xl font-bold">Người dùng</h1>
-        <Button onClick={() => { router.push('/admin/users/create') }}>
+        <Link className={buttonVariants()} href={"/admin/users/create"} >
           Thêm người dùng 
-        </Button>
+        </Link>
       </div>
 
-      <UserTable columns={UserColumn(handleDelete, handleEdit)} data={data} />
+      <UserTable columns={UserColumn(handleDelete)} data={data} />
 
       <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Xóa Danh Mục"}>
         <div className='flex flex-col items-center gap-2'>
