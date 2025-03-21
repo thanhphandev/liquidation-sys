@@ -128,6 +128,36 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         return { products: [], total: 0, category: "Danh mục không tồn tại" };
     }
 };
+export const getProductsBySubcategory = async (slug: string, page: number = 1, limit: number = 20) => {
+    try {
+        await connectDb();
+
+        const subcategory = await Category.findOne({ slug }).lean();
+        const subcategoryName = subcategory?.name || "Danh mục không tồn tại";
+        if (!subcategory) return { products: [], total: 0, subcategory: subcategoryName, category: ""};
+
+        const category = await Category.findOne({ subcategories: subcategory._id}).lean();
+        const categoryName = category?.name || "Danh mục không tồn tại";
+        if (!category) return { products: [], total: 0, subcategory: subcategoryName, category: categoryName};
+
+        const [products, total] = await Promise.all([
+            Product.find({ subcategory: subcategory._id })
+                .populate("category")
+                .populate("subcategory")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean(),
+            Product.countDocuments({ subcategory: subcategory._id }),
+        ]);
+
+        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, subcategory: subcategoryName, category: categoryName };
+        return response
+    } catch (error) {
+        console.error(error);
+        return { products: [], total: 0, subcategory: "Danh mục không tồn tại",  category: ""};
+    }
+};
 
 
 export const getProductBySlug = async (slug: string) => {
