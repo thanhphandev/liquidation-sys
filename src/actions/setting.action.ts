@@ -1,20 +1,20 @@
 'use server'
 
-import type { ISetting } from '@/types';
 import { connectDb } from '@/lib/mongodb';
-import { Settings } from '@/models/setting.model';
+import { Settings, type SettingType } from '@/models/setting.model';
+import type { ISetting } from '@/types';
 import { revalidatePath } from 'next/cache';
 
-export const getSettings = async (): Promise<ISetting | null> => {
+export const getSettings = async (): Promise<SettingType | null> => {
     try {
 
         await connectDb();
 
         const settings = await Settings.findOne({});
 
-        if (!settings) return settings;
+        if (!settings) return null;
 
-        return JSON.parse(JSON.stringify(settings)) as ISetting;
+        return JSON.parse(JSON.stringify(settings)) as SettingType;
 
     } catch (error) {
         console.log(`❌ Failed to get setting: `, error);

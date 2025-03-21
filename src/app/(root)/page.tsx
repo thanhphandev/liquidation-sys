@@ -1,4 +1,4 @@
-import { getAllCategories } from '@/actions/categories.action';
+import { getAllCategories, getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
 import LiquidationButton from '@/components/layout/root/liquidation-button'
@@ -9,8 +9,9 @@ import ProductCard from '@/components/products/product-card';
 import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
 export default async function Home() {
-  const newProducts = await getPriorityProducts();
-  const categories = await getAllCategories();
+  const priorityProducts = await getPriorityProducts();
+  const categories = await getAllParentCategories();
+
   const categoryData = await Promise.all(
     categories.map(async category => {
       const { products, total } = await getProductsByCategory(category.slug ? category.slug : "", 1, 6);
@@ -22,7 +23,7 @@ export default async function Home() {
     <div className="min-h-screen">
       <LiquidationButton />
       <Banner />
-      <section className="mt-6 p-4">
+      {priorityProducts.length > 0 && <section className="mt-6 p-4">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl md:text-3xl font-bold">Sản phẩm mới</h2>
           <Link href={`/category/new`} className="flex items-center text-primary hover:text-primary-dark">
@@ -31,11 +32,11 @@ export default async function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {newProducts.map(product => (
+          {priorityProducts.map(product => (
             <ProductCard key={product._id} product={product} />
           ))}
         </div>
-      </section>
+      </section>}
 
       {categoryData.map(({ category, products, total }) => (
         products.length > 0 && <section key={category._id} className="space-y-6 p-3">

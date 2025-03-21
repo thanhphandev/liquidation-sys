@@ -94,6 +94,13 @@ export const ProductColumn = (
     ),
   },
   {
+    accessorKey: "notes",
+    header: "Ghi chú",
+    cell: ({ row }) => (
+      <div>{row.getValue("notes")}</div>
+    ),
+  },
+  {
     id: "actions",
     header: "Hành động",
     cell: ({ row }) => {
@@ -112,9 +119,9 @@ export const ProductColumn = (
             }}>
               Copy ID
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => console.log("View product", product._id)}>
+            {/* <DropdownMenuItem onClick={() => console.log("View product", product._id)}>
               Xem chi tiết
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
             <DropdownMenuItem>
                 <Link href={`/admin/products/${product._id}/edit`}>
                   Chỉnh sửa

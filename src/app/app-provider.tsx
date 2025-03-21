@@ -1,6 +1,7 @@
 'use client'
 
-import React from 'react'
+import useSettingsStore from '@/stores/settings-store'
+import React, { useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 
 interface AppProviderProps {
@@ -8,6 +9,12 @@ interface AppProviderProps {
 }
 
 const AppProvider = ({ children }: AppProviderProps) => {
+    
+    const { fetchSettings } = useSettingsStore();
+    useEffect(() => {
+        fetchSettings()
+    }, [])
+
     return (
         <>
             {children}

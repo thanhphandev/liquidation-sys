@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
-import type { IProductDetails } from '@/types';
 import { useCartStore } from '@/stores/cart-store'
+import useSettingsStore from '@/stores/settings-store';
 
 type Props = {
   categories: CategoryType[]
@@ -20,6 +20,7 @@ const Header = ({ categories }: Props) => {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
     const { cartProducts } = useCartStore();
+    const { settings } = useSettingsStore();
     const pathname = usePathname();
 
     const cartNotification = cartProducts.reduce((acc, item) => acc + item.quantity, 0);
@@ -74,7 +75,7 @@ const Header = ({ categories }: Props) => {
                 <div className='flex items-center justify-between'>
                     <Link href='/' className='flex flex-col'>
                         <span className='text-2xl font-bold text-primary'>TLLX</span>
-                        <span className='text-xs font-medium'>Hotline: 0974 059 437</span>
+                        <span className='text-xs font-medium'>Hotline: {settings?.contactPhone || "0974 059 43"}</span>
                     </Link>
 
                     {/* Desktop Navigation */}
