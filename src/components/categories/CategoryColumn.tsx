@@ -36,7 +36,7 @@ export const columns = (
       accessorKey: "image_url",
       header: "Ảnh",
       cell: ({ row }) => (
-        <Image src={imageUrlOrDefault(row.getValue("image_url"))} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
+        <img src={imageUrlOrDefault(row.getValue("image_url"))} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
       ),
     },
     {
