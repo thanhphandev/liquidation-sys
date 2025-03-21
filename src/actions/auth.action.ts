@@ -8,13 +8,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
 import { getUserById } from "./user.action";
-import { redirect } from "next/navigation";
 
-type Result<T> = {
-    success: boolean,
-    message?: string,
-    data?: T
-}
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))

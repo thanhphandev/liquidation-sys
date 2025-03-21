@@ -3,6 +3,7 @@ import { Model, Schema, model, models } from 'mongoose';
 export interface BlacklistType extends Document {
     _id: string;
     ipAddress: string;
+    fingerprint: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -13,6 +14,10 @@ const BlacklistSchema = new Schema<BlacklistType>({
         unique: true,
         required: true,
     },
+    fingerprint: {
+        type: String,
+        required: false,
+    }
 },
     {
         timestamps: true,
