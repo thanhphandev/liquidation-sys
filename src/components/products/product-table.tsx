@@ -114,10 +114,19 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     },
   })
 
-  const handleSetFilter = (value: string) => {
+  const handleSetCategoryFilter = (value: string) => {
     setColumnFilters([
       {
         id: "category",
+        value: value
+      }
+    ])
+  }
+
+  const handleSetSubcategoryFilter = (value: string) => {
+    setColumnFilters([
+      {
+        id: "subcategory",
         value: value
       }
     ])
@@ -155,7 +164,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
                       className="capitalize"
                       checked={getFilterValue() === category.name}
                       onCheckedChange={() => {
-                        handleSetFilter(category.name);
+                        handleSetCategoryFilter(category.name);
                       }}>
                       {category.name}
                     </DropdownMenuCheckboxItem>
@@ -168,7 +177,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
                           className="capitalize pl-12"
                           checked={getFilterValue() === subcategory.name}
                           onCheckedChange={() => {
-                            handleSetFilter(subcategory.name);
+                            handleSetSubcategoryFilter(subcategory.name);
                           }}>
                           {subcategory.name}
                         </DropdownMenuCheckboxItem>

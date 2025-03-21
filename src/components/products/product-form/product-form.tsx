@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 
 // UI Components
@@ -47,6 +46,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
             defects: [],
             notes: "",
             category: "",
+            subcategory: ""
         }
     });
 
@@ -82,6 +82,9 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
         fetchCategories();
 
     }, []);
+
+      console.log("category: " + form.watch("category"))
+      console.log("subcategories: " + form.watch("subcategory"))
 
     return (
         <Card className="w-full">
