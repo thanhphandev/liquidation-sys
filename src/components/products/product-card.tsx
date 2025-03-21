@@ -25,7 +25,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       slug: product.slug,
       quantity: 1,
       price: product.price,
-      image: product.media[0],
+      image: product.media[0] ?? "",
     }
 
     addToCart(cartProduct)

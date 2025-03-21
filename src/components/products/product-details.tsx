@@ -37,8 +37,8 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       name: product.name,
       slug: product.slug,
       price: product.price,
+      image: product.media[0] ?? "",
       quantity,
-      image: product.media[0]
     })
     router.push('/checkout')
   }
@@ -54,7 +54,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       slug: product.slug,
       price: product.price,
       quantity,
-      image: product.media[0]
+      image: product.media[0] ?? "",
     }
     addToCart(cartProductData)
     toast.success('Đã thêm sản phẩm vào giỏ hàng')

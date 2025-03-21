@@ -13,19 +13,19 @@ const OrderSchema = new Schema<IOrderDetails>(
         address: { type: String },
         items: [
             {
-                 type: Types.ObjectId, required: true, ref: 'products' 
-                // name: { type: String, required: true },
-                // slug: { type: String, required: true },
-                // price: { type: Number, required: true },
-                // quantity: { type: Number, required: true },
-                // image: { type: String, required: true },
+                _id: { type: Types.ObjectId, required: true, ref: 'products' },
+                name: { type: String, required: true },
+                slug: { type: String, required: true },
+                price: { type: Number, required: true },
+                quantity: { type: Number, required: true },
+                image: { type: String, required: false},
             },
         ],
         totalPrice: { type: Number, required: true },
-        status: { 
-            type: String, 
-            enum: ['pending', 'completed', 'cancelled'], 
-            default: 'pending' 
+        status: {
+            type: String,
+            enum: ['pending', 'completed', 'cancelled'],
+            default: 'pending'
         },
         referralCode: { type: String },
         note: { type: String, default: '' },

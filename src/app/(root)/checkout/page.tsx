@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/utils'
 import { toast } from 'react-hot-toast'
 import Image from 'next/image'
 import CheckoutForm from '@/components/checkout/checkout-form'
+import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault'
 
 const CartProducts = () => {
   const { cartProducts, updateQuantity } = useCartStore();
@@ -63,7 +64,7 @@ const CartProducts = () => {
                 <div key={item._id} className="flex flex-col sm:flex-row gap-4 pb-6 border-b border-gray-100">
                   <div className="relative">
                     <Image
-                      src={item.image}
+                      src={imageUrlOrDefault(item.image)}
                       alt={item.name}
                       width={120}
                       height={120}
