@@ -34,7 +34,7 @@ const menuItems: MenuItemType[] = [
     id: 'dashboard',
     title: 'Tổng quan',
     icon: LayoutDashboard,
-    link: '/admin',
+    link: '/admin/dashboard',
   },
   {
     id: 'categories',
