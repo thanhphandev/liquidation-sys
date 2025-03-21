@@ -8,6 +8,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
 import { getUserById } from "./user.action";
+import { redirect } from "next/navigation";
 
 type Result<T> = {
     success: boolean,
@@ -117,7 +118,7 @@ export const logOutAction = async () => {
     try {
         const session = await getSession();
         if (!session) {
-            return { success: false, message: "Invalid action." };
+            return { success: false, message: "Bạn chưa đăng nhập." };
         }
         await deleteSession();
         return { success: true, message: "Logout successful." };
@@ -136,24 +137,18 @@ export const getSession = async () => {
     return session
 }
 
-export const getCurrentUser = async (): Promise<Result<IUser>> => {
+export const getCurrentUser = async () => {
     const session = await getSession();
 
     if (!session) {
-        console.error("Lỗi không lấy được session hiện tại")
-        return { success: false, message: "Lỗi không lấy được session hiện tại" };
+        return null
     }
 
     const result = await getUserById(session.userId);
 
     if (!result.success || !result.data) {
-        console.error("Lỗi không lấy được thông tin người dùng")
-        return { success: false, message: "Lỗi không lấy được thông tin người dùng" };
+        return null
     }
 
-    return {
-        success: true,
-        message: "Lấy thông tin người dùng thành công",
-        data: result.data
-    };
+    return result.data
 }

@@ -51,7 +51,7 @@ const menuItems: MenuItemType[] = [
       {
         id: 'product-add',
         title: 'Thêm mới',
-        link: '/admin/products/new',
+        link: '/admin/products/create',
         icon: PlusSquare,
       },
       {

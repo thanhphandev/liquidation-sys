@@ -6,17 +6,17 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
+export const dynamic = 'force-dynamic';
+
 const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
-  const result = await getCurrentUser();
-
-  //TODO: Cần xử lí lại chỗ này
-  if(!result.data) {
-    redirect("/")
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect('/login');
   }
 
   return (
-    <MainLayout user={result.data}>
+    <MainLayout user={user}>
       {children}
     </MainLayout>
   );

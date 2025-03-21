@@ -70,8 +70,9 @@ export type IOrderDetails = IOrderInput & {
     _id: string;
     orderId: string;
     items: ICartProduct[];
-    totalPrice: number,
+    totalPrice: number;
     status: 'pending' | 'completed' | 'cancelled';
+    ipAddress: string;
 } & IDate
 
 export type ICartProduct = {
@@ -104,4 +105,5 @@ export type JwtPayload = {
 
 export type ISetting = z.infer<typeof SettingInputSchema>;
 
-export type IBlacklist = z.infer<typeof BlacklistSchema>;
+export type IBlacklistInput = z.infer<typeof BlacklistSchema>;
+

@@ -1,12 +1,13 @@
 import { Model, Schema, model, models } from 'mongoose';
 
 export interface BlacklistType extends Document {
-    ipAddress: string,
+    _id: string;
+    ipAddress: string;
     createdAt: Date;
     updatedAt: Date;
 }
 
-const BlacklistSchema = new Schema({
+const BlacklistSchema = new Schema<BlacklistType>({
     ipAddress: {
         type: String,
         unique: true,
@@ -15,7 +16,6 @@ const BlacklistSchema = new Schema({
 },
     {
         timestamps: true,
-        _id: false
     }
 )
 

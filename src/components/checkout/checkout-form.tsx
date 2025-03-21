@@ -96,12 +96,10 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         return;
       }
 
-      // Thay đổi logic trừ số lượng đơn hàng
-      // Khi đơn hàng được đánh dấu là `completed` sẽ mới trừ đi số lượng sản phẩm và ẩn hoặc xóa bỏ sản phẩm
-      
-      clearCart();
       toast.success('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/order-success`);
+      clearCart();
+
     } catch (error) {
       console.error('Error submitting order:', error);
       toast.error('Có lỗi xảy ra. Vui lòng thử lại sau.');
