@@ -1,10 +1,7 @@
-import { getSession } from '@/actions/auth.action'
-import React from 'react'
+import { redirect } from 'next/navigation';
 
-const page = async() => {
-    return (
-        <div>page</div>
-    )
+const Page = () => {
+    redirect('/affiliate/dashboard');
 }
 
-export default page
+export default Page;

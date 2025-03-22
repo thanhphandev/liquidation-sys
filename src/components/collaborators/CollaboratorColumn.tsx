@@ -4,8 +4,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICollaborator } from "@/types";
-import Image from "next/image";
-import imageUrlOrDefault from "@/helpers/imageUrlOrDeafault";
 
 const CollaboratorColumn = (
   handleDelete: (collaborator: ICollaborator) => void,
@@ -30,13 +28,6 @@ const CollaboratorColumn = (
     accessorKey: "collaboratorCode",
     header: "Mã cộng tác viên",
     cell: ({ row }) => <span>{row.getValue("collaboratorCode")}</span>,
-  },
-    {
-    accessorKey: "image_url",
-    header: "Ảnh",
-    cell: ({ row }) => (
-      <Image src={imageUrlOrDefault(row.getValue("image_url"))} width={150} height={150} alt={row.getValue("name")} className="w-10 h-10 object-cover" />
-    ),
   },
   {
     id: "actions",

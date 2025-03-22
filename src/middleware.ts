@@ -11,6 +11,11 @@ export async function middleware(req: NextRequest) {
             return NextResponse.redirect(new URL('/login', req.url));
         }
 
+        // Chặn cộng tác viên truy cập /admin/*
+        if (pathname.startsWith('/admin') && session.role === 'collaborator') {
+            return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
+        }
+
         // Chỉ cho phép cộng tác viên truy cập /affiliate/*
         if (pathname.startsWith('/affiliate') && session.role !== 'collaborator') {
             return NextResponse.redirect(new URL('/admin/dashboard', req.url));

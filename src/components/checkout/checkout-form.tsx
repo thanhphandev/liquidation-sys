@@ -90,7 +90,6 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       };
 
       const fingerprint = await getFingerprint();
-      alert(fingerprint);
       const response = await createOrder(orderData, cartProducts, totalPrice, fingerprint);
       if (!response.success) {
         toast.error(response.message || 'Có lỗi xảy ra khi đặt hàng.');
