@@ -30,8 +30,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { IOrderDetails } from '@/types'
-import { ModalAction } from '@/components/widgets/modal-action'
-import toast from 'react-hot-toast'
 
 interface OrderTableProps {
   data: IOrderDetails[];

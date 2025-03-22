@@ -10,6 +10,7 @@ import { addToBlacklist } from "./blacklist.action"
 import { getFormattedIP } from "@/lib/utils"
 import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
+import { Product } from "@/models/product.model"
 
 
 export const createOrder = async (
@@ -105,12 +106,28 @@ export const getOrderById = async (id: string) => {
 
 export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"]) => {
     try {
+        
         await connectDb();
+        const order = await Order.findById(id);
+
+        if (!order) {
+            return { success: false, message: "Order not found." };
+        }
+
+        if (updatedStatus === "completed") {
+            for (const item of order.items) {
+                await Product.findByIdAndUpdate(item._id, {
+                    $inc: { quantity: -item.quantity }
+                });
+            }
+        }
+
         const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
+
         revalidatePath(`/admin/transactions/${id}`);
-        return JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails
+        return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails };
     } catch (error) {
         console.error(`❌ Failed to update order status:`, error);
-        return null
+        return { success: false, message: "Failed to update order status." };
     }
-}
+};
