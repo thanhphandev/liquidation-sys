@@ -7,7 +7,6 @@ import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
 import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
-import Image from 'next/image';
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();
@@ -67,7 +66,7 @@ export default async function Home() {
                 href={`/category/${category.slug}`}
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
-                <Image
+                <img
                   src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}
                   width={500}
