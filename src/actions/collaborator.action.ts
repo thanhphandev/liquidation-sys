@@ -81,7 +81,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
 
         await connectDb();
 
-        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true });
+        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true }).select("-password");
 
         revalidatePath("/admin/collaborators");
 
@@ -89,10 +89,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
 
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as ICollaborator,
+            data: object as ICollaborator,
         };
 
     } catch (error) {

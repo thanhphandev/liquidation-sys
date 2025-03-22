@@ -33,7 +33,7 @@ export default async function Home() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {priorityProducts.map(product => (
-            <ProductCard key={product._id} product={product} />
+            product.quantity > 0 && <ProductCard key={product._id} product={product} />
           ))}
         </div>
       </section>}

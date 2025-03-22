@@ -15,8 +15,8 @@ import type { Province, District } from '@/types'
 import { createOrder } from '@/actions/order.action'
 import { useCartStore } from '@/stores/cart-store'
 import { getProductById } from '@/actions/products.action'
-import { useSearchParams } from 'next/navigation'
 import { getFingerprint } from '@/lib/utils'
+import { useReferralCodeStore } from '@/stores/referral-code-store'
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
   totalPrice: number
@@ -29,8 +29,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   const [filteredDistricts, setFilteredDistricts] = useState<District[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
-  const searchParams = useSearchParams();
-  const referralCode = searchParams.get('ref') || '';
+  const { referralCode } = useReferralCodeStore();
 
   const form = useForm<IOrderInput>({
     resolver: zodResolver(OrderInputSchema),
@@ -42,7 +41,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       district: '',
       address: '',
       note: '',
-      referralCode,
+      referralCode: referralCode || "",
     }
   })
 

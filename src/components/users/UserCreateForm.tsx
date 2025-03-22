@@ -45,7 +45,7 @@ export default function UserCreateForm() {
 
       if (result.success) {
         toast.success(`Tạo ${modelName} thành công`);
-        router.push("/admin/users");
+        form.reset();
       } else {
         toast.error(result.message || `Có lỗi xảy ra khi tạo ${modelName}.`);
       }

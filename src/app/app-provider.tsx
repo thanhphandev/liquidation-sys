@@ -1,27 +1,33 @@
 'use client'
 
+import { useReferralCodeStore } from '@/stores/referral-code-store'
 import useSettingsStore from '@/stores/settings-store'
 import React, { useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
+import { useSearchParams } from 'next/navigation'
 
 interface AppProviderProps {
     children: React.ReactNode
 }
 
 const AppProvider = ({ children }: AppProviderProps) => {
-    
+    const searchParams = useSearchParams();
     const { fetchSettings } = useSettingsStore();
+    const { setReferralCode } = useReferralCodeStore();
+
     useEffect(() => {
-        fetchSettings()
-    }, [fetchSettings])
+        fetchSettings();
+
+        const refCode = searchParams.get('ref');
+        if (refCode) {
+            setReferralCode(refCode);
+        }
+    }, [fetchSettings, searchParams, setReferralCode]);
 
     return (
         <>
             {children}
-            <Toaster
-                position="top-left"
-                reverseOrder={false}
-            />
+            <Toaster position="top-left" reverseOrder={false} />
         </>
     )
 }
