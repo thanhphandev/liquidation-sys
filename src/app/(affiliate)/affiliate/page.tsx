@@ -1,8 +1,7 @@
+import { redirect } from 'next/navigation';
 
-const Page = async() => {
-    return (
-        <div>page</div>
-    )
+const Page = () => {
+    redirect('/affiliate/dashboard');
 }
 
-export default Page
+export default Page;

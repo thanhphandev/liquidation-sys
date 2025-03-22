@@ -4,15 +4,15 @@ import { connectDb } from "@/lib/mongodb";
 import { Blacklists, BlacklistType } from "@/models/blacklist.model";
 import { revalidatePath } from "next/cache";
 
-export const addToBlacklist = async (ipAddress: string) => {
+export const addToBlacklist = async (ipAddress: string, fingerprint?: string) => {
     try {
         await connectDb();
-        await Blacklists.create({ ipAddress });
+        await Blacklists.create({ ipAddress, ...(fingerprint ? { fingerprint } : {}) });
         revalidatePath("/admin/settings");
     } catch (error) {
         console.error("Error in addToBlacklist:", error);
     }
-}
+};
 
 export const removeFromBlacklist = async (ipAddress: string) => {
     try {

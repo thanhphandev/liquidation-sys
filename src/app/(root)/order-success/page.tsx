@@ -4,9 +4,12 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
+import useSettingsStore from "@/stores/settings-store";
+import { formatPhoneNumber } from "@/helpers/vietnameseOfRole";
 
 const OrderConfirmation = () => {
   const router = useRouter();
+  const { settings } = useSettingsStore();
   return (
 
     <div className="container mx-auto p-4">
@@ -32,7 +35,7 @@ const OrderConfirmation = () => {
               Nếu cần thêm thông tin, vui lòng liên hệ với đội ngũ chăm sóc khách hàng của chúng tôi.
             </p>
             <p className="text-gray-600">
-              <span className="font-medium">Hotline:</span> 1900 xxxx xx
+              <span className="font-medium">Hotline:</span> {formatPhoneNumber(settings?.contactPhone || "0357631034")}
             </p>
           </div>
 

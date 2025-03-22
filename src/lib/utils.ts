@@ -1,10 +1,17 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import slugify from "slugify"
+import FingerprintJS from "@fingerprintjs/fingerprintjs";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+export const getFingerprint = async () => {
+  const fp = await FingerprintJS.load();
+  const result = await fp.get();
+  return result.visitorId;
+};
 
 export const generateSlug = (text: string) => {
     return slugify(text, {

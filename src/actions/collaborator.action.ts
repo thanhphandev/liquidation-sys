@@ -109,15 +109,10 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
 export const getAllCollaborators = async () => {
     try {
         await connectDb();
-        const collaborators = await User.find({ role: "collaborator" }).lean();
-
+        const collaborators = await User.find({ role: "collaborator" }).select('-password').lean();
         const transformObject = JSON.parse(JSON.stringify(collaborators));
-
-        return transformObject.map((e: ICollaborator) => ({
-            ...e,
-            password: undefined
-        }))  as ICollaborator[] ;
-;
+        return transformObject as ICollaborator[];
+        
     } catch (error) {
         console.error(`❌ Failed to get all collaborator:`, error);
         return [];
@@ -134,15 +129,13 @@ export const getCollaboratorById = async (id: string) => {
 
         const collaborator = await User.findById(id)
             .lean()
+            .select('-password')
             .exec();
 
         const object = JSON.parse(JSON.stringify(collaborator));
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as ICollaborator,
+            data: object as ICollaborator
         };
 
     } catch (error) {

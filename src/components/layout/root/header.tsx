@@ -9,6 +9,7 @@ import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
 import { useCartStore } from '@/stores/cart-store'
 import useSettingsStore from '@/stores/settings-store';
+import { formatPhoneNumber } from '@/helpers/vietnameseOfRole';
 
 type Props = {
   categories: CategoryType[]
@@ -75,7 +76,7 @@ const Header = ({ categories }: Props) => {
                 <div className='flex items-center justify-between'>
                     <Link href='/' className='flex flex-col'>
                         <span className='text-2xl font-bold text-primary'>TLLX</span>
-                        <span className='text-xs font-medium'>Hotline: {settings?.contactPhone || "0974 059 43"}</span>
+                        <span className='text-xs font-medium'>Hotline: {settings && formatPhoneNumber(settings?.contactPhone || "0357631034")}</span>
                     </Link>
 
                     {/* Desktop Navigation */}

@@ -29,7 +29,8 @@ const OrderSchema = new Schema<IOrderDetails>(
         },
         referralCode: { type: String },
         note: { type: String, default: '' },
-        ipAddress: { type: String }
+        ipAddress: { type: String },
+        fingerprint: { type: String },
     },
     { timestamps: true }
 );

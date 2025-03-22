@@ -73,6 +73,7 @@ export type IOrderDetails = IOrderInput & {
     totalPrice: number;
     status: 'pending' | 'completed' | 'cancelled';
     ipAddress: string;
+    fingerprint;
 } & IDate
 
 export type ICartProduct = {

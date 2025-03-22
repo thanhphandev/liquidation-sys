@@ -8,58 +8,72 @@ import { v4 as uuidv4 } from 'uuid';
 import { Blacklists } from "@/models/blacklist.model"
 import { addToBlacklist } from "./blacklist.action"
 import { getFormattedIP } from "@/lib/utils"
+import { connectDb } from "@/lib/mongodb"
+
 
 export const createOrder = async (
-    order: IOrderInput, 
-    items: ICartProduct[], 
-    totalPrice: number, 
+    order: IOrderInput,
+    items: ICartProduct[],
+    totalPrice: number,
+    fingerprint: string
 ) => {
     try {
-        const headersList = await headers()
-        const rawIP = headersList.get('x-forwarded-for') || headersList.get('x-real-ip') || 'unknown'
+        await connectDb();
+
+        const headersList = await headers();
+        const rawIP = headersList.get("x-forwarded-for") || headersList.get("x-real-ip") || "unknown";
         const ipAddress = getFormattedIP(rawIP);
-        const isBlacklisted = await Blacklists.findOne({ ipAddress });
+
+        const isBlacklisted = await Blacklists.findOne({ $or: [{ ipAddress }, { fingerprint }] });
         if (isBlacklisted) {
-            return { success: false, message: "Bạn đã bị chặn do có hành vi bất thường! Vui lòng liên hệ Admin" };
+            return { success: false, message: "Bạn đã bị chặn do hành vi bất thường! Vui lòng liên hệ Admin." };
         }
 
         const validation = await OrderInputSchema.safeParseAsync(order);
         if (!validation.success) {
-            return { 
-                success: false, 
-                message: "Invalid order data.", 
-                errors: validation.error.flatten() 
+            return {
+                success: false,
+                message: "Dữ liệu không hợp lệ!",
+                errors: validation.error.flatten()
             };
         }
 
-        const orderId = `${uuidv4().split('-')[0].toUpperCase()}`;
+        // 4️⃣ Kiểm tra số đơn hàng được tạo trong 15 phút qua từ cùng IP, fingerprint, phone hoặc email
+        const orderCount = await Order.countDocuments({
+            createdAt: { $gte: new Date(Date.now() - 15 * 60 * 1000) },
+            $or: [
+                { ipAddress },
+                { fingerprint },
+                { phone: order.phone },
+                { email: order.email }
+            ]
+        });
+
+        if (orderCount > 3) {
+            await addToBlacklist(ipAddress, fingerprint);
+            return { success: false, message: "Bạn đã bị chặn do có hành vi bất thường. Vui lòng liên hệ Admin." };
+        }
+
+        // 5️⃣ Tạo đơn hàng mới
+        const orderId = uuidv4().split("-")[0].toUpperCase();
         const newOrder = await Order.create({
             ...order,
             orderId,
             items,
             totalPrice,
-            ipAddress
+            ipAddress,
+            fingerprint
         });
 
-        const orderCount = await Order.countDocuments({
-            createdAt: { $gte: new Date(Date.now() - 20 * 60 * 1000) },
-            ipAddress
-        });
-
-        if (orderCount > 5) {
-            await addToBlacklist(ipAddress);
-            return { success: false, message: "Bạn đã bị chặn do có hành vi bất thường. Vui lòng liên hệ Admin" };
-        }
-
-        return { 
-            success: true, 
-            message: "Order created successfully", 
-            data: JSON.parse(JSON.stringify(newOrder)) as IOrderDetails 
+        return {
+            success: true,
+            message: "Đơn hàng đã được tạo thành công.",
+            data: JSON.parse(JSON.stringify(newOrder)) as IOrderDetails
         };
 
     } catch (error) {
-        console.error(`❌ Failed to create order: `, error);
-        return { success: false, message: "Failed to create order." };
+        console.error("❌ Lỗi khi tạo đơn hàng:", error);
+        return { success: false, message: "Không thể tạo đơn hàng!" };
     }
 };
 

@@ -16,7 +16,7 @@ import { createOrder } from '@/actions/order.action'
 import { useCartStore } from '@/stores/cart-store'
 import { getProductById } from '@/actions/products.action'
 import { useSearchParams } from 'next/navigation'
-
+import { getFingerprint } from '@/lib/utils'
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
   totalPrice: number
@@ -89,8 +89,8 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         note: data.note,
       };
 
-      // Gửi yêu cầu tạo đơn hàng
-      const response = await createOrder(orderData, cartProducts, totalPrice);
+      const fingerprint = await getFingerprint();
+      const response = await createOrder(orderData, cartProducts, totalPrice, fingerprint);
       if (!response.success) {
         toast.error(response.message || 'Có lỗi xảy ra khi đặt hàng.');
         return;
