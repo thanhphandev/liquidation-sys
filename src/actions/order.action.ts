@@ -9,6 +9,7 @@ import { Blacklists } from "@/models/blacklist.model"
 import { addToBlacklist } from "./blacklist.action"
 import { getFormattedIP } from "@/lib/utils"
 import { connectDb } from "@/lib/mongodb"
+import { revalidatePath } from "next/cache"
 
 
 export const createOrder = async (
@@ -55,7 +56,7 @@ export const createOrder = async (
         }
 
         // 5️⃣ Tạo đơn hàng mới
-        const orderId = uuidv4().split("-")[0].toUpperCase();
+        const orderId = uuidv4().replace(/\D/g, "").slice(0, 8);
         const newOrder = await Order.create({
             ...order,
             orderId,
@@ -85,5 +86,31 @@ export const getOrders = async () => {
     } catch (error) {
         console.log(`❌ Failed to get orders: `, error)
         return []
+    }
+}
+
+export const getOrderById = async (id: string) => {
+    try {
+        const order = await Order.findById(id).lean()
+        if(!order){
+            return null
+        }
+        return JSON.parse(JSON.stringify(order)) as IOrderDetails
+    } catch (error) {
+        console.log(`❌ Failed to get orders: `, error)
+        return null
+    }
+}
+
+
+export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"]) => {
+    try {
+        await connectDb();
+        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
+        revalidatePath(`/admin/transactions/${id}`);
+        return JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails
+    } catch (error) {
+        console.error(`❌ Failed to update order status:`, error);
+        return null
     }
 }

@@ -18,7 +18,7 @@ export default function CountCard({ title, num, icon, className}: Props) {
         <p className="text-gray-600">{title}</p>
         <p className="font-bold text-3xl">{roundNumber(num)}</p>
       </div>
-      <div className={cn("flex items-center justify-center bg-amber-500 w-[60px] h-[60px] rounded-[100%]", className)}>
+      <div className={cn("flex items-center text-white justify-center bg-amber-500 w-[60px] h-[60px] rounded-[100%]", className)}>
         {icon}
       </div>
   </Card>

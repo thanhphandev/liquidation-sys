@@ -1,7 +1,6 @@
 import type { IOrderDetails } from '@/types';
 import { Schema, model, Model, models, Types } from 'mongoose';
 
-
 const OrderSchema = new Schema<IOrderDetails>(
     {
         orderId: { type: String, required: true },

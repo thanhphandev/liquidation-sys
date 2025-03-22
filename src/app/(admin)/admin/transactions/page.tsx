@@ -1,11 +1,14 @@
 import { getOrders } from '@/actions/order.action'
+import OrderList from '@/components/orders/order-manager/order-list';
 import React from 'react'
 
 const page = async () => {
     const order = await getOrders();
-    console.log(order)
+
     return (
-        <div>page</div>
+        <div>
+            <OrderList  orders={order}/>
+        </div>
     )
 }
 
