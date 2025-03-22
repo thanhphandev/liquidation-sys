@@ -99,6 +99,7 @@ export default function OrderAddressPieChart() {
   }, []);
 
   function handleClick(_: ChartEvent, elements: ActiveElement[]): void {
+    if(!elements || !elements[0]) return;
     const provinceObj = province.province[elements[0].index];
     setDistrict(provinceObj);
   }
