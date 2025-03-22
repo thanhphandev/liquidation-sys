@@ -104,25 +104,20 @@ export const getOrderById = async (id: string) => {
 }
 
 
-export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"]) => {
+export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], items: IOrderDetails["items"]) => {
     try {
         
         await connectDb();
-        const order = await Order.findById(id);
-
-        if (!order) {
-            return { success: false, message: "Order not found." };
-        }
+        
+        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
 
         if (updatedStatus === "completed") {
-            for (const item of order.items) {
+            for (const item of items) {
                 await Product.findByIdAndUpdate(item._id, {
                     $inc: { quantity: -item.quantity }
                 });
             }
         }
-
-        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
 
         revalidatePath(`/admin/transactions/${id}`);
         return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails };

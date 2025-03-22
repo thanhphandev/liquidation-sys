@@ -3,7 +3,6 @@
 import { Button, buttonVariants } from '@/components/ui/button';
 import { IUser } from '@/types';
 import { useState } from 'react';
-import { ModalAction } from '../widgets/modal-action';
 import toast from 'react-hot-toast';
 import UserColumn from './UserColumn';
 import UserTable from './UserTable';
