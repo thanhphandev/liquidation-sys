@@ -3,7 +3,7 @@
 import { connectDb } from "@/lib/mongodb";
 import { createSession, verifySession, deleteSession } from '@/lib/session';
 import { User } from "@/models/user.model";
-import { ISignIn, ISignUp, IUser } from "@/types";
+import { ISignIn, ISignUp } from "@/types";
 import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";

@@ -1,4 +1,4 @@
-import { getAllCategories, getAllParentCategories } from '@/actions/categories.action';
+import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
 import LiquidationButton from '@/components/layout/root/liquidation-button'

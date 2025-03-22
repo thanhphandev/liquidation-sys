@@ -103,7 +103,7 @@ const MediaUploader = ({
                             );
                             setUploadedUrls(prevUrls => [...prevUrls, url]);
                             resolve(url);
-                        } catch (error) {
+                        } catch {
                             setFiles((prev) =>
                                 prev.map((f) =>
                                     f.id === file.id ? { ...f, error: "Invalid response format" } : f

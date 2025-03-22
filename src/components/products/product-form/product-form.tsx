@@ -83,6 +83,9 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
     }, []);
 
+      console.log("category: " + form.watch("category"))
+      console.log("subcategories: " + form.watch("subcategory"))
+
     return (
         <Card className="w-full">
             <CardHeader>

@@ -154,12 +154,17 @@
 @utility scrollbar-sidebar {
   &::-webkit-scrollbar {
     background: transparent;
-    width: 12px;
+    width: 5px;
   }
-
   &::-webkit-scrollbar-thumb {
     background-color: hsl(0, 0%, 100%);
     box-shadow: inset 0 0 5px grey;
     border-radius: 10px;
+  }
+}
+
+@utility scrollbar-sidebar--larger {
+  &::-webkit-scrollbar {
+    width: 12px;
   }
 }

@@ -85,7 +85,7 @@ export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
 export const OrderInputSchema = z.object({
     name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
     email: z.string().email().optional().or(z.literal("")),
-    phone: z.string().optional(),
+    phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
     address: z.string().optional(),

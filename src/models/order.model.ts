@@ -18,14 +18,14 @@ const OrderSchema = new Schema<IOrderDetails>(
                 slug: { type: String, required: true },
                 price: { type: Number, required: true },
                 quantity: { type: Number, required: true },
-                image: { type: String, required: true },
+                image: { type: String, required: false},
             },
         ],
         totalPrice: { type: Number, required: true },
-        status: { 
-            type: String, 
-            enum: ['pending', 'completed', 'cancelled'], 
-            default: 'pending' 
+        status: {
+            type: String,
+            enum: ['pending', 'completed', 'cancelled'],
+            default: 'pending'
         },
         referralCode: { type: String },
         note: { type: String, default: '' },

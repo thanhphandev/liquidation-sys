@@ -42,10 +42,10 @@ export function SubcategoryForm({ categoryId, setIsOpen }: CategoryFormProps) {
           toast.error(result.message || "Đã xảy ra lỗi");
 
           if (result.errors) {
-            Object.entries(result.errors).forEach(([key, value]) => {
+            Object.entries(result.errors).forEach(([key]) => {
               form.setError(key as keyof typeof values, {
                 type: "manual",
-                message: (value as any)._errors?.join(", ") || "Lỗi không xác định",
+                message: result.errors._errors?.join(", ") || "Lỗi không xác định",
               });
             });
           }

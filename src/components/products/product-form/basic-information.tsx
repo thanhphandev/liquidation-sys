@@ -18,6 +18,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
 
   const subcategories = () => {
     const category = categories.find(e => e._id === form.getValues("category"));
+
     if (!category) return [];
     return category.subcategories;
   }

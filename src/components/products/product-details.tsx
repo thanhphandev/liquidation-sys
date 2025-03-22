@@ -4,7 +4,7 @@ import type { IProductDetails } from '@/types'
 import React, { useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
-import { Clock, Package, ShoppingBag, Share2, TimerReset, Menu, Phone } from 'lucide-react'
+import { Clock, Package, ShoppingBag, TimerReset, Menu, Phone } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import ProductGallery from './product-gallery'
 import Link from 'next/link'
@@ -37,8 +37,8 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       name: product.name,
       slug: product.slug,
       price: product.price,
+      image: product.media[0] ?? "",
       quantity,
-      image: product.media[0]
     })
     router.push('/checkout')
   }
@@ -54,30 +54,30 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       slug: product.slug,
       price: product.price,
       quantity,
-      image: product.media[0]
+      image: product.media[0] ?? "",
     }
     addToCart(cartProductData)
     toast.success('Đã thêm sản phẩm vào giỏ hàng')
   }
 
-  const handleShareProduct = () => {
-    const productUrl = window.location.href;
-    const productTitle = product.name;
-
-    if (navigator.share) {
-      navigator.share({
-        title: productTitle,
-        text: `Xem sản phẩm ${productTitle} ngay!`,
-        url: productUrl
-      })
-        .then(() => console.log('Sản phẩm đã được chia sẻ'))
-        .catch((error) => console.error('Lỗi khi chia sẻ:', error));
-    } else {
-      navigator.clipboard.writeText(productUrl)
-        .then(() => toast.success('Đã sao chép link sản phẩm!'))
-        .catch(() => toast.error('Lỗi khi sao chép link!'));
-    }
-  };
+  // const handleShareProduct = () => {
+  //   const productUrl = window.location.href;
+  //   const productTitle = product.name;
+  //
+  //   if (navigator.share) {
+  //     navigator.share({
+  //       title: productTitle,
+  //       text: `Xem sản phẩm ${productTitle} ngay!`,
+  //       url: productUrl
+  //     })
+  //       .then(() => console.log('Sản phẩm đã được chia sẻ'))
+  //       .catch((error) => console.error('Lỗi khi chia sẻ:', error));
+  //   } else {
+  //     navigator.clipboard.writeText(productUrl)
+  //       .then(() => toast.success('Đã sao chép link sản phẩm!'))
+  //       .catch(() => toast.error('Lỗi khi sao chép link!'));
+  //   }
+  // };
 
 
   return (
