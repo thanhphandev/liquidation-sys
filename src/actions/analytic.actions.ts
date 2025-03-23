@@ -2,7 +2,6 @@
 
 import generateLabelMonth from "@/helpers/date/generateLabelMonth";
 import getWeeksFromNow from "@/helpers/date/getWeekFromNow";
-import getWeeksInMonth from "@/helpers/date/getWeeksInMonth";
 import { Order } from "@/models/order.model";
 import { Document, Model } from "mongoose";
 
@@ -47,32 +46,6 @@ export async function countOrderEachMonth(numOfMonth: number) {
         labels: generateLabelMonth(numOfMonth),
         data
     }
-}
-
-export async function countOrdersEachWeekInCurrentMonth({ status = "completed" }: { status?: string }) {
-    const date = new Date();
-    const weekInMonth = getWeeksInMonth(date);
-    const result = await Promise.all(weekInMonth.map((week) => Order.countDocuments({
-        status: status,
-        createdAt: {
-            $gte: new Date(date.getFullYear(), date.getMonth(), week.start),
-            $lte: new Date(date.getFullYear(), date.getMonth(), week.end),
-        }
-    })));
-    return result;
-}
-
-export async function countEachWeekInCurrentMonth<T extends Document>({ model, status = "completed" }: { model: Model<T>, status?: string }) {
-    const date = new Date();
-    const weekInMonth = getWeeksInMonth(date);
-    const result = await Promise.all(weekInMonth.map((week) => model.countDocuments({
-        status: status,
-        createdAt: {
-            $gte: new Date(date.getFullYear(), date.getMonth(), week.start),
-            $lte: new Date(date.getFullYear(), date.getMonth(), week.end),
-        }
-    })));
-    return result;
 }
 
 export async function analyzeOrdersByAddress() {

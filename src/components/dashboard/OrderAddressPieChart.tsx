@@ -10,7 +10,11 @@ import { Button } from "../ui/button";
 
 ChartJS.register(ArcElement, Tooltip, ChartDataLabels);
 
-const optionFacory = (title?: string, onClick?: (event: ChartEvent, elements: ActiveElement[], chart: ChartJS) => void, isDisplayLabel: boolean = true): ChartOptions<'pie'> => ({
+const optionFacory = (
+  title?: string,
+  onClick?: (event: ChartEvent, elements: ActiveElement[], chart: ChartJS) => void,
+  isDisplayLabel: boolean = true
+): ChartOptions<'pie'> => ({
   responsive: true,
   plugins: {
     legend: {
@@ -109,7 +113,7 @@ export default function OrderAddressPieChart({ data }: Props) {
               <Button size={"sm"} variant={"outline"} onClick={() => setDistrict(null)}>
                 <ChevronLeft size={20} />
               </Button>
-              <Pie plugins={[ChartDataLabels]} data={dataFactory(district.districtsName, district.districtsCount)} options={optionFacory(district.name,() => {}, false)} />
+              <Pie plugins={[ChartDataLabels]} data={dataFactory(district.districtsName, district.districtsCount)} options={optionFacory(district.name, () => { }, false)} />
             </div>
             :
             <Pie plugins={[ChartDataLabels]} data={dataFactory(data.provinceName, data.provinceCount)} options={optionFacory("Theo tỉnh - thành phố", handleClick)} />

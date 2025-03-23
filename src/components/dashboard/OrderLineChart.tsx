@@ -1,4 +1,5 @@
 "use client"
+
 import { Card, CardContent, CardTitle } from "../ui/card";
 import {
   Chart as ChartJS,
@@ -14,16 +15,7 @@ import {
 
 import { Line } from 'react-chartjs-2';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
-
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 const options: ChartOptions<'line'> = {
   responsive: true,
@@ -57,8 +49,7 @@ type Props = {
   }
 }
 
-
-export default function OrderLineChart({ data}: Props) {
+export default function OrderLineChart({ data }: Props) {
 
   const dataset = {
     labels: data.labels,

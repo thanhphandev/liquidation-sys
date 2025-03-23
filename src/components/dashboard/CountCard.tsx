@@ -20,16 +20,6 @@ import {
 import { Line } from 'react-chartjs-2';
 import { MoveRight, TrendingDown, TrendingUp } from "lucide-react";
 
-type Props = {
-  title: string,
-  data: {
-    count: number,
-    countEachWeek: number[]
-  },
-  icon: ReactNode,
-  className?: string,
-}
-
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -58,7 +48,7 @@ const options: ChartOptions<'line'> = {
     }
   },
   layout: {
-  padding: {
+    padding: {
       bottom: 3,
       top: 3
     }
@@ -73,8 +63,17 @@ const options: ChartOptions<'line'> = {
   },
   maintainAspectRatio: false
 };
+
 type StatusType = "increase" | "decrease" | "equal";
-const statusVariant: { [key in StatusType]: { id: StatusType, stroke: string, fill: string, text: string } } = {
+
+const statusVariant: {
+  [key in StatusType]: {
+    id: StatusType;
+    stroke: string;
+    fill: string;
+    text: string;
+  };
+} = {
   "increase": {
     id: "increase",
     stroke: "rgb(80, 172, 114)",
@@ -95,6 +94,15 @@ const statusVariant: { [key in StatusType]: { id: StatusType, stroke: string, fi
   }
 }
 
+type Props = {
+  title: string,
+  data: {
+    count: number,
+    countEachWeek: number[]
+  },
+  icon: ReactNode,
+  className?: string,
+}
 
 export default function CountCard({ title, data, icon, className }: Props) {
 
@@ -125,17 +133,17 @@ export default function CountCard({ title, data, icon, className }: Props) {
           <div className={"flex flex-row gap-1 text-[0.8rem] items-center"}>
             {
               status.id === "increase" ?
-              <>
-              <TrendingUp color={status.stroke} />{`${status.text} ${diff}`}
-              </>
-              : status.id === "decrease" ?
-              <>
-                <TrendingDown color={status.stroke} />{`${status.text} ${diff*-1}`}
-              </>
-              :
-              <>
-                <MoveRight color={status.stroke} />{`${status.text}`}
-              </>
+                <>
+                  <TrendingUp color={status.stroke} />{`${status.text} ${diff}`}
+                </>
+                : status.id === "decrease" ?
+                  <>
+                    <TrendingDown color={status.stroke} />{`${status.text} ${diff * -1}`}
+                  </>
+                  :
+                  <>
+                    <MoveRight color={status.stroke} />{`${status.text}`}
+                  </>
             }
           </div>
           <p className="text-[0.8rem] text-gray-500">So với tuần trước</p>

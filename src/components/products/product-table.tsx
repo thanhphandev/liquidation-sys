@@ -35,7 +35,7 @@ import { CategoryType } from '@/models/category.model';
 import { IProductDetails } from '@/types';
 import { deleteProduct } from '@/actions/products.action';
 import toast from 'react-hot-toast';
-import { ModalAction } from '../widgets/modal-action';
+import ConfirmAction from '../widgets/confirm-action';
 
 interface ProductTableProps {
   data: IProductDetails[],
@@ -152,7 +152,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="ml-auto">
-                { getFilterValue() == "" ? `Danh mục` : getFilterValue()} <ChevronDown className="ml-2 h-4 w-4" />
+                {getFilterValue() == "" ? `Danh mục` : getFilterValue()} <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -188,10 +188,10 @@ export function ProductTable({ data, categories }: ProductTableProps) {
               })}
             </DropdownMenuContent>
           </DropdownMenu>
-          { getFilterValue() != "" &&
-          <Button variant={"outline"} onClick={() => setColumnFilters([])}>
-            <CircleX size={16} />
-          </Button>
+          {getFilterValue() != "" &&
+            <Button variant={"outline"} onClick={() => setColumnFilters([])}>
+              <CircleX size={16} />
+            </Button>
           }
         </div>
         <div className="rounded-md border">
@@ -269,29 +269,15 @@ export function ProductTable({ data, categories }: ProductTableProps) {
         </div>
       </div >
 
-      <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Xóa Danh Mục"}>
-        <div className='flex flex-col items-center gap-2'>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            className="w-30 h-30 stroke-red-400"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-          </svg>
-          <h3 className='font-bold text-2xl'>Bạn muốn xóa sản phẩm {modal.selectedProduct?.name}?</h3>
-          <p>Lưu ý hành động này sẽ không thể khôi phục</p>
-          <div className='flex flex-row gap-2 justify-center'>
-            <Button onClick={() => confirmDelete()}>
-              Xác nhận
-            </Button>
-            <Button variant={"outline"} onClick={() => setIsOpen(false)}>
-              Hủy
-            </Button>
-          </div>
-        </div>
-      </ModalAction>
+      <ConfirmAction
+        isOpen={modal.isOpen}
+        setIsOpen={setIsOpen}
+        title="Xác nhận xóa {itemName}"
+        description="Bạn có chắc chắn muốn xóa {itemName} không?"
+        itemName={modal.selectedProduct?.name}
+        actionType="delete"
+        handleAction={confirmDelete}
+      />
 
     </>
   )
