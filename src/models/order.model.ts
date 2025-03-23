@@ -1,7 +1,13 @@
 import type { IOrderDetails } from '@/types';
-import { Schema, model, Model, models, Types } from 'mongoose';
+import { Schema, model, Model, models, Types, Document } from 'mongoose';
 
-const OrderSchema = new Schema<IOrderDetails>(
+export interface OrderType extends Document, IOrderDetails {
+    _id: string;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const OrderSchema = new Schema<OrderType>(
     {
         orderId: { type: String, required: true },
         name: { type: String, required: true },
@@ -34,4 +40,4 @@ const OrderSchema = new Schema<IOrderDetails>(
     { timestamps: true }
 );
 
-export const Order = (models.Orders as Model<IOrderDetails>) || model<IOrderDetails>('Orders', OrderSchema); 
+export const Order = (models.Orders as Model<OrderType>) || model<OrderType>('Orders', OrderSchema); 

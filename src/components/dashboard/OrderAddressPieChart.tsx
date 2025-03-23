@@ -3,7 +3,7 @@
 import { analyzeOrdersByAddress } from "@/actions/analytic.actions";
 import { Card, CardContent, CardTitle } from "../ui/card";
 import { Chart as ChartJS, ArcElement, Tooltip, ChartOptions, ChartEvent, ActiveElement } from 'chart.js';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
+import ChartDataLabels, { Context } from 'chartjs-plugin-datalabels';
 import { useEffect, useState } from "react";
 import { Pie } from 'react-chartjs-2';
 import { ChevronLeft } from "lucide-react";
@@ -31,6 +31,13 @@ const optionFacory = (title?: string, onClick?: (event: ChartEvent, elements: Ac
       },
       color: '#333'
     },
+    datalabels: {
+      display: true,
+      formatter: function(value: number, context: Context) {
+        if(context.chart.data.labels)
+          return `${context.chart.data.labels[context.dataIndex]}: ${value}`;
+        }
+    }
   },
   onClick: onClick
 })
@@ -65,6 +72,7 @@ const dataFactory = (listLabel: string[], data: number[], label?: string) => (
 
 
 export default function OrderAddressPieChart() {
+
   const [province, setProvinces] = useState<
     {
       provinceName: string[],
@@ -99,7 +107,7 @@ export default function OrderAddressPieChart() {
   }, []);
 
   function handleClick(_: ChartEvent, elements: ActiveElement[]): void {
-    if(!elements || !elements[0]) return;
+    if (!elements || !elements[0]) return;
     const provinceObj = province.province[elements[0].index];
     setDistrict(provinceObj);
   }
