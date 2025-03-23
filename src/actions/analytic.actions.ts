@@ -10,11 +10,10 @@ export async function countDocuments<T extends Document>(model: Model<T>) {
     return await model.countDocuments({})
 }
 
-
 export async function countDocumentsBetweenDay<T extends Document>(
     model: Model<T>,
     startDate: Date,
-    endDate: Date 
+    endDate: Date
 ) {
     return await model.countDocuments({
         createdAt: { $gte: new Date(startDate), $lte: new Date(endDate) }
@@ -40,9 +39,9 @@ export async function countOrdersInMonthYear({ year, month, status = "completed"
 
 export async function countOrderEachMonth(numOfMonth: number) {
     const data = await Promise.all(generateLabelMonth(numOfMonth).map((e) => {
-          const month = parseInt(e.split("/")[0]);
-          const year = parseInt(e.split("/")[1]);
-          return countOrdersInMonthYear({ year, month });
+        const month = parseInt(e.split("/")[0]);
+        const year = parseInt(e.split("/")[1]);
+        return countOrdersInMonthYear({ year, month });
     }));
     return {
         labels: generateLabelMonth(numOfMonth),
@@ -108,10 +107,10 @@ export async function analyzeOrdersByAddress() {
     const province: {
         provinceName: string[],
         provinceCount: number[],
-        province: { 
-            name: string, 
+        province: {
+            name: string,
             districtsName: string[]
-            districtsCount: number[], 
+            districtsCount: number[],
         }[]
     } = {
         provinceName: [],
@@ -124,7 +123,7 @@ export async function analyzeOrdersByAddress() {
         province.provinceCount.push(item.provinceCount);
         const districtsName = [];
         const districtsCount = [];
-        for(const subitem of item.districts) {
+        for (const subitem of item.districts) {
             districtsName.push(subitem.district);
             districtsCount.push(subitem.count);
         }
@@ -134,7 +133,7 @@ export async function analyzeOrdersByAddress() {
             districtsCount,
         })
     }
-    return {list, province}
+    return { list, province }
 }
 
 

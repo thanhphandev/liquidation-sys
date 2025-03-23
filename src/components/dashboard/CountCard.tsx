@@ -57,14 +57,18 @@ const options: ChartOptions<'line'> = {
       display: false
     }
   },
+  layout: {
+  padding: {
+      bottom: 3,
+      top: 3
+    }
+  },
   scales: {
     x: {
       display: false,
     },
     y: {
       display: false,
-      min: 0,
-      beginAtZero: false
     }
   },
   maintainAspectRatio: false
@@ -97,7 +101,6 @@ export default function CountCard({ title, data, icon, className }: Props) {
   const arrCount = data.countEachWeek;
   const diff = arrCount[arrCount.length - 1] - arrCount[arrCount.length - 2];
   const status = diff > 0 ? statusVariant["increase"] : diff < 0 ? statusVariant["decrease"] : statusVariant["equal"]
-  console.log(status);
 
   const dataset: ChartData<"line", number[], string> = {
     labels: data.countEachWeek.map(() => ""),

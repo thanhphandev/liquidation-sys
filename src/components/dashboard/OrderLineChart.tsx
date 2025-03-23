@@ -12,7 +12,6 @@ import {
   ChartOptions,
 } from 'chart.js';
 
-import { useMemo } from "react";
 import { Line } from 'react-chartjs-2';
 
 ChartJS.register(
@@ -61,7 +60,7 @@ type Props = {
 
 export default function OrderLineChart({ data}: Props) {
 
-  const dataset = useMemo(() => ({
+  const dataset = {
     labels: data.labels,
     datasets: [
       {
@@ -71,7 +70,7 @@ export default function OrderLineChart({ data}: Props) {
         backgroundColor: 'rgba(53, 162, 235, 0.5)',
       },
     ],
-  }), [data]);
+  };
 
   return (
     <Card className="py-5 px-3">

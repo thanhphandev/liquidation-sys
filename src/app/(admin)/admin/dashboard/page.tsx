@@ -1,5 +1,6 @@
 import { Package, ShoppingCart, Users } from "lucide-react";
-import { countDocuments, countDocumentsEachWeek, countOrderEachMonth } from "@/actions/analytic.actions"
+import { analyzeOrdersByAddress, countDocuments, countDocumentsEachWeek, countOrderEachMonth } from "@/actions/analytic.actions"
+import { } from "@/actions/analytic.actions";
 import CountCard from "@/components/dashboard/CountCard"
 import OrderAddressPieChart from "@/components/dashboard/OrderAddressPieChart";
 import OrderLineChart from "@/components/dashboard/OrderLineChart";
@@ -15,7 +16,8 @@ const Page = async () => {
     orderCountData,
     productEachWeek,
     orderEachWeek,
-    userEachWeek
+    userEachWeek,
+    orderByAdress
   ] = await Promise.all([
     countDocuments<ProductType>(Product),
     countDocuments<OrderType>(Order),
@@ -23,7 +25,8 @@ const Page = async () => {
     countOrderEachMonth(7),
     countDocumentsEachWeek<ProductType>(Product),
     countDocumentsEachWeek<OrderType>(Order),
-    countDocumentsEachWeek<UserType>(User)
+    countDocumentsEachWeek<UserType>(User),
+    analyzeOrdersByAddress()
     ]);
   return (
     <>
@@ -34,7 +37,7 @@ const Page = async () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
         <OrderLineChart data={orderCountData} />
-        <OrderAddressPieChart />
+        <OrderAddressPieChart data={orderByAdress.province}/>
       </div>
     </>
   )

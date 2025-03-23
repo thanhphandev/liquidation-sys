@@ -61,9 +61,6 @@ export const createUser = async (userInput: IUserInput) => {
 };
 
 
-//WARN: Nguy cơ bảo mật
-// Tham số updatedData có thể chứa nhiều value hơn cần thiết, có nguy cơ bị lợi dụng truyền vào những field
-// nguy hiểm như password, role. Cần xem xét để sửa.
 export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
     try {
 
