@@ -1,5 +1,5 @@
 "use client"
-import { countOrdersInMonthYear } from "@/actions/analytic.actions";
+
 import { Card, CardContent, CardTitle } from "../ui/card";
 import {
   Chart as ChartJS,
@@ -10,84 +10,67 @@ import {
   Title,
   Tooltip,
   Legend,
+  ChartOptions,
 } from 'chart.js';
-import { useEffect, useMemo, useState } from "react";
+
 import { Line } from 'react-chartjs-2';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
-const options = {
+const options: ChartOptions<'line'> = {
   responsive: true,
+  elements: {
+    line: {
+      tension: 0.3,
+    },
+  },
   plugins: {
     legend: {
       position: 'bottom' as const,
     },
+    datalabels: {
+      display: false
+    }
   },
+  scales: {
+    x: {
+      grid: {
+        display: false
+      }
+    }
+  },
+  maintainAspectRatio: false
 };
 
-const labels = (numOfMonth: number) => {
-  const date = new Date()
-  let year = date.getFullYear();
-  let month = date.getMonth() + 1;
-  const result = [];
-
-  while (numOfMonth > 0) {
-    result.unshift(`${month < 10 ? "0" + month : month}/${year}`);
-    month--;
-    if (month < 1) {
-      year--;
-      month = 12;
-    }
-    numOfMonth--
+type Props = {
+  data: {
+    labels: string[],
+    data: number[]
   }
-  return result;
 }
 
-export default function OrderLineChart() {
+export default function OrderLineChart({ data }: Props) {
 
-  const [dataset, setDataset] = useState<number[]>([]);
-
-  const data = useMemo(() => ({
-    labels: labels(7),
+  const dataset = {
+    labels: data.labels,
     datasets: [
       {
         label: 'Số lượng order',
-        data: dataset,
+        data: data.data,
         borderColor: 'rgb(53, 162, 235)',
         backgroundColor: 'rgba(53, 162, 235, 0.5)',
       },
     ],
-  }), [dataset]);
-
-  useEffect(() => {
-    async function calculate() {
-      const countOrderEachMonth = await Promise.all(labels(7).map(async (e) => {
-        const month = parseInt(e.split("/")[0]);
-        const year = parseInt(e.split("/")[1]);
-        return await countOrdersInMonthYear({ year, month });
-      }));
-      setDataset(countOrderEachMonth)
-    };
-
-    calculate();
-  }, [])
+  };
 
   return (
     <Card className="py-5 px-3">
       <CardTitle>
-        Số lương đơn đặt theo tháng
+        Số lượng đơn đặt theo tháng
       </CardTitle>
-      <CardContent className="flex flex-row justify-center w-[100%]">
+      <CardContent className="flex flex-row justify-center w-[100%] flex-1">
         <div className="w-[100%] h-[100%]">
-          <Line data={data} options={options} className="w-[100%] h-[100%]"/>
+          <Line data={dataset} options={options} className="w-[100%] h-[100%]" />
         </div>
       </CardContent>
     </Card>

@@ -75,7 +75,7 @@ export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
         actionType="delete"
         handleAction={confirmDelete}
       />
-      
+
     </>
   );
 }
