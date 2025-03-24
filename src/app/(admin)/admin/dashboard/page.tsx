@@ -1,22 +1,43 @@
 import { Package, ShoppingCart, Users } from "lucide-react";
-import { countOrders, countProducts, countUsers } from "@/actions/analytic.actions"
-
+import { analyzeOrdersByAddress, countDocuments, countDocumentsEachWeek, countOrderEachMonth } from "@/actions/analytic.actions"
+import { } from "@/actions/analytic.actions";
 import CountCard from "@/components/dashboard/CountCard"
 import OrderAddressPieChart from "@/components/dashboard/OrderAddressPieChart";
 import OrderLineChart from "@/components/dashboard/OrderLineChart";
+import { Product, ProductType } from "@/models/product.model";
+import { Order, OrderType } from "@/models/order.model";
+import { User, UserType } from "@/models/user.model";
 
 const Page = async () => {
-  const [productNum, orderNum, userNum] = await Promise.all([countProducts(), countOrders(), countUsers()]);
+  const [
+    productNum,
+    orderNum,
+    userNum,
+    orderCountData,
+    productEachWeek,
+    orderEachWeek,
+    userEachWeek,
+    orderByAdress
+  ] = await Promise.all([
+    countDocuments<ProductType>(Product),
+    countDocuments<OrderType>(Order),
+    countDocuments<UserType>(User),
+    countOrderEachMonth(7),
+    countDocumentsEachWeek<ProductType>(Product),
+    countDocumentsEachWeek<OrderType>(Order),
+    countDocumentsEachWeek<UserType>(User),
+    analyzeOrdersByAddress()
+    ]);
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <CountCard title="Sản phẩm" className="bg-blue-300" num={productNum} icon={<Package size={40} />} />
-        <CountCard title="Order" className="bg-amber-300" num={orderNum} icon={<ShoppingCart size={40} />} />
-        <CountCard title="Người dùng" className="bg-emerald-300" num={userNum} icon={<Users size={40} />} />
+        <CountCard title="Sản phẩm" className="bg-blue-100" data={{count: productNum, countEachWeek: productEachWeek}} icon={<Package size={50} className="text-blue-500" />} />
+        <CountCard title="Đơn hàng" className="bg-amber-100" data={{count: orderNum, countEachWeek: orderEachWeek}} icon={<ShoppingCart size={45} className="text-amber-500"/>} />
+        <CountCard title="Người dùng" className="bg-emerald-100" data={{count: userNum, countEachWeek: userEachWeek}} icon={<Users size={45} className="text-emerald-500" />} />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <OrderLineChart />
-        <OrderAddressPieChart />
+        <OrderLineChart data={orderCountData} />
+        <OrderAddressPieChart data={orderByAdress.province}/>
       </div>
     </>
   )

@@ -1,4 +1,4 @@
-import { Model, Schema, model, models } from 'mongoose';
+import { Model, Schema, model, models, Document } from 'mongoose';
 import { IProductInput } from '@/types';
 
 export interface ProductType extends Document, IProductInput {

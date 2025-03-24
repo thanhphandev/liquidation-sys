@@ -1,11 +1,10 @@
 "use client";
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import CollaboratorColumn from './CollaboratorColumn';
 import CollaboratorTable from './CollaboratorTable';
 import { ICollaborator } from '@/types';
 import { useState } from 'react';
-import { ModalAction } from '../widgets/modal-action';
 import { deleteCollaborator } from '@/actions/collaborator.action';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
@@ -76,7 +75,7 @@ export default function CollaboratorList({ data }: { data: ICollaborator[] }) {
         actionType="delete"
         handleAction={confirmDelete}
       />
-      
+
     </>
   );
 }

@@ -1,22 +1,31 @@
 "use server"
 
+import generateLabelMonth from "@/helpers/date/generateLabelMonth";
+import getWeeksFromNow from "@/helpers/date/getWeekFromNow";
 import { Order } from "@/models/order.model";
-import { Product } from "@/models/product.model"
-import { User } from "@/models/user.model";
+import { Document, Model } from "mongoose";
 
-export async function countProducts() {
-    const count = await Product.countDocuments({})
-    return count;
+export async function countDocuments<T extends Document>(model: Model<T>) {
+    return await model.countDocuments({})
 }
 
-export async function countOrders() {
-    const count = await Order.countDocuments({})
-    return count;
+export async function countDocumentsBetweenDay<T extends Document>(
+    model: Model<T>,
+    startDate: Date,
+    endDate: Date
+) {
+    return await model.countDocuments({
+        createdAt: { $gte: new Date(startDate), $lte: new Date(endDate) }
+    })
 }
 
-export async function countUsers() {
-    const count = await User.countDocuments({})
-    return count;
+export async function countDocumentsEachWeek<T extends Document>(model: Model<T>) {
+    const weeksInMonth = getWeeksFromNow(4);
+    return await Promise.all(weeksInMonth.map((e) => countDocumentsBetweenDay(
+        model,
+        e.start,
+        e.end
+    )))
 }
 
 export async function countOrdersInMonthYear({ year, month, status = "completed" }: { year: number, month: number, status?: string }) {
@@ -25,6 +34,18 @@ export async function countOrdersInMonthYear({ year, month, status = "completed"
         createdAt: { $gte: new Date(year, month - 1, 1), $lte: new Date(year, month, 1) }
     });
     return count;
+}
+
+export async function countOrderEachMonth(numOfMonth: number) {
+    const data = await Promise.all(generateLabelMonth(numOfMonth).map((e) => {
+        const month = parseInt(e.split("/")[0]);
+        const year = parseInt(e.split("/")[1]);
+        return countOrdersInMonthYear({ year, month });
+    }));
+    return {
+        labels: generateLabelMonth(numOfMonth),
+        data
+    }
 }
 
 export async function analyzeOrdersByAddress() {
@@ -59,10 +80,10 @@ export async function analyzeOrdersByAddress() {
     const province: {
         provinceName: string[],
         provinceCount: number[],
-        province: { 
-            name: string, 
+        province: {
+            name: string,
             districtsName: string[]
-            districtsCount: number[], 
+            districtsCount: number[],
         }[]
     } = {
         provinceName: [],
@@ -75,7 +96,7 @@ export async function analyzeOrdersByAddress() {
         province.provinceCount.push(item.provinceCount);
         const districtsName = [];
         const districtsCount = [];
-        for(const subitem of item.districts) {
+        for (const subitem of item.districts) {
             districtsName.push(subitem.district);
             districtsCount.push(subitem.count);
         }
@@ -85,7 +106,7 @@ export async function analyzeOrdersByAddress() {
             districtsCount,
         })
     }
-    return {list, province}
+    return { list, province }
 }
 
 

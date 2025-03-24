@@ -1,17 +1,20 @@
 "use client"
 
-import { analyzeOrdersByAddress } from "@/actions/analytic.actions";
 import { Card, CardContent, CardTitle } from "../ui/card";
 import { Chart as ChartJS, ArcElement, Tooltip, ChartOptions, ChartEvent, ActiveElement } from 'chart.js';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
-import { useEffect, useState } from "react";
+import ChartDataLabels, { Context } from 'chartjs-plugin-datalabels';
+import { useState } from "react";
 import { Pie } from 'react-chartjs-2';
 import { ChevronLeft } from "lucide-react";
 import { Button } from "../ui/button";
 
 ChartJS.register(ArcElement, Tooltip, ChartDataLabels);
 
-const optionFacory = (title?: string, onClick?: (event: ChartEvent, elements: ActiveElement[], chart: ChartJS) => void): ChartOptions<'pie'> => ({
+const optionFacory = (
+  title?: string,
+  onClick?: (event: ChartEvent, elements: ActiveElement[], chart: ChartJS) => void,
+  isDisplayLabel: boolean = true
+): ChartOptions<'pie'> => ({
   responsive: true,
   plugins: {
     legend: {
@@ -31,6 +34,13 @@ const optionFacory = (title?: string, onClick?: (event: ChartEvent, elements: Ac
       },
       color: '#333'
     },
+    datalabels: {
+      display: isDisplayLabel,
+      formatter: function(value: number, context: Context) {
+        if (context.chart.data.labels)
+          return `${context.chart.data.labels[context.dataIndex]}: ${value}`;
+      }
+    }
   },
   onClick: onClick
 })
@@ -63,23 +73,19 @@ const dataFactory = (listLabel: string[], data: number[], label?: string) => (
     ],
   })
 
+type Props = {
+  data: {
+    provinceName: string[],
+    provinceCount: number[],
+    province: {
+      name: string,
+      districtsName: string[]
+      districtsCount: number[],
+    }[]
+  }
+}
 
-export default function OrderAddressPieChart() {
-  const [province, setProvinces] = useState<
-    {
-      provinceName: string[],
-      provinceCount: number[],
-      province: {
-        name: string,
-        districtsName: string[]
-        districtsCount: number[],
-      }[]
-    }
-  >({
-    provinceName: [],
-    provinceCount: [],
-    province: []
-  });
+export default function OrderAddressPieChart({ data }: Props) {
 
   const [district, setDistrict] = useState<
     {
@@ -88,18 +94,9 @@ export default function OrderAddressPieChart() {
       districtsCount: number[],
     } | null>(null)
 
-
-  useEffect(() => {
-    async function calculate() {
-      const result = await analyzeOrdersByAddress();
-      setProvinces(result.province);
-    };
-
-    calculate();
-  }, []);
-
   function handleClick(_: ChartEvent, elements: ActiveElement[]): void {
-    const provinceObj = province.province[elements[0].index];
+    if (!elements || !elements[0]) return;
+    const provinceObj = data.province[elements[0].index];
     setDistrict(provinceObj);
   }
 
@@ -116,10 +113,10 @@ export default function OrderAddressPieChart() {
               <Button size={"sm"} variant={"outline"} onClick={() => setDistrict(null)}>
                 <ChevronLeft size={20} />
               </Button>
-              <Pie plugins={[ChartDataLabels]} data={dataFactory(district.districtsName, district.districtsCount)} options={optionFacory(district.name)} />
+              <Pie plugins={[ChartDataLabels]} data={dataFactory(district.districtsName, district.districtsCount)} options={optionFacory(district.name, () => { }, false)} />
             </div>
             :
-            <Pie plugins={[ChartDataLabels]} data={dataFactory(province.provinceName, province.provinceCount)} options={optionFacory("Theo tỉnh - thành phố", handleClick)} />
+            <Pie plugins={[ChartDataLabels]} data={dataFactory(data.provinceName, data.provinceCount)} options={optionFacory("Theo tỉnh - thành phố", handleClick)} />
           }
         </div>
       </CardContent>
