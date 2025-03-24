@@ -5,6 +5,7 @@ import { ImagePlus, Trash2, AlertCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { UseFormReturn } from "react-hook-form";
 import { IProductInput } from "@/types";
+import Image from "next/image";
 
 interface FileWithPreview extends File {
     preview: string;
@@ -30,14 +31,13 @@ const MediaUploader = ({
     const [isUploading, setIsUploading] = useState(false);
 
     useEffect(() => {
-      if (form.getValues("media")?.length === 0) {
-          setFiles([]);
-          setUploadedUrls([]);
-      }
-  }, [form.watch("media")]);
-
-
-    // Initialize media from form or from initialMedia prop
+        const mediaValues = form.getValues("media");
+        if (mediaValues?.length === 0) {
+            setFiles([]);
+            setUploadedUrls([]);
+        }
+    }, [form, form.watch("media")]);
+    
     useEffect(() => {
         try {
             const mediaFromForm = form.getValues("media") || [];
@@ -169,7 +169,7 @@ const MediaUploader = ({
             uploadFile(file);
         });
 
-    }, [uploadedUrls]);
+    }, [uploadedUrls, uploadFile]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -301,9 +301,11 @@ const MediaUploader = ({
                         {uploadedUrls.map((url, index) => (
                             <div key={`existing-${index}`} className="relative group rounded-md overflow-hidden border border-slate-200 aspect-square">
                                 {isImageUrl(url) ? (
-                                    <img
+                                    <Image
                                         src={url}
                                         alt={`Uploaded media ${index + 1}`}
+                                        width={500}
+                                        height={500}
                                         className="h-full w-full object-cover"
                                     />
                                 ) : isVideoUrl(url) ? (

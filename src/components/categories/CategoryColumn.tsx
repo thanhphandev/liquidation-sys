@@ -1,11 +1,12 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+
 import { CategoryType } from "@/models/category.model";
 import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, CornerDownRight, ChevronRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import imageUrlOrDefault from "@/helpers/imageUrlOrDeafault";
 
 export const columns = (

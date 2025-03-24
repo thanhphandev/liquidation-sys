@@ -9,7 +9,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IUserInput } from "@/types";
 import { Check, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import { Input } from "../ui/input";
 import { UserInputSchema } from "@/lib/validator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,8 +23,6 @@ const roles = [
 ];
 
 export default function UserCreateForm() {
-
-  const router = useRouter();
 
   const form = useForm<IUserInput>({
     resolver: zodResolver(UserInputSchema),

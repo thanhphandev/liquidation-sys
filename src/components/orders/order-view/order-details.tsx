@@ -52,6 +52,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                 await updateOrderStatus(order._id, status, order.items)
                 toast.success(`Cập nhật đơn thành công`)
             } catch (error) {
+                console.log(error)
                 toast.error(`Có lỗi xảy ra khi cập nhật đơn hàng`)
                 setStatus(order.status)
             } finally {

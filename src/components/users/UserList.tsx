@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { IUser } from '@/types';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
