@@ -18,12 +18,12 @@ const OrderSchema = new Schema<OrderType>(
         address: { type: String },
         items: [
             {
-                _id: { type: Types.ObjectId, required: true, ref: 'products' },
+                _id: { type: Types.ObjectId, required: true, ref: 'Product' },
                 name: { type: String, required: true },
                 slug: { type: String, required: true },
                 price: { type: Number, required: true },
                 quantity: { type: Number, required: true },
-                image: { type: String, required: false},
+                image: { type: String, required: false },
             },
         ],
         totalPrice: { type: Number, required: true },
@@ -37,7 +37,10 @@ const OrderSchema = new Schema<OrderType>(
         ipAddress: { type: String },
         fingerprint: { type: String },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+        collection: 'orders'
+    }
 );
 
-export const Order = (models.Orders as Model<OrderType>) || model<OrderType>('Orders', OrderSchema); 
+export const Order = (models.Order as Model<OrderType>) || model<OrderType>('Order', OrderSchema); 

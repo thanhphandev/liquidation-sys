@@ -33,6 +33,14 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
     }
   }, [currentIndex, currentIsVideo, lightboxOpen])
 
+  const handlePrevious = () => {
+    setCurrentIndex((prev) => (prev === 0 ? media.length - 1 : prev - 1))
+  }
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev === media.length - 1 ? 0 : prev + 1))
+  }
+  
   // Scroll the active thumbnail into view when thumbnail changes
   useEffect(() => {
     if (thumbnailsRef.current) {
@@ -80,15 +88,8 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
     }
-  }, [lightboxOpen])
+  }, [handleNext, handlePrevious, lightboxOpen])
 
-  const handlePrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? media.length - 1 : prev - 1))
-  }
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev === media.length - 1 ? 0 : prev + 1))
-  }
 
   const openLightbox = () => {
     setLightboxOpen(true)

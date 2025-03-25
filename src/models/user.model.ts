@@ -42,7 +42,8 @@ const UserSchema = new Schema({
 },
     {
         timestamps: true,
+        collection: "users"
     }
 )
 
-export const User = (models.Users as Model<UserType>) || model<UserType>("Users", UserSchema)
+export const User = (models.User as Model<UserType>) || model<UserType>("User", UserSchema)

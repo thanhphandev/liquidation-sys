@@ -64,3 +64,15 @@ export const getStatusStyle = (status: string) => {
       text: status
   };
 };
+
+export function generateReferralCode() {
+  const characters = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
+  const length = 8;
+  let result = '';
+  
+  for (let i = 0; i < length; i++) {
+    result += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  
+  return result;
+}

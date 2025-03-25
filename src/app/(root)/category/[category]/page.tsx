@@ -4,6 +4,7 @@ import Link from 'next/link';
 import React from 'react'
 
 export const revalidate = 30
+
 const CategoryPage = async ({ params }: { params: Promise<{ category: string }> }) => {
     const categorySlug = (await params).category;
     

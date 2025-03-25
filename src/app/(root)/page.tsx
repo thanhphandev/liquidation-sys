@@ -15,9 +15,10 @@ export default async function Home() {
   const priorityProducts = await getPriorityProducts();
   const categories = await getAllParentCategories();
 
+  // Xử lý an toàn hơn
   const categoryData = await Promise.all(
     categories.map(async category => {
-      const { products, total } = await getProductsByCategory(category.slug ? category.slug : "", 1, 6);
+      const { products, total } = await getProductsByCategory(category.slug || "", 1, 6);
       return { category, products, total };
     })
   );
