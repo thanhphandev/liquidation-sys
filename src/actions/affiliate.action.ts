@@ -1,10 +1,8 @@
 'use server';
 
 import { connectDb } from "@/lib/mongodb";
-import { Affiliate, AffiliateType, CommissionHistoryType } from "@/models/affiliate.model";
-import { Order } from "@/models/order.model";
+import { Affiliate, CommissionHistoryType } from "@/models/affiliate.model";
 import { Settings } from "@/models/setting.model";
-import { User } from "@/models/user.model";
 import { getSession } from "./auth.action";
 import { revalidatePath } from "next/cache";
 import { generateReferralCode } from "@/lib/utils";
