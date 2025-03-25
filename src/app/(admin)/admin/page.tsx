@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation"
+import { permanentRedirect } from "next/navigation"
 const Page = async () => {
-    redirect("/admin/dashboard")
-    return null;
+    permanentRedirect("/admin/dashboard");
 }
 export default Page 

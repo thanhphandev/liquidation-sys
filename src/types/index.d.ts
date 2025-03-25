@@ -67,7 +67,7 @@ export interface IFilterOptions {
 }
 
 export type IOrderDetails = IOrderInput & {
-    _id: string
+    _id: string;
     orderId: string;
     items: ICartProduct[];
     totalPrice: number;
