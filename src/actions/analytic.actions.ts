@@ -9,7 +9,7 @@ export async function countDocuments<T extends Document>(model: Model<T>) {
     return await model.countDocuments({})
 }
 
-export async function countDocumentsBetweenDay<T extends Document>(
+export async function countDocumentsBetweenDate<T extends Document>(
     model: Model<T>,
     startDate: Date,
     endDate: Date
@@ -21,18 +21,58 @@ export async function countDocumentsBetweenDay<T extends Document>(
 
 export async function countDocumentsEachWeek<T extends Document>(model: Model<T>) {
     const weeksInMonth = getWeeksFromNow(4);
-    return await Promise.all(weeksInMonth.map((e) => countDocumentsBetweenDay(
+    return await Promise.all(weeksInMonth.map((e) => countDocumentsBetweenDate(
         model,
         e.start,
         e.end
     )))
 }
 
-export async function countOrdersInMonthYear({ year, month }: { year: number, month: number}) {
+export async function countOrdersInMonthYear({ year, month }: { year: number, month: number }) {
     const count = await Order.countDocuments({
         createdAt: { $gte: new Date(year, month - 1, 1), $lte: new Date(year, month, 1) }
     });
     return count;
+}
+
+export async function totalRevenueBetweenDate(
+    startDate: Date,
+    endDate: Date,
+    status: 'pending' | 'completed' | 'cancelled'
+) {
+    const total = await Order.aggregate()
+        .match({
+            status: status
+        })
+        .match({
+            createdAt: { $gte: new Date(startDate), $lte: new Date(endDate) }
+        })
+        .group({
+            _id: null,
+            total: { $sum: "$totalPrice" }
+        });
+    return total[0]?.total || 0;
+}
+
+export async function totalRevenueEachWeek(status: 'pending' | 'completed' | 'cancelled' = 'completed') {
+    const weeksInMonth = getWeeksFromNow(4);
+    return await Promise.all(weeksInMonth.map((e) => totalRevenueBetweenDate(
+        e.start,
+        e.end,
+        status
+    )))
+}
+
+export async function totalRevenue(status: 'pending' | 'completed' | 'cancelled' = 'completed') {
+    const total = await Order.aggregate()
+        .match({
+            status: status
+        })
+        .group({
+            _id: null,
+            total: { $sum: "$totalPrice" }
+        });
+    return total[0]?.total || 0;
 }
 
 export async function countOrderEachMonth(numOfMonth: number) {
@@ -48,33 +88,32 @@ export async function countOrderEachMonth(numOfMonth: number) {
 }
 
 export async function analyzeOrdersByAddress() {
-    const list = await Order.aggregate().group({
-        _id: {
-            province: "$province",
-            district: "$district",
-        },
-        districtCount: { $count: {} }
-    }
-
-    ).group({
-        _id: '$_id.province',
-        provinceCount: { $sum: '$districtCount' },
-        districts: {
-            $push: {
-                district: '$_id.district',
-                count: '$districtCount'
+    const list = await Order.aggregate()
+        .group({
+            _id: {
+                province: "$province",
+                district: "$district",
+            },
+            districtCount: { $count: {} }
+        }).group({
+            _id: '$_id.province',
+            provinceCount: { $sum: '$districtCount' },
+            districts: {
+                $push: {
+                    district: '$_id.district',
+                    count: '$districtCount'
+                }
             }
+        }).sort("-provinceCount") as Array<{
+            _id: string
+            provinceCount: number,
+            districts:
+            {
+                district: string,
+                count: number;
+            }[]
         }
-    }).sort("-provinceCount") as Array<{
-        _id: string
-        provinceCount: number,
-        districts:
-        {
-            district: string,
-            count: number;
-        }[]
-    }
-    >;
+        >;
 
     const province: {
         provinceName: string[],

@@ -47,9 +47,10 @@ type Props = {
   },
   icon: ReactNode,
   className?: string,
+  unit?: string
 }
 
-export default function CountCard({ title, data, icon, className }: Props) {
+export default function CountCard({ title, data, icon, className, unit}: Props) {
 
   const arrCount = data.countEachWeek;
   const diff = arrCount[arrCount.length - 1] - arrCount[arrCount.length - 2];
@@ -61,7 +62,7 @@ export default function CountCard({ title, data, icon, className }: Props) {
       <div className="py-2 px-8 flex flex-row width-[100%] justify-between items-center">
         <div className="flex flex-col">
           <p className="text-gray-600">{title}</p>
-          <p className="font-bold text-3xl my-2">{roundNumber(data.count)}</p>
+          <p className="font-bold text-3xl my-2">{roundNumber(data.count)}<span className="relative top-[-0.4em] left-[0.4em] text-[0.7em]">{unit}</span></p>
           <div className={"flex flex-row gap-1 text-[0.8rem] items-center"}>
             {
               status.id === "increase" ?
@@ -70,7 +71,7 @@ export default function CountCard({ title, data, icon, className }: Props) {
                 </>
                 : status.id === "decrease" ?
                   <>
-                    <TrendingDown color={status.stroke} />{`${status.text} ${diff * -1}`}
+                    <TrendingDown color={status.stroke} />{`${status.text} ${roundNumber(diff * -1)}`}
                   </>
                   :
                   <>
