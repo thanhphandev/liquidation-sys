@@ -28,9 +28,8 @@ export async function countDocumentsEachWeek<T extends Document>(model: Model<T>
     )))
 }
 
-export async function countOrdersInMonthYear({ year, month, status = "completed" }: { year: number, month: number, status?: string }) {
+export async function countOrdersInMonthYear({ year, month }: { year: number, month: number}) {
     const count = await Order.countDocuments({
-        status: status,
         createdAt: { $gte: new Date(year, month - 1, 1), $lte: new Date(year, month, 1) }
     });
     return count;

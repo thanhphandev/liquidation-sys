@@ -4,65 +4,10 @@ import { Card } from "../ui/card";
 import { ReactNode } from "react";
 import roundNumber from "@/helpers/roundNumber";
 
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartOptions,
-  ChartData,
-  Filler
-} from 'chart.js';
-import { Line } from 'react-chartjs-2';
 import { MoveRight, TrendingDown, TrendingUp } from "lucide-react";
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
 
 
-const options: ChartOptions<'line'> = {
-  responsive: true,
-  elements: {
-    line: {
-      tension: 0.3,
-    },
-  },
-  plugins: {
-    legend: {
-      display: false
-    },
-    datalabels: {
-      display: false
-    }
-  },
-  layout: {
-    padding: {
-      bottom: 3,
-      top: 3
-    }
-  },
-  scales: {
-    x: {
-      display: false,
-    },
-    y: {
-      display: false,
-    }
-  },
-  maintainAspectRatio: false
-};
 
 type StatusType = "increase" | "decrease" | "equal";
 
@@ -110,19 +55,6 @@ export default function CountCard({ title, data, icon, className }: Props) {
   const diff = arrCount[arrCount.length - 1] - arrCount[arrCount.length - 2];
   const status = diff > 0 ? statusVariant["increase"] : diff < 0 ? statusVariant["decrease"] : statusVariant["equal"]
 
-  const dataset: ChartData<"line", number[], string> = {
-    labels: data.countEachWeek.map(() => ""),
-    datasets: [
-      {
-        label: '',
-        data: data.countEachWeek,
-        pointRadius: 0,
-        fill: true,
-        borderColor: status.stroke,
-        backgroundColor: status.fill,
-      },
-    ],
-  };
 
   return (
     <Card className="py-0 flex flex-col overflow-hidden gap-0">
@@ -153,7 +85,12 @@ export default function CountCard({ title, data, icon, className }: Props) {
         </div>
       </div>
       <div>
-        <Line data={dataset} options={options} className="w-[100%] h-[50px]" />
+        <ResponsiveContainer height={60} width="100%">
+        <AreaChart data={data.countEachWeek.map(e => ({ name: "", uv: e }))}
+          margin={{ top: 10, right: 0, left: 0, bottom: 1 }}>
+          <Area type="monotone" dataKey="uv" stroke={status.stroke} fillOpacity={1} fill={status.fill} />
+        </AreaChart>
+        </ResponsiveContainer>
       </div>
     </Card>
   )

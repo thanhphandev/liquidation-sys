@@ -1,46 +1,8 @@
 "use client"
 
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardTitle } from "../ui/card";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartOptions,
-} from 'chart.js';
-
-import { Line } from 'react-chartjs-2';
-
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
-
-const options: ChartOptions<'line'> = {
-  responsive: true,
-  elements: {
-    line: {
-      tension: 0.3,
-    },
-  },
-  plugins: {
-    legend: {
-      position: 'bottom' as const,
-    },
-    datalabels: {
-      display: false
-    }
-  },
-  scales: {
-    x: {
-      grid: {
-        display: false
-      }
-    }
-  },
-  maintainAspectRatio: false
-};
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 type Props = {
   data: {
@@ -50,30 +12,31 @@ type Props = {
 }
 
 export default function OrderLineChart({ data }: Props) {
-
-  const dataset = {
-    labels: data.labels,
-    datasets: [
-      {
-        label: 'Số lượng order',
-        data: data.data,
-        borderColor: 'rgb(53, 162, 235)',
-        backgroundColor: 'rgba(53, 162, 235, 0.5)',
-      },
-    ],
-  };
-
+  const chartData = data.labels.map((e, i) => ({ month: e, order: data.data[i] }))
+  const isMobile = useMediaQuery('(max-width: 400px)');
   return (
-    <Card className="py-5 px-3">
+    <Card className="py-5 px-3 min-h-[300px]">
       <CardTitle>
         Số lượng đơn đặt theo tháng
       </CardTitle>
-      <CardContent className="flex flex-row justify-center w-[100%] flex-1">
+      <CardContent className="flex flex-row justify-center w-[100%] flex-1 px-0">
         <div className="w-[100%] h-[100%]">
-          <Line data={dataset} options={options} className="w-[100%] h-[100%]" />
+          <ResponsiveContainer width="100%" height="100%" >
+            <LineChart data={chartData}
+              margin={{ top: 3, right: 30, left: -24, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              {isMobile ?
+                <XAxis dataKey="month" fontSize={12} interval={2} />
+                :
+                <XAxis dataKey="month" fontSize={12} interval={0} />
+              }
+              <YAxis fontSize={12} />
+              <Tooltip formatter={(value) => [value, "Đơn hàng"]} />
+              <Line type="monotone" dataKey="order" stroke="#8884d8" strokeWidth={3} />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </CardContent>
     </Card>
   )
 }
-

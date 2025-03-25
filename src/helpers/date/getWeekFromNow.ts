@@ -10,6 +10,7 @@ export default function getWeeksFromNow(n: number) {
     const dayOfWeek = startOfWeek.getDay();
     const offset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     startOfWeek.setDate(endOfWeek.getDate() + offset);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
 
     weeks.unshift({
       week: n - i,
