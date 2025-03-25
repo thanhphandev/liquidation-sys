@@ -4,9 +4,9 @@ export default function vietnameseOfRole(role: string): string {
         case "collaborator":
            return "Cộng tác viên";
         case "admin": 
-           return "Admin";
-        case "user":
-           return "Người dùng";
+           return "Quản trị viên";
+        case "staff":
+           return "Nhân viên";
         default:
            return "Unidentified"
     }

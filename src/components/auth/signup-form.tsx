@@ -15,7 +15,6 @@ import { useRouter } from 'next/navigation';
 import { InputPassword } from '../ui/input-password';
 
 
-
 const SignUpForm = () => {
   const router = useRouter();
   const form = useForm<ISignUp>({
@@ -33,7 +32,7 @@ const SignUpForm = () => {
     try {
       const result = await signUpAction(values);
       if (result.success) {
-        toast.success("Đăng ký thành công");
+        toast.success("Đăng ký tài khoản thành công");
         router.push("/admin/dashboard");
       } else {
         toast.error(result.message);

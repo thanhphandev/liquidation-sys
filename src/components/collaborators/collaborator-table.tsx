@@ -19,11 +19,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useState } from "react";
-import { ICollaborator } from "@/types";
+import type { ICollaboratorDetails } from "@/types";
 
 interface CollaboratorTableProps {
-  columns: ColumnDef<ICollaborator>[];
-  data: ICollaborator[];
+  columns: ColumnDef<ICollaboratorDetails>[];
+  data: ICollaboratorDetails[];
 }
 
 export default function CollaboratorTable({ columns, data }: CollaboratorTableProps) {
@@ -81,7 +81,7 @@ export default function CollaboratorTable({ columns, data }: CollaboratorTablePr
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Hiện chưa có danh mục nào
+                  Hiện chưa có cộng tác viên nào
                 </TableCell>
               </TableRow>
             )}

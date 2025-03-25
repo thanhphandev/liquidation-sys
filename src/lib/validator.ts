@@ -1,4 +1,4 @@
-import { getAvailableReferralCodes } from '@/actions/user.action';
+import { getAvailableReferralCodes } from '@/actions/collaborator.action';
 import { z } from 'zod';
 
 export const Email = z.string().email({
@@ -58,7 +58,7 @@ export const BannerInputSchema = z.object({
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
 
-export const RoleSchema = z.enum(['user', 'admin', 'collaborator']);
+export const RoleSchema = z.enum(['staff', 'admin', 'collaborator']);
 
 export const UserInputSchema = z.object({
     email: Email,
@@ -71,15 +71,19 @@ export const UserInputSchema = z.object({
 export const UserUpdateSchema = UserInputSchema.omit({ password: true });
 
 export const CollaboratorInputSchema = UserInputSchema.extend({
-    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
-        .optional(),
-});
+    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
+    comissionRate: z.number()
+        .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
+        .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' })
+}).omit({ role: true });
 
 export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
-    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
-        .optional(),
+    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
+    comissionRate: z.number()
+        .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
+        .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' }),
 }).omit({ role: true });
 
 export const OrderInputSchema = z.object({
@@ -90,7 +94,9 @@ export const OrderInputSchema = z.object({
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
     address: z.string().optional(),
     note: z.string().optional(),
-    referralCode: z.string().optional().refine(async (code) => {
+    referralCode: z.string()
+        .optional()
+    .refine(async (code) => {
         if (!code) return true;
         const validCodes = await getAvailableReferralCodes();
         return validCodes.includes(code);

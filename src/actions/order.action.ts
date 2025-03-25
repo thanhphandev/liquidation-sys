@@ -1,7 +1,7 @@
 'use server'
 
 import { OrderInputSchema } from "@/lib/validator"
-import { Order } from "@/models/order.model"
+import { Order, OrderType } from "@/models/order.model"
 import { headers } from "next/headers"
 import { ICartProduct, IOrderDetails, IOrderInput } from "@/types"
 import { v4 as uuidv4 } from 'uuid';
@@ -11,6 +11,9 @@ import { getFormattedIP } from "@/lib/utils"
 import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
 import { Product } from "@/models/product.model"
+import { Collaborator } from "@/models/collaborator.model"
+import { Document } from "mongoose"
+import { processAffiliateCommission } from "./collaborator.action"
 // import { processAffiliateCommission } from './affiliate.action';
 
 export const createOrder = async (
@@ -40,23 +43,6 @@ export const createOrder = async (
             };
         }
 
-        // 4️⃣ Kiểm tra số đơn hàng được tạo trong 15 phút qua từ cùng IP, fingerprint, phone hoặc email
-        const orderCount = await Order.countDocuments({
-            createdAt: { $gte: new Date(Date.now() - 15 * 60 * 1000) },
-            $or: [
-                { ipAddress },
-                { fingerprint },
-                { phone: order.phone },
-                { email: order.email }
-            ]
-        });
-
-        if (orderCount > 3) {
-            await addToBlacklist(ipAddress, fingerprint);
-            return { success: false, message: "Bạn đã bị chặn do có hành vi bất thường. Vui lòng liên hệ Admin." };
-        }
-
-        // 5️⃣ Tạo đơn hàng mới
         const orderId = uuidv4().replace(/\D/g, "").slice(0, 8);
         const newOrder = await Order.create({
             ...order,
@@ -103,26 +89,23 @@ export const getOrderById = async (id: string) => {
     }
 }
 
-/// FIX
-export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], items: IOrderDetails["items"]) => {
+export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], order: IOrderDetails) => {
     try {
-        
         await connectDb();
         
-        // const previousOrder = await Order.findById(id).lean();
+        const previousOrder = await Order.findById(id).lean();
         const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
 
         if (updatedStatus === "completed") {
-            for (const item of items) {
+            for (const item of order.items) {
                 await Product.findByIdAndUpdate(item._id, {
                     $inc: { quantity: -item.quantity }
                 });
             }
-            
-            // Nếu đơn hàng được cập nhật thành completed, xử lý hoa hồng cho cộng tác viên
-            // if (previousOrder?.status !== 'completed' && updatedOrder.referralCode) {
-            //     await processAffiliateCommission(JSON.parse(JSON.stringify(updatedOrder)));
-            // }
+
+            if (previousOrder?.status !== "completed" && updatedOrder?.referralCode) {
+                await processAffiliateCommission(updatedOrder);
+            }
         }
 
         revalidatePath(`/admin/transactions/${id}`);
@@ -132,3 +115,5 @@ export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails
         return { success: false, message: "Failed to update order status." };
     }
 };
+
+

@@ -3,20 +3,21 @@
 import { connectDb } from "@/lib/mongodb";
 import { CollaboratorInputSchema, CollaboratorUpdateSchema } from "@/lib/validator";
 import { User } from "@/models/user.model";
-import { ICollaborator, ICollaboratorInput, ICollaboratorUpdate } from "@/types";
+import type { ICollaboratorDetails, ICollaboratorInput, ICollaboratorUpdate, IOrderDetails } from "@/types";
 import { checkBreachedPassword, getSession, hashPassword } from "./auth.action";
 import { ZodError } from "zod";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
+import { Collaborator, CommissionHistoryType } from "@/models/collaborator.model";
+
 
 export const createCollaborator = async (collaborator: ICollaboratorInput) => {
     try {
-
         await connectDb();
 
         const session = await getSession();
         if (!session) {
-            return { success: false, message: "You must be logged in to create collaborator." };
+            return { success: false, message: "You must be logged in to create a collaborator." };
         }
 
         const validation = CollaboratorInputSchema.safeParse(collaborator);
@@ -24,15 +25,16 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             return { success: false, message: "Invalid collaborator data.", errors: validation.error.format() };
         }
 
-        const existingUser = await User.findOne({
-            $or: [
-                { email: collaborator.email, },
-                { collaboratorCode: collaborator.collaboratorCode }
-            ]
-        }).lean();
+        const [existingUser, existingReferral] = await Promise.all([
+            User.findOne({ email: collaborator.email }).lean(),
+            Collaborator.findOne({ referralCode: collaborator.referralCode }).lean()
+        ]);
 
         if (existingUser) {
-            return { success: false, message: " Người dùng đã tồn tại! thử email hoặc mã cộng tác viên khác" };
+            return { success: false, message: "Email đã tồn tại, vui lòng chọn email khác." };
+        }
+        if (existingReferral) {
+            return { success: false, message: "Mã cộng tác viên đã tồn tại, vui lòng chọn mã khác." };
         }
 
         const passwordStatus = await checkBreachedPassword(collaborator.password);
@@ -41,72 +43,90 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         }
 
         const hashedPassword = await hashPassword(collaborator.password);
-
-        const newUserData = {
-            ...collaborator,
+        const newUser = await User.create({
+            email: collaborator.email,
+            phone: collaborator.phone,
+            name: collaborator.name,
+            role: "collaborator",
             password: hashedPassword,
-        }
+        });
 
-        const user = await User.create(newUserData);
+        await Collaborator.create({
+            userId: newUser._id,
+            referralCode: collaborator.referralCode,
+            comissionRate: collaborator.comissionRate
+        });
 
-        return { success: true, message: 'create collaborator successful', data: JSON.parse(JSON.stringify(user)) as ICollaboratorInput };
+        return { success: true, message: 'Tạo cộng tác viên thành công', data: null };
     } catch (error) {
         console.error(`❌ Failed to create collaborator:`, error);
-
         if (error instanceof ZodError) {
             return { success: false, message: "Validation error.", errors: error.format() };
         }
         revalidatePath('/admin/collaborators');
-
         return { success: false, message: "Failed to create collaborator." };
     }
 };
 
-
 export const updateCollaborator = async (_id: string, updatedData: ICollaboratorUpdate) => {
     try {
+        await connectDb();
 
         const session = await getSession();
         if (!session) {
-            return { success: false, message: "You must be logged in to create a category." };
+            return { success: false, message: "You must be logged in to update a collaborator." };
         }
 
         const validation = CollaboratorUpdateSchema.safeParse(updatedData);
         if (!validation.success) {
-            return { success: false, message: "Invalid category data.", errors: validation.error.format() };
+            return { success: false, message: "Invalid collaborator data.", errors: validation.error.format() };
         }
 
-        await connectDb();
+        const [existingUser, existingReferral] = await Promise.all([
+            User.findOne({ email: updatedData.email, _id: { $ne: _id } }).lean(),
+            Collaborator.findOne({ referralCode: updatedData.referralCode, userId: { $ne: _id } }).lean()
+        ]);
 
-        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true }).select("-password");
+        if (existingUser && String(existingUser._id) !== _id) {
+            return { success: false, message: "Email đã tồn tại, vui lòng chọn email khác." };
+        }
+
+        if (existingReferral && String(existingReferral.userId) !== _id) {
+            return { success: false, message: "Mã cộng tác viên đã tồn tại, vui lòng chọn mã khác." };
+        }
+
+        await Promise.all([
+            User.findByIdAndUpdate(_id, {
+                email: updatedData.email,
+                phone: updatedData.phone,
+                name: updatedData.name,
+            }, { new: true }),
+            Collaborator.findOneAndUpdate({ userId: _id }, {
+                referralCode: updatedData.referralCode,
+                comissionRate: updatedData.comissionRate
+            })
+        ]);
 
         revalidatePath("/admin/collaborators");
-
-        const object = JSON.parse(JSON.stringify(updatedEntity));
-
-        return {
-            success: true,
-            data: object as ICollaborator,
-        };
-
+        return { success: true, message: "Cập nhật cộng tác viên thành công", data: null };
     } catch (error) {
-        console.error(`❌ Failed to update category:`, error);
-
+        console.error(`❌ Failed to update collaborator:`, error);
         if (error instanceof ZodError) {
             return { success: false, message: "Validation error.", errors: error.format() };
         }
-
-        return { success: false, message: "Failed to update category." };
+        return { success: false, message: "Failed to update collaborator." };
     }
 };
 
 export const getAllCollaborators = async () => {
     try {
         await connectDb();
-        const collaborators = await User.find({ role: "collaborator" }).select('-password').lean();
+        const collaborators = await Collaborator.find()
+            .populate({ path: 'userId', select: '-password' })
+            .lean();
         const transformObject = JSON.parse(JSON.stringify(collaborators));
-        return transformObject as ICollaborator[];
-        
+        return transformObject as ICollaboratorDetails[];
+
     } catch (error) {
         console.error(`❌ Failed to get all collaborator:`, error);
         return [];
@@ -121,20 +141,22 @@ export const getCollaboratorById = async (id: string) => {
 
         await connectDb();
 
-        const collaborator = await User.findById(id)
-            .lean()
-            .select('-password')
-            .exec();
+        const collaborator = await Collaborator.findOne({ userId: id })
+            .populate({ path: 'userId', select: '-password' }) // Loại bỏ password
+            .lean();
 
-        const object = JSON.parse(JSON.stringify(collaborator));
+        if (!collaborator) {
+            return { success: false, message: "Collaborator not found." };
+        }
+
         return {
             success: true,
-            data: object as ICollaborator
+            data: JSON.parse(JSON.stringify(collaborator)) as ICollaboratorDetails
         };
 
     } catch (error) {
         console.log(error);
-        return { success: false, message: "Failed to fetch product by ID." };
+        return { success: false, message: "Failed to fetch collaborator by ID." };
     }
 }
 
@@ -148,6 +170,7 @@ export const deleteCollaborator = async (_id: string) => {
         await connectDb();
 
         await User.findByIdAndDelete(_id);
+        await Collaborator.findOneAndDelete({ userId: _id });
 
         revalidatePath("/admin/collaborators");
 
@@ -157,5 +180,94 @@ export const deleteCollaborator = async (_id: string) => {
         return { success: false, message: "Failed to delete collaborator." };
     }
 }
+
+export const processAffiliateCommission = async (order: IOrderDetails) => {
+    try {
+        if (order.status !== 'completed' || !order.referralCode) {
+            return;
+        }
+        const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
+
+        if (!collaborator) return;
+
+        const commissionRate = collaborator.comissionRate || 0;
+        const commissionAmount = (order.totalPrice * commissionRate) / 100;
+
+        const commissionHistory: CommissionHistoryType = {
+            orderId: order.orderId,
+            orderTotal: order.totalPrice,
+            commissionAmount,
+            commissionRate,
+            customerName: order.name,
+            createdAt: new Date()
+        };
+
+        await Collaborator.findByIdAndUpdate(collaborator._id, {
+            $inc: {
+                totalEarnings: commissionAmount,
+                totalReferrals: 1
+            },
+            $push: { commissionHistory }
+        });
+
+        console.log(`✅ Commission processed: ${commissionAmount} for ${collaborator.referralCode}`);
+    } catch (error) {
+        console.error(`❌ Failed to process commission:`, error);
+    }
+};
+
+export async function getAvailableReferralCodes() {
+    try {
+        await connectDb();
+        const affiliates = await Collaborator.find().select('referralCode').lean();
+        return affiliates.map(aff => aff.referralCode) as string[];
+    } catch (error) {
+        console.error("❌ Failed to get referral codes:", error);
+        return [];
+    }
+}
+
+// export async function getCurrentAffiliateStats() {
+//   try {
+//     await connectDb();
+//     const session = await getSession();
+    
+//     if (!session) {
+//       return { success: false, message: "Bạn chưa đăng nhập." };
+//     }
+    
+//     const affiliate = await Affiliate.findOne({ userId: session.userId }).lean();
+//     if (!affiliate) {
+//       return { success: false, message: "Bạn không phải là cộng tác viên." };
+//     }
+    
+//     // Tính toán thêm một số thống kê
+//     const thisMonth = new Date();
+//     thisMonth.setDate(1);
+//     thisMonth.setHours(0, 0, 0, 0);
+    
+//     const monthlyEarnings = affiliate.commissionHistory
+//       .filter(h => new Date(h.createdAt) >= thisMonth)
+//       .reduce((sum, item) => sum + item.commissionAmount, 0);
+    
+//     const monthlyReferrals = affiliate.commissionHistory
+//       .filter(h => new Date(h.createdAt) >= thisMonth)
+//       .length;
+    
+//     return {
+//       success: true,
+//       data: {
+//         ...JSON.parse(JSON.stringify(affiliate)),
+//         monthlyEarnings,
+//         monthlyReferrals
+//       }
+//     };
+//   } catch (error) {
+//     console.error("❌ Failed to get affiliate stats:", error);
+//     return { success: false, message: "Không thể lấy thông tin thống kê." };
+//   }
+// }
+
+
 
 
