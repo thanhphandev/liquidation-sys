@@ -29,6 +29,8 @@ const BannerSchema =  new Schema({
         type: String,
         required: true
     }
+}, {
+    collection: "banners",
 })
 
-export const Banner = (models.Banners as Model<BannerType>) || model<BannerType>("Banners", BannerSchema)
+export const Banner = (models.Banner as Model<BannerType>) || model<BannerType>("Banner", BannerSchema)

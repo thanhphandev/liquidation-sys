@@ -2,6 +2,8 @@ import { getProductsBySubcategory } from "@/actions/products.action";
 import ProductFilter from "@/components/products/product-filter";
 import Link from "next/link";
 
+export const revalidate = 30
+
 const SubcategoryPage = async ({ params }: { params: Promise<{ category: string, subcategory: string }> }) => {
     const paramsData = await params;
     const categorySlug = paramsData.category;

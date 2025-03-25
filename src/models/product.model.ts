@@ -45,21 +45,22 @@ const ProductSchema = new Schema({
     },
     category: {
         type: Schema.Types.ObjectId,
-        ref: 'Categories',
+        ref: 'Category',
         required: true,
     },
     subcategory: {
         type: Schema.Types.ObjectId,
-        ref: 'Categories',
+        ref: 'Category',
         required: false,
         set: (v: string) => v === '' ? null : v
     },
 },
     {
         timestamps: true,
+        collection: "products"
     }
 )
 
 ProductSchema.index({ name: "text", description: "text", slug: "text" });
 
-export const Product = (models.Products as Model<ProductType>) || model<ProductType>("Products", ProductSchema)
+export const Product = (models.Product as Model<ProductType>) || model<ProductType>("Product", ProductSchema)

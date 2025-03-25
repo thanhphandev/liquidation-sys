@@ -47,7 +47,8 @@ const SettingSchema = new Schema({
 },
     {
         timestamps: true,
+        collection: "settings"
     }
 )
 
-export const Settings = (models.Settings as Model<SettingType>) || model<SettingType>("Settings", SettingSchema)
+export const Settings = (models.Setting as Model<SettingType>) || model<SettingType>("Setting", SettingSchema)

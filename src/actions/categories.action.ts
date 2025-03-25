@@ -82,10 +82,9 @@ export const createSubcategory = async (parentCategoryId: string, category: ICat
 
 export const updateCategory = async (_id: string, updatedData: ICategoryInput) => {
     try {
-
         const session = await getSession();
         if (!session) {
-            return { success: false, message: "You must be logged in to create a category." };
+            return { success: false, message: "You must be logged in to update a category." };
         }
 
         const validation = CategoryInputSchema.safeParse(updatedData);
@@ -95,17 +94,19 @@ export const updateCategory = async (_id: string, updatedData: ICategoryInput) =
 
         await connectDb();
 
-        const sameNameCategory = await Category.findOne({ name: updatedData.name});
-        if (sameNameCategory) {
-            return { success: false, message: "Đã tồn tại danh mục cùng tên" };
-        }
-
+        // Kiểm tra xem category có tồn tại không
         const existingCategory = await Category.findById(_id);
         if (!existingCategory) {
             return { success: false, message: "Category not found." };
         }
 
-        // Cập nhật danh mục
+        // Kiểm tra xem tên mới có bị trùng với category khác không
+        const duplicateCategory = await Category.findOne({ name: updatedData.name });
+        if (duplicateCategory && String(duplicateCategory._id) !== _id) {
+            return { success: false, message: "Category with this name already exists." };
+        }
+
+        // Cập nhật category
         const updatedCategory = await Category.findByIdAndUpdate(_id, updatedData, { new: true });
 
         // Xóa cache trang admin categories để cập nhật dữ liệu

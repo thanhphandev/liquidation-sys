@@ -11,7 +11,7 @@ import { getFormattedIP } from "@/lib/utils"
 import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
 import { Product } from "@/models/product.model"
-
+// import { processAffiliateCommission } from './affiliate.action';
 
 export const createOrder = async (
     order: IOrderInput,
@@ -103,12 +103,13 @@ export const getOrderById = async (id: string) => {
     }
 }
 
-
+/// FIX
 export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], items: IOrderDetails["items"]) => {
     try {
         
         await connectDb();
         
+        // const previousOrder = await Order.findById(id).lean();
         const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
 
         if (updatedStatus === "completed") {
@@ -117,6 +118,11 @@ export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails
                     $inc: { quantity: -item.quantity }
                 });
             }
+            
+            // Nếu đơn hàng được cập nhật thành completed, xử lý hoa hồng cho cộng tác viên
+            // if (previousOrder?.status !== 'completed' && updatedOrder.referralCode) {
+            //     await processAffiliateCommission(JSON.parse(JSON.stringify(updatedOrder)));
+            // }
         }
 
         revalidatePath(`/admin/transactions/${id}`);

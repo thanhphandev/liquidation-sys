@@ -81,7 +81,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="p-4">
         <Link href={`/product/${product.slug}`} className="block">
           <div className="flex items-center gap-1 mb-1">
-            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{product.category.name}</span>
+            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{product.category?.name}</span>
           </div>
           <h3 className="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-gray-900 transition-colors duration-200">
             {product.name}

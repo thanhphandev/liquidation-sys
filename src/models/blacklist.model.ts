@@ -21,6 +21,7 @@ const BlacklistSchema = new Schema<BlacklistType>({
 },
     {
         timestamps: true,
+        collection: "blacklists"
     }
 )
 

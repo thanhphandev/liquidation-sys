@@ -1,27 +1,31 @@
 import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
-import LiquidationButton from '@/components/layout/root/liquidation-button'
+import FloatingActions from '@/components/layout/root/liquidation-button'
 import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
 import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
+
+export const revalidate = 30
+
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();
   const categories = await getAllParentCategories();
 
+  // Xử lý an toàn hơn
   const categoryData = await Promise.all(
     categories.map(async category => {
-      const { products, total } = await getProductsByCategory(category.slug ? category.slug : "", 1, 6);
+      const { products, total } = await getProductsByCategory(category.slug || "", 1, 6);
       return { category, products, total };
     })
   );
 
   return (
     <div className="min-h-screen">
-      <LiquidationButton />
+      <FloatingActions />
       <Banner />
       {priorityProducts.length > 0 && <section className="mt-6 p-4">
         <div className="flex justify-between items-center mb-8">
@@ -66,6 +70,7 @@ export default async function Home() {
                 href={`/category/${category.slug}`}
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}
