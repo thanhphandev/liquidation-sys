@@ -6,6 +6,8 @@ import { Progress } from "@/components/ui/progress";
 import { UseFormReturn } from "react-hook-form";
 import { IProductInput } from "@/types";
 import Image from "next/image";
+import { useWatch } from "react-hook-form";
+
 
 interface FileWithPreview extends File {
     preview: string;
@@ -30,13 +32,15 @@ const MediaUploader = ({
     const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
     const [isUploading, setIsUploading] = useState(false);
 
+    const mediaValues = useWatch({ control: form.control, name: "media" });
+    
     useEffect(() => {
-        const mediaValues = form.getValues("media");
         if (mediaValues?.length === 0) {
             setFiles([]);
             setUploadedUrls([]);
         }
-    }, [form, form.watch("media")]);
+    }, [mediaValues]);
+    
     
     useEffect(() => {
         try {
@@ -169,7 +173,7 @@ const MediaUploader = ({
             uploadFile(file);
         });
 
-    }, [uploadedUrls, uploadFile]);
+    }, [uploadFile]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,

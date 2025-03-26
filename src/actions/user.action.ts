@@ -76,7 +76,7 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 
         await connectDb();
 
-        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true });
+        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true }).select('-password');
 
         revalidatePath("/admin/users");
 
@@ -84,10 +84,7 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as IUser,
+            data: object as IUser,
         };
 
     } catch (error) {
@@ -159,14 +156,3 @@ export const deleteUser = async (_id: string) => {
         return { success: false, message: "Failed to delete collaborator." };
     }
 }
-
-export const getAvailableReferralCodes = async (): Promise<string[]> => {
-    try {
-        await connectDb();
-        const referralCodes = await User.find().distinct("collaboratorCode");
-        return referralCodes.filter(Boolean); // Lọc bỏ giá trị null hoặc undefined
-    } catch (error) {
-        console.error(`❌ Failed to get available referral codes:`, error);
-        return [];
-    }
-};

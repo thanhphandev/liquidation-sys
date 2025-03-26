@@ -100,6 +100,11 @@ export const loginAction = async (data: ISignIn) => {
         return {
             success: true,
             message: "Login successful.",
+            data: {
+                userId: user._id.toString(),
+                role: user.role,
+                email: user.email
+            }
         };
     } catch (error) {
         console.error(`❌ Failed to login:`, error);

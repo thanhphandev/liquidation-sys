@@ -1,0 +1,195 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
+import { Button } from "../ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ICollaboratorDetails, ICollaboratorUpdate } from "@/types";
+import { Check, Loader2, RefreshCw } from "lucide-react";
+import { updateCollaborator } from "@/actions/collaborator.action";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { Input } from "../ui/input";
+import { CollaboratorUpdateSchema } from "@/lib/validator";
+import { generateReferralCode } from "@/lib/utils";
+
+export default function CollaboratorUpdateForm({ id, initialData }: { id: string, initialData: ICollaboratorDetails }) {
+  const router = useRouter();
+
+  const form = useForm<ICollaboratorUpdate>({
+    resolver: zodResolver(CollaboratorUpdateSchema),
+    defaultValues: {
+      name: initialData.userId.name,
+      email: initialData.userId.email,
+      phone: initialData.userId.phone,
+      referralCode: initialData.referralCode,
+      comissionRate: initialData.comissionRate
+    }
+  });
+
+  const onSubmit = async (data: ICollaboratorUpdate) => {
+    try {
+      const result = await updateCollaborator(id, data);
+
+      if (result.success) {
+        toast.success(`Cập nhật cộng tác viên thành công`);
+        router.push("/admin/collaborators");
+      } else {
+        toast.error(result.message || `Có lỗi xảy ra khi cập nhật.`);
+      }
+    } catch (error) {
+      console.error("Error update collaborator:", error);
+      toast.error(`Có lỗi xảy ra khi cập nhật.`);
+    }
+  };
+
+  return (
+    <div className="container mx-auto">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold">Cập nhật cộng tác viên</CardTitle>
+          <CardDescription>
+            Nhập thông tin cộng tác viên
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>{`Tên cộng tác viên *`}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder={`Nhập tên cộng tác viên`}
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder={`Nhập email`}
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Số điện thoại</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value || ''}
+                          placeholder={`Nhập số điện thoại`}
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="referralCode"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Mã cộng tác viên</FormLabel>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                        <FormControl className="flex-grow">
+                          <Input
+                            {...field}
+                            placeholder="Nhập mã cộng tác viên"
+                            className="w-full"
+                          />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full sm:w-auto"
+                          onClick={() => form.setValue("referralCode", generateReferralCode())}
+                        >
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Random
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="comissionRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phần trăm hoa hồng</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={`Mức hoa hồng %`}
+                          type="number"
+                          {...field}
+                          min={0}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            field.onChange(value ? Number(value) : "");
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex justify-end mt-6">
+                <Button
+                  type="submit"
+                  disabled={form.formState.isSubmitting}
+                  className="px-6 w-full sm:w-auto"
+                >
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Đang xử lý...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="mr-2 h-4 w-4" />
+                      Cập nhật cộng tác viên
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

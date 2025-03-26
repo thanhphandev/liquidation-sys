@@ -10,7 +10,12 @@ export async function middleware(req: NextRequest) {
         if (!session) {
             return NextResponse.redirect(new URL('/login', req.url));
         }
-
+        if(session.role === 'collaborator' && pathname.startsWith('/admin')) {
+            return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
+        }
+        if(session.role !== 'collaborator' && pathname.startsWith('/affiliate')) {
+            return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+        }
     }
 
     return NextResponse.next();

@@ -32,6 +32,11 @@ const UserColumn = (
       cell: ({ row }) => <span>{vietnameseOfRole(row.getValue("role"))}</span>,
     },
     {
+      accessorKey: "isBanned",
+      header: "Trạng thái",
+      cell: ({ row }) => <span>{row.getValue("isBanned") ? "Bị cấm" : "Đang hoạt động"}</span>,
+    },
+    {
       id: "actions",
       header: "Thao tác",
       cell: ({ row }) => (

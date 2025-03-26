@@ -37,6 +37,5 @@ export const connectDb = async () => {
     return globalWithMongoose.mongoose!.conn;
   } catch (error) {
     console.error('❌ MongoDB connection failed:', error);
-    process.exit(1);
   }
 };

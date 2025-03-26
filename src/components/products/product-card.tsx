@@ -56,12 +56,10 @@ export default function ProductCard({ product }: ProductCardProps) {
       {product.priority && (
         <div className="absolute top-3 left-3 z-10 bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 shadow-sm">
           <Tag size={12} />
-          Mới
+          Hàng mới nhập
         </div>
       )}
-
       {/* Favorite Button */}
-
 
       {/* Hình ảnh sản phẩm */}
       <Link href={`/product/${product.slug}`} className="block overflow-hidden relative">

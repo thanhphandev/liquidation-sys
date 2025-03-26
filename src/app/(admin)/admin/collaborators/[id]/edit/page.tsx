@@ -1,5 +1,5 @@
 import { getCollaboratorById } from "@/actions/collaborator.action";
-import CollaboratorUpdateForm from "@/components/collaborators/CollaboratorUpdateForm";
+import CollaboratorUpdateForm from "@/components/collaborators/update-collaborator-form";
 import { notFound } from "next/navigation";
 
 export default async function Page({

@@ -6,6 +6,7 @@ import {
     BannerInputSchema,
     UserInputSchema,
     CollaboratorInputSchema,
+    CollaboratorUpdateSchema,
     RoleSchema,
     UserUpdateSchema,
     OrderInputSchema,
@@ -44,6 +45,7 @@ export type IUserInput = z.infer<typeof UserInputSchema>;
 
 export type IUser = IUserInput & {
     _id: string;
+    isBanned: boolean;
 };
 
 export type IUserUpdate = z.infer<typeof UserUpdateSchema>;
@@ -53,6 +55,32 @@ export type ICollaboratorInput = z.infer<typeof CollaboratorInputSchema>
 export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
+
+export interface CommissionHistoryType {
+    orderId: string;
+    orderTotal: number;
+    commissionAmount: number;
+    commissionRate: number;
+    customerName: string;
+    createdAt: Date;
+}
+
+export type ICollaboratorDetails = {
+    _id: string;
+    userId: {
+        _id: string;
+        email: string;
+        name: string;
+        phone: string;
+        isBanned: boolean;
+    };
+    referralCode: string;
+    comissionRate: number;
+    totalEarnings: number;
+    totalReferrals: number;
+    commissionHistory: CommissionHistoryType[];
+    createdAt: Date;
+}
 
 export type ICollaboratorUpdate = z.infer<typeof CollaboratorUpdateSchema>
 

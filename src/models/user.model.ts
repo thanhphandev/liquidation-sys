@@ -3,9 +3,9 @@ import { Document, Schema, model, Model, models } from 'mongoose';
 
 export interface UserType extends Document, IUserInput {
     _id: string;
+    isBanned: boolean;
     createAt: Date;
     updateAt: Date;
-    collaboratorCode: string;
 }
 
 const UserSchema = new Schema({
@@ -28,16 +28,12 @@ const UserSchema = new Schema({
     },
     role: {
         type: String,
-        enum: ['user', 'admin', 'collaborator'],
-        default: 'user',
+        enum: ['staff', 'admin', 'collaborator'],
+        default: 'staff',
     },
-    collaboratorCode: {
-        type: String,
-        require: false
-    },
-    referralEarnings: {
-        type: Number,
-        default: 0,
+    isBanned: {
+        type: Boolean,
+        default: false,
     }
 },
     {
