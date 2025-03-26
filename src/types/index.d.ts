@@ -56,6 +56,15 @@ export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
 
+export interface CommissionHistoryType {
+    orderId: string;
+    orderTotal: number;
+    commissionAmount: number;
+    commissionRate: number;
+    customerName: string;
+    createdAt: Date;
+}
+
 export type ICollaboratorDetails = {
     _id: string;
     userId: {
@@ -69,6 +78,7 @@ export type ICollaboratorDetails = {
     comissionRate: number;
     totalEarnings: number;
     totalReferrals: number;
+    commissionHistory: CommissionHistoryType[];
     createdAt: Date;
 }
 

@@ -1,15 +1,5 @@
-import type { ICollaboratorDetails } from '@/types';
+import type { ICollaboratorDetails, CommissionHistoryType } from '@/types';
 import { Schema, model, Model, models } from 'mongoose';
-
-
-export interface CommissionHistoryType {
-    orderId: string;
-    orderTotal: number;
-    commissionAmount: number;
-    commissionRate: number;
-    customerName: string;
-    createdAt: Date;
-}
 
 const CommissionHistorySchema = new Schema<CommissionHistoryType>({
     orderId: { type: String, required: true },

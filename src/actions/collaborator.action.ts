@@ -3,12 +3,18 @@
 import { connectDb } from "@/lib/mongodb";
 import { CollaboratorInputSchema, CollaboratorUpdateSchema } from "@/lib/validator";
 import { User } from "@/models/user.model";
-import type { ICollaboratorDetails, ICollaboratorInput, ICollaboratorUpdate, IOrderDetails } from "@/types";
+import type { 
+    ICollaboratorDetails,
+     ICollaboratorInput,
+      ICollaboratorUpdate,
+       IOrderDetails,
+        CommissionHistoryType
+     } from "@/types";
 import { checkBreachedPassword, getSession, hashPassword } from "./auth.action";
 import { ZodError } from "zod";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
-import { Collaborator, CommissionHistoryType } from "@/models/collaborator.model";
+import { Collaborator } from "@/models/collaborator.model";
 
 
 export const createCollaborator = async (collaborator: ICollaboratorInput) => {
@@ -54,7 +60,8 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         await Collaborator.create({
             userId: newUser._id,
             referralCode: collaborator.referralCode,
-            comissionRate: collaborator.comissionRate
+            comissionRate: collaborator.comissionRate,
+            commissionHistory: []
         });
 
         return { success: true, message: 'Tạo cộng tác viên thành công', data: null };

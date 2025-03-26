@@ -12,17 +12,17 @@ const CollaboratorColumn = (
     {
       accessorKey: "userId.name",
       header: "Tên cộng tác viên",
-      cell: ({ row }) => <span>{row.original.userId.name}</span>,
+      cell: ({ row }) => <span>{row.original.userId?.name || 'Không còn thông tin'}</span>,
     },
     {
       accessorKey: "userId.email",
       header: "Email",
-      cell: ({ row }) => <span>{row.original.userId.email}</span>,
+      cell: ({ row }) => <span>{row.original.userId?.email || 'Không còn thông tin'}</span>,
     },
     {
       accessorKey: "userId.phone",
       header: "Số điện thoại",
-      cell: ({ row }) => <span>{row.original.userId.phone}</span>,
+      cell: ({ row }) => <span>{row.original.userId?.phone || 'Không còn thông tin'}</span>,
     },
     {
       accessorKey: "referralCode",

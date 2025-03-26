@@ -72,10 +72,10 @@ const Header = ({ categories }: Props) => {
     };
 
     return (
-        <header className={cn('static top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
+        <header className={cn('sticky md:static top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
             <div className='mx-auto py-1 px-4'>
                 <div className='flex items-center justify-between'>
-                    <Link href="/" className="flex flex-col items-center justify-center space-y-2">
+                    <Link href="/" className="flex flex-col items-center justify-center space-y-1">
                         <Image
                             src={`${settings?.siteLogo || "/logo.png"}`}
                             width={150}
