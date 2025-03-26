@@ -19,29 +19,39 @@ const cookieConfig = {
 
 
 export async function createSession(userId: string, email: string, role: string) {
-    const expires = new Date(Date.now() + cookieConfig.duration);
-    const token = await new SignJWT({ userId, email, role })
-        .setProtectedHeader({ alg: 'HS256' })
-        .setIssuedAt()
-        .setExpirationTime('2d')
-        .sign(key);
+    try {
+        const expires = new Date(Date.now() + cookieConfig.duration);
+        const token = await new SignJWT({ userId, email, role })
+            .setProtectedHeader({ alg: 'HS256' })
+            .setIssuedAt()
+            .setExpirationTime('2d')
+            .sign(key);
 
-    (await cookies()).set(cookieConfig.name, token, { ...cookieConfig.options, sameSite: 'lax', expires });
+        (await cookies()).set(cookieConfig.name, token, { 
+            ...cookieConfig.options, 
+            sameSite: 'lax', 
+            expires 
+        });
+
+        console.log('✅ Session created.');
+    } catch (error) {
+        console.log('❌ Failed to create session:', error);
+    }
 }
+
 
 export async function verifySession(): Promise<JwtPayload | null> {
     const cookie = (await cookies()).get(cookieConfig.name)?.value;
     if (!cookie) {
-        console.log('not found session!')
-        return null
+        console.log('⚠️ No session token found.');
+        return null;
     }
     try {
         const { payload } = await jwtVerify(cookie, key);
-
-        return payload as JwtPayload
+        return payload as JwtPayload;
     } catch (error) {
         console.log(`❌ Failed to verify session:`, error);
-        return null
+        return null;
     }
 }
 
