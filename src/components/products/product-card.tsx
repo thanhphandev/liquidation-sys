@@ -59,7 +59,6 @@ export default function ProductCard({ product }: ProductCardProps) {
           Hàng mới nhập
         </div>
       )}
-      {/* Favorite Button */}
 
       {/* Hình ảnh sản phẩm */}
       <Link href={`/product/${product.slug}`} className="block overflow-hidden relative">
