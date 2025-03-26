@@ -4,65 +4,10 @@ import { Card } from "../ui/card";
 import { ReactNode } from "react";
 import roundNumber from "@/helpers/roundNumber";
 
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartOptions,
-  ChartData,
-  Filler
-} from 'chart.js';
-import { Line } from 'react-chartjs-2';
 import { MoveRight, TrendingDown, TrendingUp } from "lucide-react";
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
 
 
-const options: ChartOptions<'line'> = {
-  responsive: true,
-  elements: {
-    line: {
-      tension: 0.3,
-    },
-  },
-  plugins: {
-    legend: {
-      display: false
-    },
-    datalabels: {
-      display: false
-    }
-  },
-  layout: {
-    padding: {
-      bottom: 3,
-      top: 3
-    }
-  },
-  scales: {
-    x: {
-      display: false,
-    },
-    y: {
-      display: false,
-    }
-  },
-  maintainAspectRatio: false
-};
 
 type StatusType = "increase" | "decrease" | "equal";
 
@@ -102,34 +47,22 @@ type Props = {
   },
   icon: ReactNode,
   className?: string,
+  unit?: string
 }
 
-export default function CountCard({ title, data, icon, className }: Props) {
+export default function CountCard({ title, data, icon, className, unit}: Props) {
 
   const arrCount = data.countEachWeek;
   const diff = arrCount[arrCount.length - 1] - arrCount[arrCount.length - 2];
   const status = diff > 0 ? statusVariant["increase"] : diff < 0 ? statusVariant["decrease"] : statusVariant["equal"]
 
-  const dataset: ChartData<"line", number[], string> = {
-    labels: data.countEachWeek.map(() => ""),
-    datasets: [
-      {
-        label: '',
-        data: data.countEachWeek,
-        pointRadius: 0,
-        fill: true,
-        borderColor: status.stroke,
-        backgroundColor: status.fill,
-      },
-    ],
-  };
 
   return (
     <Card className="py-0 flex flex-col overflow-hidden gap-0">
       <div className="py-2 px-8 flex flex-row width-[100%] justify-between items-center">
         <div className="flex flex-col">
           <p className="text-gray-600">{title}</p>
-          <p className="font-bold text-3xl my-2">{roundNumber(data.count)}</p>
+          <p className="font-bold text-3xl my-2">{roundNumber(data.count)}<span className="relative top-[-0.4em] left-[0.4em] text-[0.7em]">{unit}</span></p>
           <div className={"flex flex-row gap-1 text-[0.8rem] items-center"}>
             {
               status.id === "increase" ?
@@ -138,7 +71,7 @@ export default function CountCard({ title, data, icon, className }: Props) {
                 </>
                 : status.id === "decrease" ?
                   <>
-                    <TrendingDown color={status.stroke} />{`${status.text} ${diff * -1}`}
+                    <TrendingDown color={status.stroke} />{`${status.text} ${roundNumber(diff * -1)}`}
                   </>
                   :
                   <>
@@ -153,7 +86,12 @@ export default function CountCard({ title, data, icon, className }: Props) {
         </div>
       </div>
       <div>
-        <Line data={dataset} options={options} className="w-[100%] h-[50px]" />
+        <ResponsiveContainer height={60} width="100%">
+        <AreaChart data={data.countEachWeek.map(e => ({ name: "", uv: e }))}
+          margin={{ top: 10, right: 0, left: 0, bottom: 1 }}>
+          <Area type="monotone" dataKey="uv" stroke={status.stroke} fillOpacity={1} fill={status.fill} />
+        </AreaChart>
+        </ResponsiveContainer>
       </div>
     </Card>
   )

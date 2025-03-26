@@ -1,77 +1,12 @@
 "use client"
 
 import { Card, CardContent, CardTitle } from "../ui/card";
-import { Chart as ChartJS, ArcElement, Tooltip, ChartOptions, ChartEvent, ActiveElement } from 'chart.js';
-import ChartDataLabels, { Context } from 'chartjs-plugin-datalabels';
-import { useState } from "react";
-import { Pie } from 'react-chartjs-2';
-import { ChevronLeft } from "lucide-react";
+import { useCallback, useState } from "react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Button } from "../ui/button";
+import { ChevronLeft } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
-ChartJS.register(ArcElement, Tooltip, ChartDataLabels);
-
-const optionFacory = (
-  title?: string,
-  onClick?: (event: ChartEvent, elements: ActiveElement[], chart: ChartJS) => void,
-  isDisplayLabel: boolean = true
-): ChartOptions<'pie'> => ({
-  responsive: true,
-  plugins: {
-    legend: {
-      display: false
-    },
-    title: {
-      display: true,
-      position: "bottom",
-      text: title,
-      font: {
-        size: 18,
-        weight: 'bold'
-      },
-      padding: {
-        top: 10,
-        bottom: 20
-      },
-      color: '#333'
-    },
-    datalabels: {
-      display: isDisplayLabel,
-      formatter: function(value: number, context: Context) {
-        if (context.chart.data.labels)
-          return `${context.chart.data.labels[context.dataIndex]}: ${value}`;
-      }
-    }
-  },
-  onClick: onClick
-})
-
-const dataFactory = (listLabel: string[], data: number[], label?: string) => (
-  {
-    labels: listLabel,
-    datasets: [
-      {
-        label: label,
-        data: data,
-        backgroundColor: [
-          'rgba(255, 99, 132, 0.2)',
-          'rgba(54, 162, 235, 0.2)',
-          'rgba(255, 206, 86, 0.2)',
-          'rgba(75, 192, 192, 0.2)',
-          'rgba(153, 102, 255, 0.2)',
-          'rgba(255, 159, 64, 0.2)',
-        ],
-        borderColor: [
-          'rgba(255, 99, 132, 1)',
-          'rgba(54, 162, 235, 1)',
-          'rgba(255, 206, 86, 1)',
-          'rgba(75, 192, 192, 1)',
-          'rgba(153, 102, 255, 1)',
-          'rgba(255, 159, 64, 1)',
-        ],
-        borderWidth: 1,
-      },
-    ],
-  })
 
 type Props = {
   data: {
@@ -85,6 +20,11 @@ type Props = {
   }
 }
 
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+
+const RADIAN = Math.PI / 180;
+
+
 export default function OrderAddressPieChart({ data }: Props) {
 
   const [district, setDistrict] = useState<
@@ -92,33 +32,94 @@ export default function OrderAddressPieChart({ data }: Props) {
       name: string,
       districtsName: string[],
       districtsCount: number[],
-    } | null>(null)
+    } | null>(null);
 
-  function handleClick(_: ChartEvent, elements: ActiveElement[]): void {
-    if (!elements || !elements[0]) return;
-    const provinceObj = data.province[elements[0].index];
+  const isMobile = useMediaQuery('(max-width: 400px)');
+  const chartData = data.provinceName.map((e, i) => ({ name: e, count: data.provinceCount[i] }));
+  const chartDistrictData = district ? district.districtsName.map((e, i) => ({ name: e, count: district.districtsCount[i] })) : []
+
+  function handleClick(value: string, index: number): void {
+    const provinceObj = data.province[index];
     setDistrict(provinceObj);
   }
 
 
+  const renderCustomizedLabel = useCallback(({ cx, cy, midAngle, innerRadius, outerRadius, value, name }: {
+    cx: number,
+    cy: number,
+    midAngle: number,
+    innerRadius: number,
+    outerRadius: number,
+    percent: number;
+    value: number;
+    name: string;
+  }) => {
+    // const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const radius = isMobile ? innerRadius + (outerRadius - innerRadius) * 0.5 : outerRadius + 10;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    return (
+      <text x={x} y={y} textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" fontSize={isMobile ? 9 : 13}>
+        {name}{': '}{value}
+      </text>
+    );
+  }, [isMobile]);
+
   return (
-    <Card className="py-5 px-3">
+    <Card className="py-5 px-3 min-h-[300px]">
       <CardTitle>
         Đơn đặt theo địa chỉ
       </CardTitle>
-      <CardContent className="flex justify-center items-center w-[100%] p-0">
-        <div className="w-[70%]">
+      <CardContent className="flex justify-center items-center w-[100%] p-0 flex-col">
+        <div className="w-[100%] h-[300px]">
           {district ?
-            <div className="flex flex-row items-center justify-between">
+            <div className="flex flex-row items-center justify-between h-[300px]">
               <Button size={"sm"} variant={"outline"} onClick={() => setDistrict(null)}>
                 <ChevronLeft size={20} />
               </Button>
-              <Pie plugins={[ChartDataLabels]} data={dataFactory(district.districtsName, district.districtsCount)} options={optionFacory(district.name, () => { }, false)} />
-            </div>
+              <ResponsiveContainer width="100%">
+                <PieChart>
+                  <Pie
+                    data={chartDistrictData}
+                    dataKey="count"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    fill="#82ca9d"
+                    label
+                  >{chartDistrictData.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                  </Pie>
+                  <Tooltip formatter={(value, name) => [value, name]} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div> 
             :
-            <Pie plugins={[ChartDataLabels]} data={dataFactory(data.provinceName, data.provinceCount)} options={optionFacory("Theo tỉnh - thành phố", handleClick)} />
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  dataKey="count"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  fill="#82ca9d"
+                  label={renderCustomizedLabel}
+                  onClick={handleClick}
+                >{chartData.map((_, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+                </Pie>
+                <Tooltip formatter={(value, name) => [value, name]} />
+              </PieChart>
+            </ResponsiveContainer>
           }
         </div>
+        {district && <div>{district.name}</div>}
       </CardContent>
     </Card>
   )
