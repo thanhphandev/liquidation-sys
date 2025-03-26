@@ -19,7 +19,7 @@ const modelName = "Người dùng";
 const roles = [
   "collaborator",
   "admin",
-  "user"
+  "staff"
 ];
 
 export default function UserCreateForm() {
@@ -31,7 +31,7 @@ export default function UserCreateForm() {
       email: "",
       phone: "",
       password: "",
-      role: "user",
+      role: "staff",
     }
   });
 

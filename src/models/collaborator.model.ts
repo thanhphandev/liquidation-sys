@@ -12,7 +12,7 @@ export interface CommissionHistoryType {
 }
 
 const CommissionHistorySchema = new Schema<CommissionHistoryType>({
-    orderId: { type: String, required: true }, // not populated
+    orderId: { type: String, required: true },
     orderTotal: { type: Number, required: true },
     commissionAmount: { type: Number, required: true },
     commissionRate: { type: Number, required: true },

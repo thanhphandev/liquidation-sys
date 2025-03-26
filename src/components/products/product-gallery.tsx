@@ -88,7 +88,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
     }
-  }, [handleNext, handlePrevious, lightboxOpen])
+  }, [lightboxOpen])
 
 
   const openLightbox = () => {

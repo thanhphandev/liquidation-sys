@@ -10,9 +10,10 @@ import SearchBar from './search-bar';
 import { useCartStore } from '@/stores/cart-store'
 import useSettingsStore from '@/stores/settings-store';
 import { formatPhoneNumber } from '@/helpers/vietnameseOfRole';
+import Image from "next/image"
 
 type Props = {
-  categories: CategoryType[]
+    categories: CategoryType[]
 }
 
 const Header = ({ categories }: Props) => {
@@ -71,12 +72,21 @@ const Header = ({ categories }: Props) => {
     };
 
     return (
-        <header className={cn('sticky top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
-            <div className='mx-auto py-4 px-4'>
+        <header className={cn('static top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
+            <div className='mx-auto py-1 px-4'>
                 <div className='flex items-center justify-between'>
-                    <Link href='/' className='flex flex-col'>
-                        <span className='text-2xl font-bold text-primary'>TLLX</span>
-                        <span className='text-xs font-medium'>Hotline: {settings && formatPhoneNumber(settings?.contactPhone || "0357631034")}</span>
+                    <Link href="/" className="flex flex-col items-center justify-center space-y-2">
+                        <Image
+                            src={`${settings?.siteLogo || "/logo.png"}`}
+                            width={150}
+                            height={150}
+                            priority
+                            alt="Logo"
+                            className="w-[100px] sm:w-[120px] md:w-[150px] h-auto object-contain"
+                        />
+                        <span className="text-xs font-medium text-gray-700 hover:text-black transition">
+                            Hotline: {formatPhoneNumber(settings?.contactPhone || "0357631034")}
+                        </span>
                     </Link>
 
                     {/* Desktop Navigation */}

@@ -1,20 +1,16 @@
 'use server'
 
 import { OrderInputSchema } from "@/lib/validator"
-import { Order, OrderType } from "@/models/order.model"
+import { Order } from "@/models/order.model"
 import { headers } from "next/headers"
 import { ICartProduct, IOrderDetails, IOrderInput } from "@/types"
 import { v4 as uuidv4 } from 'uuid';
 import { Blacklists } from "@/models/blacklist.model"
-import { addToBlacklist } from "./blacklist.action"
 import { getFormattedIP } from "@/lib/utils"
 import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
 import { Product } from "@/models/product.model"
-import { Collaborator } from "@/models/collaborator.model"
-import { Document } from "mongoose"
 import { processAffiliateCommission } from "./collaborator.action"
-// import { processAffiliateCommission } from './affiliate.action';
 
 export const createOrder = async (
     order: IOrderInput,

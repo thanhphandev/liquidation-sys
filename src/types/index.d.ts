@@ -45,13 +45,13 @@ export type IUserInput = z.infer<typeof UserInputSchema>;
 
 export type IUser = IUserInput & {
     _id: string;
+    isBanned: boolean;
 };
 
 export type IUserUpdate = z.infer<typeof UserUpdateSchema>;
 
 export type ICollaboratorInput = z.infer<typeof CollaboratorInputSchema>
 
-// ****
 export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
@@ -63,6 +63,7 @@ export type ICollaboratorDetails = {
         email: string;
         name: string;
         phone: string;
+        isBanned: boolean;
     };
     referralCode: string;
     comissionRate: number;
