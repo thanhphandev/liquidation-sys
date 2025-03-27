@@ -59,7 +59,6 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
     try {
       data.slug = generateSlug(data.name);
 
-      console.log("Hello")
       let result;
       if (initialData && productId) {
         result = await updateProduct(productId, data);

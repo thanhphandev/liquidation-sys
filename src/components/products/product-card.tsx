@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import { ShoppingCart, Tag } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
