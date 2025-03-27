@@ -9,14 +9,14 @@ import { CategoryType } from '@/models/category.model';
 import { CategoryForm } from '@/components/categories/CategoryForm';
 import { toast } from 'react-hot-toast'
 import { deleteCategory } from '@/actions/categories.action';
-import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
+// import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
 import ConfirmAction from '../widgets/confirm-action';
 
 enum ModalType {
   NONE,
   CREATE_FORM,
   UPDATE_FORM,
-  CREATE_SUB_FORM,
+  // CREATE_SUB_FORM,
   CONFORM_DELETE
 }
 
@@ -31,13 +31,13 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
     type: ModalType.NONE
   });
 
-  const handleAddSubcategory = useCallback((category: CategoryType) => {
-    setModal({
-      isOpen: true,
-      selectedCategory: category,
-      type: ModalType.CREATE_SUB_FORM
-    });
-  }, []);
+  // const handleAddSubcategory = useCallback((category: CategoryType) => {
+  //   setModal({
+  //     isOpen: true,
+  //     selectedCategory: category,
+  //     type: ModalType.CREATE_SUB_FORM
+  //   });
+  // }, []);
 
   const handleEdit = useCallback((category: CategoryType) => {
     setModal({
@@ -92,9 +92,9 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
     }
   };
 
-  const columnsFactory = useMemo(() => columns(handleEdit, handleAddSubcategory, handleDelete), [
+  const columnsFactory = useMemo(() => columns(handleEdit, handleDelete), [
     handleEdit,
-    handleAddSubcategory,
+    // handleAddSubcategory,
     handleDelete
   ])
 
@@ -115,12 +115,12 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
             <CategoryForm initialData={modal.selectedCategory!} setIsOpen={setIsOpen} categoryId={modal.selectedCategory!._id} />
           </ModalAction>
         )
-      case ModalType.CREATE_SUB_FORM:
-        return (
-          <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Thêm Danh Mục Con"}>
-            <SubcategoryForm setIsOpen={setIsOpen} categoryId={modal.selectedCategory!._id} />
-          </ModalAction>
-        )
+      // case ModalType.CREATE_SUB_FORM:
+      //   return (
+      //     <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Thêm Danh Mục Con"}>
+      //       <SubcategoryForm setIsOpen={setIsOpen} categoryId={modal.selectedCategory!._id} />
+      //     </ModalAction>
+      //   )
       case ModalType.CONFORM_DELETE:
         return (
           <ConfirmAction

@@ -1,7 +1,7 @@
 'use client'
 
 import type { IProductDetails } from '@/types'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
 import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside, ChevronDown, ChevronUp } from 'lucide-react'
@@ -101,13 +101,18 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     }
   }, [product]);
 
+  const categoryListName = product.category.map(e => e.name);
+  const categoryListId = product.category.map(e => e._id);
+
   return (
     <div className="bg-white">
       <nav className="p-4 text-sm">
         <ol className="flex items-center space-x-1">
           <li><Link href="/" className="text-gray-500 hover:text-primary">Trang chủ</Link></li>
           <li><span className="text-gray-400 mx-1">/</span></li>
-          <li><Link href={`/category/${product.category?.slug}`} className="text-gray-500 hover:text-primary">{product.category?.name}</Link></li>
+          {/*
+          <li><Link href={`/category/${product.category?.slug}`} className="text-gray-500 hover:text-primary">{product.category?.name}</Link></li> 
+          */}
           <li><span className="text-gray-400 mx-1">/</span></li>
           <li className="text-gray-700 font-medium truncate max-w-xs">{product.name}</li>
         </ol>
@@ -116,7 +121,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-5">
           <div className="flex items-center justify-center relative">
-            <ProductGallery media={product.media} />
+            <ProductGallery media={product.media.length > 0 ? product.media : [ 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e']} />
             <span className="absolute right-0 top-0 bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">
               {product.quantity > 0 ? 'Còn hàng' : 'Hết hàng'}
             </span>
@@ -155,7 +160,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                     <tbody className="divide-y divide-gray-200">
                       <tr>
                         <td className="py-3 text-gray-600 w-1/3">Danh mục</td>
-                        <td className="py-3 font-medium">{product.category?.name || 'Chưa phân loại'}</td>
+                        <td className="py-3 font-medium">{categoryListName.join(", ") || 'Chưa phân loại'}</td>
                       </tr>
                       <tr>
                         <td className="py-3 text-gray-600">Kích thước</td>
@@ -317,7 +322,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       <div className="my-4 p-4">
         <RelatedProducts
           currentProductId={product._id}
-          categorySlug={product.category?.slug}
+          categorySlug={categoryListId}
         />
       </div>
     </div>

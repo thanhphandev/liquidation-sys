@@ -1,7 +1,7 @@
 import React from 'react';
 import { ModalAction } from '../widgets/modal-action';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { CommissionHistoryType, ICollaboratorDetails } from '@/types';
+import type { ICollaboratorDetails } from '@/types';
 import { formatDate, formatMoney } from '@/lib/utils';
 
 interface CommissionHistoryModalProps {

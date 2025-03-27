@@ -1,6 +1,5 @@
 'use client'
 
-import React, { useMemo } from 'react'
 import { ShoppingCart, Tag } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
@@ -8,6 +7,7 @@ import { IProductDetails } from '@/types'
 import Image from 'next/image'
 import { useCartStore } from '@/stores/cart-store'
 import { toast } from 'react-hot-toast'
+import { useState } from 'react'
 
 interface ProductCardProps {
   product: IProductDetails
@@ -15,7 +15,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCartStore();
-  const [isHovered, setIsHovered] = React.useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   // const [isFavorite, setIsFavorite] = React.useState(false);
 
   const handleAddToCart = () => {
@@ -90,12 +90,14 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         <div className="flex items-center gap-1 my-2 h-[30px] w-[100%] overflow-hidden">
-          {product.category?.name &&
-            <Link href={`/category/${product.category.slug}`}>
-              <span className="text-[0.6rem]  text-ellipsis font-medium text-black bg-gray-100 px-2 py-1 rounded-full overflow-hidden truncate w-[50px]">
-                {product.category?.name}
-              </span>
-            </Link>
+          {product.category &&
+            product.category.map(e => (
+              <Link key={e._id} href={`/category/${e.slug}`}>
+                <span className="text-[0.6rem]  text-ellipsis font-medium text-black bg-gray-100 px-2 py-1 rounded-full overflow-hidden truncate w-[50px]">
+                  {e.name}
+                </span>
+              </Link>
+            ))
           }
         </div>
         {/* Giá & Danh mục */}

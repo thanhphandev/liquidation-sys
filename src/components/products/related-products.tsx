@@ -1,6 +1,6 @@
 'use client'
 
-import { getProductsByCategory } from '@/actions/products.action'
+import { getProductsByCategories } from '@/actions/products.action'
 import { IProductDetails } from '@/types'
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import ProductCard from './product-card'
@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 interface RelatedProductsProps {
   currentProductId: string
-  categorySlug: string
+  categorySlug: string[]
   limit?: number
 }
 
@@ -26,7 +26,7 @@ const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedP
     setError(null)
 
     try {
-      const { products } = await getProductsByCategory(categorySlug, 1, 4);
+      const { products } = await getProductsByCategories(categorySlug, 1, 4);
       setRelatedProducts(products)
     } catch (error) {
       console.error("Failed to fetch related products", error)

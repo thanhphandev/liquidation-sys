@@ -55,11 +55,11 @@ const ProductSchema = new Schema({
     material: {
         type: String
     },
-    category: {
+    category: [{
         type: Schema.Types.ObjectId,
         ref: 'Category',
         required: true,
-    },
+    }],
     subcategory: {
         type: Schema.Types.ObjectId,
         ref: 'Category',
