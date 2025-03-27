@@ -87,24 +87,19 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
   //   }
   // };
 
-  const discount = useMemo(() => {
-    if (!product.original_price) return 0;
+  const calculateDiscount = () => {
+    if (!product.original_price || product.original_price <= product.price) return 0
+    const diff = product.original_price - product.price
+    return Math.round((diff / product.original_price) * 100)
+  }
 
-    const diff = product.original_price - product.price;
-
-    if (diff <= 0) return 0;
-
-    const result = (diff / product.original_price) * 1000;
-
-    return result.toPrecision(2)
-
-  }, [product])
+  const discount = calculateDiscount()
 
   useEffect(() => {
-    if(product.description) {
+    if (product.description) {
       setHtmlContent(product.description);
     }
-  },[product]);
+  }, [product]);
 
   return (
     <div className="bg-white">
@@ -156,41 +151,32 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                   <h3 className="text-lg font-semibold mb-4 pb-2 border-b border-gray-200">
                     Thông Số Kỹ Thuật
                   </h3>
-                  <table className="w-full text-xs">
+                  <table className="w-full font-bold">
                     <tbody className="divide-y divide-gray-200">
                       <tr>
                         <td className="py-3 text-gray-600 w-1/3">Danh mục</td>
-                        <td className="py-3 font-medium">{product.category?.name}</td>
+                        <td className="py-3 font-medium">{product.category?.name || 'Chưa phân loại'}</td>
                       </tr>
                       <tr>
                         <td className="py-3 text-gray-600">Kích thước</td>
-                        <td className="py-3 font-medium">{product.dimensions || "Chưa cập nhật"}</td>
+                        <td className="py-3 font-medium">{product.dimensions || "-"}</td>
                       </tr>
                       <tr>
                         <td className="py-3 text-gray-600">Trạng thái</td>
                         <td className="py-3 font-medium">{product.priority ? 'Sản phẩm nổi bật' : 'Thông thường'}</td>
                       </tr>
-                      {
-                        product.color &&
-                        <tr>
-                          <td className="py-3 text-gray-600">Màu sắc</td>
-                          <td className="py-3 font-medium">{product.color}</td>
-                        </tr>
-                      }
-                      {
-                        product.material &&
-                        <tr>
-                          <td className="py-3 text-gray-600">Chất liệu</td>
-                          <td className="py-3 font-medium">{product.material}</td>
-                        </tr>
-                      }
-                      {
-                        product.origin &&
-                        <tr>
-                          <td className="py-3 text-gray-600">Nguồn gốc</td>
-                          <td className="py-3 font-medium">{product.origin}</td>
-                        </tr>
-                      }
+                      <tr>
+                        <td className="py-3 text-gray-600">Màu sắc</td>
+                        <td className="py-3 font-medium">{product.color || 'Như hình ảnh'}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 text-gray-600">Chất liệu</td>
+                        <td className="py-3 font-medium">{product.material || '-'}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 text-gray-600">Xuất xứ</td>
+                        <td className="py-3 font-medium">{product.origin || '-'}</td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -201,7 +187,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                   </div>
                   <div className="flex items-center space-x-2">
                     <TimerReset className="text-primary h-5 w-5" />
-                    <span>Cập nhật mới nhất: {"29/12/2025"}</span>
+                    <span>Cập nhật mới nhất: {formatDate(product.updatedAt)}</span>
                   </div>
                 </div>
               </div>
@@ -287,8 +273,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
               <li>Tất cả các mặt hàng có hình trên web là có ở kho.</li>
               <li>Mọi thắc mắc khác vui lòng liên hệ trực tiếp bộ phận bán hàng để được tư vấn.</li>
               <li>Tất cả các mặt hàng bán theo giá niêm yết;</li>
-              <li>Phí vận chuyển sẽ được tính như sau: Giao hang trong nội ô Cần Thơ( bán kính 7 km)</li>
-              <li>Khách hàng đặt hàng vui lòng nhận hàng trước 15 ngày, nếu quá 15 ngày chúng tôi sẽ tính phí kho bãi theo hình thức sau: Gửi hàng từ 15 ngày đến 30 ngày phí kho bãi là 2%, từ 30 ngày đến 40 ngày phí kho bãi 5% trên tổng đơn hàng.</li>
             </ul>
           </div>
         </div>
@@ -309,13 +293,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
               <p className="text-gray-700 mb-6 mx-5 mt-5 leading-relaxed">
                 {htmlContent ? <span dangerouslySetInnerHTML={{ __html: htmlContent }} /> : 'Không có mô tả chi tiết cho sản phẩm này.'}
               </p>
-
-              {/* {product.notes && (
-                <>
-                  <h4 className="font-medium mb-2">Ghi chú thêm:</h4>
-                  <p className="text-gray-700 mb-4">{product.notes}</p>
-                </>
-              )} */}
             </div>
 
           </div>

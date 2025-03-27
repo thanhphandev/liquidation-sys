@@ -32,19 +32,13 @@ export default function ProductCard({ product }: ProductCardProps) {
     toast.success('Đã thêm vào giỏ hàng')
   }
 
-  const discount = useMemo(() => {
-    if (!product.original_price) return 0;
+  const calculateDiscount = () => {
+    if (!product.original_price || product.original_price <= product.price) return 0
+    const diff = product.original_price - product.price
+    return Math.round((diff / product.original_price) * 100)
+  }
 
-    const diff = product.original_price - product.price;
-
-    if (diff <= 0) return 0;
-
-    const result = (diff / product.original_price) * 1000;
-
-    return result.toPrecision(2)
-
-  }, [product])
-
+  const discount = calculateDiscount()
 
   return (
     <div
@@ -111,13 +105,13 @@ export default function ProductCard({ product }: ProductCardProps) {
               {product.price === 0 ? 'Miễn Phí' : formatMoney(product.price)}
             </p>
             {
-              discount != 0 &&
-              <div className='flex flex-col sm:flex-row items-center justify-center gap-2'>
+              discount !== 0 &&
+              <div className='flex items-center justify-center gap-2'>
                 <p className="text-sm text-gray-900 line-through">
                   {product.original_price === 0 ? 'Miễn Phí' : formatMoney(product.original_price ?? 0)}
                 </p>
                 <span className='bg-red-500 text-white text-sm rounded-xl px-2 py-0.5'>
-                    {'-'}{discount}{'%'}
+                  {'-'}{discount}{'%'}
                 </span>
               </div>
             }

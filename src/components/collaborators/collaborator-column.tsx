@@ -8,6 +8,7 @@ import Link from "next/link";
 
 const CollaboratorColumn = (
   handleDelete: (collaborator: ICollaboratorDetails) => void,
+  handleViewCommisionHistory: (collaborator: ICollaboratorDetails) => void
 ): ColumnDef<ICollaboratorDetails>[] => [
     {
       accessorKey: "userId.name",
@@ -55,6 +56,13 @@ const CollaboratorColumn = (
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
+            <DropdownMenuItem
+              onSelect={() =>
+                handleViewCommisionHistory(row.original)
+              }
+            >
+              Xem lịch sử hoa hồng
+            </DropdownMenuItem>
             <DropdownMenuItem>
               <Link href={`/admin/collaborators/${row.original._id}/edit`}>
                 Chỉnh sửa

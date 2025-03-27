@@ -9,7 +9,7 @@ import { deleteCollaborator } from '@/actions/collaborator.action';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
-
+import CommissionHistoryModal from './commission-history';
 
 export default function CollaboratorList({ data }: { data: ICollaboratorDetails[] }) {
   const [modal, setModal] = useState<{
@@ -20,6 +20,20 @@ export default function CollaboratorList({ data }: { data: ICollaboratorDetails[
     selectedCollaborator: null
   });
 
+  const [commissionHistoryModal, setCommissionHistoryModal] = useState<{
+    isOpen: boolean,
+    selectedCollaborator: ICollaboratorDetails | null
+  }>({
+    isOpen: false,
+    selectedCollaborator: null
+  });
+
+  const handleViewCommissionHistory = (collaborator: ICollaboratorDetails) => {
+    setCommissionHistoryModal({
+      isOpen: true,
+      selectedCollaborator: collaborator
+    });
+  };
 
   const handleDelete = async (collaborator: ICollaboratorDetails) => {
     setModal({
@@ -35,6 +49,13 @@ export default function CollaboratorList({ data }: { data: ICollaboratorDetails[
     }))
   }
 
+  const setCommissionHistoryOpen = (isOpen: boolean) => {
+    setCommissionHistoryModal((prev) => ({
+      ...prev,
+      isOpen: isOpen
+    }));
+  }
+
   const confirmDelete = async () => {
     try {
       const { selectedCollaborator } = modal;
@@ -45,13 +66,14 @@ export default function CollaboratorList({ data }: { data: ICollaboratorDetails[
 
       if (!result.success) {
         toast.error(result.message || "Đã xảy ra lỗi");
+        return;
       }
-      toast.success("Danh mục đã được xóa thành công");
 
+      toast.success("Cộng tác viên đã được xóa thành công");
       setIsOpen(false);
 
     } catch (error) {
-      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      toast.error("Đã xảy ra lỗi khi xóa cộng tác viên");
       console.error(error);
     }
   };
@@ -65,17 +87,26 @@ export default function CollaboratorList({ data }: { data: ICollaboratorDetails[
         </Link>
       </div>
 
-      <CollaboratorTable columns={CollaboratorColumn(handleDelete)} data={data} />
+      <CollaboratorTable 
+        columns={CollaboratorColumn(handleDelete, handleViewCommissionHistory)} 
+        data={data} 
+      />
+
+      <CommissionHistoryModal 
+        isOpen={commissionHistoryModal.isOpen}
+        setIsOpen={setCommissionHistoryOpen}
+        collaborator={commissionHistoryModal.selectedCollaborator}
+      />
+
       <ConfirmAction
         isOpen={modal.isOpen}
         setIsOpen={setIsOpen}
-        title="Xác nhận xóa CTV {itemName}"
-        description="Bạn có chắc chắn muốn xóa CTV {itemName} không?"
+        title="Xác nhận xóa CTV"
+        description="Bạn có chắc chắn muốn xóa CTV không?"
         itemName={modal.selectedCollaborator?.userId?.name}
         actionType="delete"
         handleAction={confirmDelete}
       />
-
     </>
   );
 }
