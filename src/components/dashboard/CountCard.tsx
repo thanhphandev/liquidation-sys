@@ -67,7 +67,7 @@ export default function CountCard({ title, data, icon, className, unit}: Props) 
             {
               status.id === "increase" ?
                 <>
-                  <TrendingUp color={status.stroke} />{`${status.text} ${diff}`}
+                  <TrendingUp color={status.stroke} />{`${status.text} ${roundNumber(diff)}`}
                 </>
                 : status.id === "decrease" ?
                   <>
