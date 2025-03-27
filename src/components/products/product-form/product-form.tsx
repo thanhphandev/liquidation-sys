@@ -25,120 +25,127 @@ import MediaUploader from "./media-uploader";
 
 
 interface ProductFormProps {
-    initialData?: IProductInput;
-    productId?: string;
+  initialData?: IProductInput;
+  productId?: string;
 }
 
 const ProductForm = ({ initialData, productId }: ProductFormProps) => {
-    const [categories, setCategories] = useState<CategoryType[]>([]);
+  const [categories, setCategories] = useState<CategoryType[]>([]);
 
-    const form = useForm<IProductInput>({
-        resolver: zodResolver(ProductInputSchema),
-        defaultValues: initialData || {
-            name: "",
-            description: "",
-            slug: "",
-            price: 0,
-            quantity: 0,
-            media: [],
-            priority: false,
-            dimensions: "",
-            defects: [],
-            notes: "",
-            category: "",
-            subcategory: ""
+  const form = useForm<IProductInput>({
+    resolver: zodResolver(ProductInputSchema),
+    defaultValues: initialData || {
+      name: "",
+      description: "",
+      slug: "",
+      price: 0,
+      quantity: 0,
+      media: [],
+      priority: false,
+      dimensions: "",
+      defects: [],
+      notes: "",
+      category: "",
+      subcategory: "",
+      original_price: 0,
+      color: "",
+      material: "",
+      origin: "",
+    }
+  });
+
+  console.log("Form errors:", form.formState);
+  const onSubmit = async (data: IProductInput) => {
+    try {
+      data.slug = generateSlug(data.name);
+
+      console.log("Hello")
+      let result;
+      if (initialData && productId) {
+        result = await updateProduct(productId, data);
+      } else {
+        result = await createProduct(data);
+      }
+      if (result.success) {
+        if (!initialData || !productId) {
+          form.reset();
         }
-    });
+        toast.success(initialData ? "Cập nhật sản phẩm thành công" : "Tạo sản phẩm thành công");
+      } else {
+        toast.error(result.message || "Có lỗi xảy ra khi tạo sản phẩm.");
+      }
+    } catch (error) {
+      console.error("Error creating product:", error);
+      toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
+    }
+  };
 
-    const onSubmit = async (data: IProductInput) => {
-        try {
-            data.slug = generateSlug(data.name);
+  useEffect(() => {
+    const fetchCategories = async () => {
+      const categories = await getAllParentCategories()
+      setCategories(categories || []);
 
-            let result;
-            if (initialData && productId) {
-                result = await updateProduct(productId, data);
-            } else {
-                result = await createProduct(data);
-            }
+    }
+    fetchCategories();
 
-            if (result.success) {
-                form.reset();
-                toast.success(initialData ? "Cập nhật sản phẩm thành công" : "Tạo sản phẩm thành công");
-            } else {
-                toast.error(result.message || "Có lỗi xảy ra khi tạo sản phẩm.");
-            }
-        } catch (error) {
-            console.error("Error creating product:", error);
-            toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
-        }
-    };
+  }, []);
 
-    useEffect(() => {
-        const fetchCategories = async () => {
-            const categories = await getAllParentCategories()
-            setCategories(categories || []);
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>{initialData ? "Cập Nhật Sản Phẩm" : "Thêm Sản Phẩm Mới"}</CardTitle>
+        <CardDescription>
+          Nhập thông tin chi tiết của sản phẩm bạn muốn {initialData ? "cập nhật" : "thêm"}.
+        </CardDescription>
+      </CardHeader>
 
-        }
-        fetchCategories();
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            {/* Media Upload Section */}
+            <MediaUploader
+              form={form}
+              initialMedia={initialData?.media}
+            />
 
-    }, []);
+            <Separator />
 
-    return (
-        <Card className="w-full">
-            <CardHeader>
-                <CardTitle>{initialData ? "Cập Nhật Sản Phẩm" : "Thêm Sản Phẩm Mới"}</CardTitle>
-                <CardDescription>
-                    Nhập thông tin chi tiết của sản phẩm bạn muốn {initialData ? "cập nhật" : "thêm"}.
-                </CardDescription>
-            </CardHeader>
+            {/* Basic Information Section */}
+            <BasicInformation
+              form={form}
+              categories={categories}
+            />
 
-            <CardContent>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                        {/* Media Upload Section */}
-                        <MediaUploader
-                            form={form}
-                            initialMedia={initialData?.media}
-                        />
+            <Separator />
 
-                        <Separator />
+            {/* Additional Details Section */}
+            <AdditionalDetails form={form} />
 
-                        {/* Basic Information Section */}
-                        <BasicInformation
-                            form={form}
-                            categories={categories}
-                        />
-
-                        <Separator />
-
-                        {/* Additional Details Section */}
-                        <AdditionalDetails form={form} />
-
-                        {/* Submit Button */}
-                        <div className="flex justify-end">
-                            <Button
-                                type="submit"
-                                disabled={form.formState.isSubmitting}
-                                className="px-6"
-                            >
-                                {form.formState.isSubmitting ? (
-                                    <>
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Đang xử lý...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Check className="mr-2 h-4 w-4" />
-                                        {initialData ? "Cập Nhật Sản Phẩm" : "Tạo Sản Phẩm"}
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
-    );
+            {/* Submit Button */}
+            <div className="flex justify-end">
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                className="px-6"
+              >
+                {form.formState.isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Đang xử lý...
+                  </>
+                ) : (
+                  <>
+                    <Check className="mr-2 h-4 w-4" />
+                    {initialData ? "Cập Nhật Sản Phẩm" : "Tạo Sản Phẩm"}
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
 };
 
 export default ProductForm;

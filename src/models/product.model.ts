@@ -43,6 +43,18 @@ const ProductSchema = new Schema({
     notes: {
         type: String,
     },
+    original_price: {
+        type: Number 
+    },
+    color: {
+        type: String
+    },
+    origin: {
+        type: String
+    },
+    material: {
+        type: String
+    },
     category: {
         type: Schema.Types.ObjectId,
         ref: 'Category',
