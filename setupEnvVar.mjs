@@ -1,16 +1,55 @@
 import fs from "node:fs";
-import setupJwtKey from "./setupJwtKey.mjs";
+import { randomBytes } from "node:crypto";
 
 if (fs.existsSync('./.env')) {
   console.error(".env is existing");
   process.exit();
 }
 
-fs.copyFile("./.env.example", "./.env", err => {
-  if (err) {
-    console.error(err);
-    process.exit();
-  }
-})
+const param = process.argv;
 
-setupJwtKey();
+switch(param[2]) {
+  case "env": 
+      setupEnv();
+      break;
+  case "jwt": 
+      setupJwtKey();
+      break;
+  default:
+      console.log("command not found");
+      process.exit();
+}
+
+
+function setupEnv() {
+  fs.copyFile("./.env.example", "./.env", err => {
+    if (err) {
+      console.error(err);
+      process.exit();
+    } else {
+      setupJwtKey();
+    }
+  })
+}
+
+
+function setupJwtKey() {
+  const data = fs.readFileSync("./.env", "utf8")
+  const listOfEnvVariable = data.split(/\n/g);
+  const indexOfAuthJwt = listOfEnvVariable.findIndex(e => /^AUTH_JWT=/.test(e));
+
+  if (indexOfAuthJwt < 0) {
+    listOfEnvVariable.push("AUTH_JWT=" + randomBytes(32).toString("hex"));
+  } else {
+    listOfEnvVariable[indexOfAuthJwt] = "AUTH_JWT=" + randomBytes(32).toString("hex");
+  }
+
+  fs.writeFile("./.env", listOfEnvVariable.join("\n"), error => {
+    if (error) {
+      console.error(error);
+    } else {
+      console.log("Setup jwt-key successfully")
+    }
+  })
+}
+
