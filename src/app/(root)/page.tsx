@@ -1,28 +1,33 @@
-import { getAllCategories } from '@/actions/categories.action';
+import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
-import LiquidationButton from '@/components/layout/root/liquidation-button'
+import FloatingActions from '@/components/layout/root/liquidation-button'
 import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
 import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
+
+export const revalidate = 30
+
 export default async function Home() {
-  const newProducts = await getPriorityProducts();
-  const categories = await getAllCategories();
+  const priorityProducts = await getPriorityProducts();
+  const categories = await getAllParentCategories();
+
+  // Xử lý an toàn hơn
   const categoryData = await Promise.all(
     categories.map(async category => {
-      const { products, total } = await getProductsByCategory(category.slug ? category.slug : "", 1, 6);
+      const { products, total } = await getProductsByCategory(category.slug || "", 1, 6);
       return { category, products, total };
     })
   );
 
   return (
     <div className="min-h-screen">
-      <LiquidationButton />
+      <FloatingActions />
       <Banner />
-      <section className="mt-6 p-4">
+      {priorityProducts.length > 0 && <section className="mt-6 p-4">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl md:text-3xl font-bold">Sản phẩm mới</h2>
           <Link href={`/category/new`} className="flex items-center text-primary hover:text-primary-dark">
@@ -31,11 +36,11 @@ export default async function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {newProducts.map(product => (
-            <ProductCard key={product._id} product={product} />
+          {priorityProducts.map(product => (
+            product.quantity > 0 && <ProductCard key={product._id} product={product} />
           ))}
         </div>
-      </section>
+      </section>}
 
       {categoryData.map(({ category, products, total }) => (
         products.length > 0 && <section key={category._id} className="space-y-6 p-3">
@@ -65,6 +70,7 @@ export default async function Home() {
                 href={`/category/${category.slug}`}
                 className="group relative overflow-hidden rounded-lg aspect-square"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={imageUrlOrDefault(category.image_url)}
                   alt={category.name}

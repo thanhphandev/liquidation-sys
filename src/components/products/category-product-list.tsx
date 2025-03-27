@@ -42,10 +42,16 @@ const CategoryProductList: React.FC<CategoryProductListProps> = ({
                     <button
                         onClick={loadMore}
                         disabled={isLoading}
-                        className={`px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
-                            }`}
+                        className={`
+                            px-6 py-1.5 rounded-sm overflow-hidden
+                            bg-gradient-to-r from-purple-600 to-indigo-700 
+                            text-white font-medium shadow-lg
+                            hover:shadow-xl hover:from-purple-700 hover:to-indigo-800
+                            transform hover:-translate-y-0.5 transition-all duration-300
+                            ${isLoading ? 'opacity-70 cursor-not-allowed' : 'animate-pulse-subtle'}
+                          `}
                     >
-                        {isLoading ? 'Đang tải...' : 'Tải thêm sản phẩm'}
+                        {isLoading ? 'Đang tải...' : 'Xem thêm'}
                     </button>
                 </div>
             )}

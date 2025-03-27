@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
+import { Suspense } from "react";
 
 
 const geistSans = Geist({
@@ -30,9 +31,11 @@ export default function RootLayout({
       <body
         className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
       >
-        <AppProvider>
-          {children}
-        </AppProvider>
+        <Suspense fallback={<div>Loading...</div>}>
+          <AppProvider>
+            {children}
+          </AppProvider>
+        </Suspense>
       </body>
     </html>
   );

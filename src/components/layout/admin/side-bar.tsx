@@ -1,13 +1,12 @@
 'use client'
 
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import {
   LayoutDashboard,
   ShoppingBag,
   ListOrdered,
   Users,
-  BarChart3,
   Settings,
   ChevronDown,
   ChevronRight,
@@ -52,7 +51,7 @@ const menuItems: MenuItemType[] = [
       {
         id: 'product-add',
         title: 'Thêm mới',
-        link: '/admin/products/new',
+        link: '/admin/products/create',
         icon: PlusSquare,
       },
       {
@@ -80,12 +79,6 @@ const menuItems: MenuItemType[] = [
     title: 'Cộng tác viên',
     icon: Users,
     link: '/admin/collaborators',
-  },
-  {
-    id: 'analytics',
-    title: 'Phân tích',
-    icon: BarChart3,
-    link: '/admin/analytics',
   },
   {
     id: 'settings',
@@ -121,7 +114,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
     setExpandedSubMenu(expandedSubMenu === id ? null : id);
   }
 
-  const getActiveMenu = () => {
+  const getActiveMenu = useCallback(() => {
     for (const item of menuItems) {
       if (item.link && pathname.startsWith(item.link)) return item.id;
       if (item.subMenu) {
@@ -130,7 +123,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
       }
     }
     return null;
-  };
+  }, [pathname]);
 
   const isActiveMenu = (link: string) => pathname.startsWith(link);
 
@@ -161,7 +154,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [pathname, setIsMobileMenuOpen]);
+    }, [pathname, setIsMobileMenuOpen, getActiveMenu]);
 
   return (
     <>
@@ -199,7 +192,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
         </div>
 
         {/* Menu items with scrollable container */}
-        <div className="px-3 no-scrollbar overflow-y-auto flex-1">
+        <div className="px-3 scrollbar-sidebar hover:scrollbar-sidebar--larger overflow-y-auto flex-1">
           <ul className="space-y-2">
             {menuItems.map((item) => (
               <li key={item.id}>

@@ -6,10 +6,10 @@ import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IUser } from "@/types";
 import vietnameseOfRole from "@/helpers/vietnameseOfRole";
+import Link from "next/link";
 
 const UserColumn = (
   handleDelete: (user: IUser) => void,
-  handleEdit: (user: IUser) => void
 ): ColumnDef<IUser>[] => [
     {
       accessorKey: "name",
@@ -32,6 +32,11 @@ const UserColumn = (
       cell: ({ row }) => <span>{vietnameseOfRole(row.getValue("role"))}</span>,
     },
     {
+      accessorKey: "isBanned",
+      header: "Trạng thái",
+      cell: ({ row }) => <span>{row.getValue("isBanned") ? "Bị cấm" : "Đang hoạt động"}</span>,
+    },
+    {
       id: "actions",
       header: "Thao tác",
       cell: ({ row }) => (
@@ -42,8 +47,10 @@ const UserColumn = (
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => handleEdit(row.original)}>
-              Chỉnh sửa
+            <DropdownMenuItem>
+              <Link href={`/admin/users/${row.original._id}/edit`}>
+                Chỉnh sửa
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
               Xóa

@@ -6,11 +6,19 @@ import {
     BannerInputSchema,
     UserInputSchema,
     CollaboratorInputSchema,
+    CollaboratorUpdateSchema,
     RoleSchema,
     UserUpdateSchema,
-    OrderInputSchema
+    OrderInputSchema,
+    SettingInputSchema,
+    BlacklistSchema
 } from '@/lib/validator';
 import { z } from 'zod';
+
+export type IDate = {
+    createdAt: Date;
+    updatedAt: Date;
+}
 
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
@@ -22,9 +30,13 @@ export type IProductDetails = IProductInput & {
         name: string;
         slug: string;
     };
-    createdAt: Date;
-    updatedAt: Date;
-}
+    subcategory: {
+        _id: string;
+        name: string;
+        slug: string;
+    };
+} & IDate
+
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;
 export type IBannerInput = z.infer<typeof BannerInputSchema>;
@@ -33,6 +45,7 @@ export type IUserInput = z.infer<typeof UserInputSchema>;
 
 export type IUser = IUserInput & {
     _id: string;
+    isBanned: boolean;
 };
 
 export type IUserUpdate = z.infer<typeof UserUpdateSchema>;
@@ -42,6 +55,32 @@ export type ICollaboratorInput = z.infer<typeof CollaboratorInputSchema>
 export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
+
+export interface CommissionHistoryType {
+    orderId: string;
+    orderTotal: number;
+    commissionAmount: number;
+    commissionRate: number;
+    customerName: string;
+    createdAt: Date;
+}
+
+export type ICollaboratorDetails = {
+    _id: string;
+    userId: {
+        _id: string;
+        email: string;
+        name: string;
+        phone: string;
+        isBanned: boolean;
+    };
+    referralCode: string;
+    comissionRate: number;
+    totalEarnings: number;
+    totalReferrals: number;
+    commissionHistory: CommissionHistoryType[];
+    createdAt: Date;
+}
 
 export type ICollaboratorUpdate = z.infer<typeof CollaboratorUpdateSchema>
 
@@ -59,11 +98,11 @@ export type IOrderDetails = IOrderInput & {
     _id: string;
     orderId: string;
     items: ICartProduct[];
-    totalPrice: number,
+    totalPrice: number;
     status: 'pending' | 'completed' | 'cancelled';
-    createdAt: Date;
-    updatedAt: Date;
-}
+    ipAddress: string;
+    fingerprint;
+} & IDate
 
 export type ICartProduct = {
     _id: string;
@@ -84,3 +123,16 @@ export type District = {
   name: string
   province_code: string
 }
+
+export type JwtPayload = {
+    userId: string,
+    email: string,
+    role: IRole,
+    iat: number,
+    exp: number
+}
+
+export type ISetting = z.infer<typeof SettingInputSchema>;
+
+export type IBlacklistInput = z.infer<typeof BlacklistSchema>;
+

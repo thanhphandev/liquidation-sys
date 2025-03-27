@@ -1,11 +1,14 @@
-import { UseFormReturn } from "react-hook-form";
+import { Controller, UseFormReturn } from "react-hook-form";
+import { Button } from '@/components/ui/button'
 import { IProductInput } from "@/types";
 import { CategoryType } from "@/models/category.model";
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+// import RichTextEditor from "@/components/editor/RichTextEditor";
+import Editor from "@/components/editor/Editor";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CircleX } from "lucide-react";
 
 interface BasicInformationProps {
   form: UseFormReturn<IProductInput>;
@@ -13,6 +16,22 @@ interface BasicInformationProps {
 }
 
 const BasicInformation = ({ form, categories }: BasicInformationProps) => {
+
+  const subcategories = () => {
+    const category = categories.find(e => e._id === form.watch("category"));
+
+    if (!category) return [];
+    return category.subcategories;
+  }
+
+  const handleReset = () => {
+    if (form.getValues("subcategory") !== "") {
+      form.setValue("subcategory", "");
+    } else {
+      form.setValue("category", "");
+    }
+  }
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium">Thông Tin Cơ Bản</h3>
@@ -51,29 +70,31 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             </FormItem>
           )}
         />
-
+      </div>
+      <div className="flex flex-row gap-2">
         <FormField
           control={form.control}
           name="category"
           render={({ field }) => {
-            const selectedCategory = categories.find(cat => cat._id === field.value);
             return (
               <FormItem>
                 <FormLabel>Danh mục *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Chọn danh mục">
-                        {selectedCategory ? selectedCategory.name : "Chọn danh mục"}
                       </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category._id} value={category._id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
+                    {categories.map((category) => {
+                      return (
+                        <SelectItem key={category._id} value={category._id}>
+                          {category.name}
+                        </SelectItem>
+                      )
+                    }
+                    )}
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -81,34 +102,63 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             );
           }}
         />
-
+        {subcategories().length > 0 &&
+          <>
+            <FormField
+              control={form.control}
+              name="subcategory"
+              render={({ field }) => {
+                return (
+                  <FormItem>
+                    <FormLabel>Danh mục con*</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value ?? ""} value={field.value ?? ""}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Chọn danh mục">
+                          </SelectValue>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {subcategories().map((category) => {
+                          return (
+                            <SelectItem key={category._id} value={category._id}>
+                              {category.name}
+                            </SelectItem>
+                          )
+                        }
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
+            />
+            <div className="h-1/1 pt-[22px]">
+              <Button type="button" variant={"outline"} onClick={() => handleReset()}>
+                <CircleX size={16} />
+              </Button>
+            </div>
+          </>
+        }
       </div>
-
-      <FormField
-        control={form.control}
+      <Controller
         name="description"
+        control={form.control}
         render={({ field }) => (
-          <FormItem>
-            <FormLabel>Mô tả</FormLabel>
-            <FormControl>
-              <Textarea
-                {...field}
-                placeholder="Mô tả chi tiết về sản phẩm"
-                rows={4}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+          <>
+          <FormLabel>Mô tả sản phẩm</FormLabel>
+          <Editor value={field.value} onChange={field.onChange} />
+          </>
         )}
       />
-
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField
           control={form.control}
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Giá (VNĐ) *</FormLabel>
+              <FormLabel>Giá (VNĐ) <span className="text-red-500">*</span></FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -130,15 +180,39 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
 
         <FormField
           control={form.control}
-          name="quantity"
+          name="original_price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Số lượng *</FormLabel>
+              <FormLabel>Giá Gốc <span className="text-red-500">*</span></FormLabel>
               <FormControl>
                 <Input
                   type="number"
                   {...field}
+                  value={field.value ?? 0}
                   // onChange={(e) => field.onChange(Number(e.target.value))}
+                  min={0}
+                  onChange={event => {
+                    if (event.target.value === "") {
+                      return field.onChange(event.target.value);
+                    }
+                    return field.onChange(parseInt(event.target.value));
+                  }}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="quantity"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Số lượng <span className="text-red-500">*</span></FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  {...field}
                   min={0}
                   onChange={event => {
                     if (event.target.value === "") {

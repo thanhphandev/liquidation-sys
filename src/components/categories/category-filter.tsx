@@ -38,7 +38,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
     { id: '1.5m-2m', label: '1tr5 ~ 2tr', min: '1500000', max: '2000000' },
     { id: '2m-2.5m', label: '2tr ~ 2tr5', min: '2000000', max: '2500000' },
     { id: '2.5m-3m', label: '2tr5 ~ 3tr', min: '2500000', max: '3000000' },
-    { id: '3m-3.5m', label: '3tr ~ 3tr5', min: '3000000', max: '3500000' },
+    { id: '3m-3.5m', label: '3tr ~ 4tr', min: '3000000', max: '4000000' },
     { id: '4m-5m', label: '4tr ~ 5tr', min: '4000000', max: '5000000' },
     { id: '5m-7m', label: '5tr ~ 7tr', min: '5000000', max: '7000000' },
     { id: '7m-9m', label: '7tr ~ 9tr', min: '7000000', max: '9000000' },

@@ -61,9 +61,6 @@ export const createUser = async (userInput: IUserInput) => {
 };
 
 
-//WARN: Nguy cơ bảo mật
-// Tham số updatedData có thể chứa nhiều value hơn cần thiết, có nguy cơ bị lợi dụng truyền vào những field
-// nguy hiểm như password, role. Cần xem xét để sửa.
 export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
     try {
 
@@ -79,7 +76,7 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 
         await connectDb();
 
-        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true });
+        const updatedEntity = await User.findByIdAndUpdate(_id, updatedData, { new: true }).select('-password');
 
         revalidatePath("/admin/users");
 
@@ -87,10 +84,7 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as IUser,
+            data: object as IUser,
         };
 
     } catch (error) {
@@ -106,14 +100,11 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
 export const getAllUsers = async () => {
     try {
         await connectDb();
-        const users = await User.find().lean();
+        const users = await User.find().select("-password").lean();
 
         const transformObject = JSON.parse(JSON.stringify(users));
 
-        return transformObject.map((e: IUser) => ({
-            ...e,
-            password: undefined
-        }))  as IUser[] ;
+        return transformObject as IUser[];
 
     } catch (error) {
         console.error(`❌ Failed to get all users:`, error);
@@ -130,17 +121,14 @@ export const getUserById = async (id: string) => {
 
         await connectDb();
 
-        const collaborator = await User.findById(id)
+        const collaborator = await User.findById(id).select("-password")
             .lean()
             .exec();
 
         const object = JSON.parse(JSON.stringify(collaborator));
         return {
             success: true,
-            data: {
-                ...object,
-                password: undefined
-            } as IUser,
+            data: object as IUser,
         };
 
     } catch (error) {

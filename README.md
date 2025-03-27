@@ -15,17 +15,16 @@ Dự án website bán đồ thanh lý giúp kết nối người bán và ngư�
 - Nhận thông tin từ khách hàng và liên hệ tư vấn.
 
 ## 🏗️ Công Nghệ Sử Dụng
-- **Frontend**: Next.js, TypeScript, Tailwind CSS.
-- **Backend**: Node.js, Express.js.
-- **Database**: PostgreSQL / MongoDB.
-- **Authentication**: JWT / OAuth.
-- **Deployment**: Vercel / AWS.
+- **Frontend & Backend**: Next.js, TypeScript, Tailwind CSS.
+- **Database**: MongoDB.
+- **Authentication**: JWT.
+- **Deployment**: Amplify AWS.
 
 ## 📦 Cài Đặt & Chạy Dự Án
 ### 1️⃣ Clone Repository
 ```bash
-git clone https://github.com/thanhphandev/liquidation.git
-cd liquidation
+git clone https://github.com/thanhphandev/liquidation-sys.git
+cd liquidation-sys
 ```
 
 ### 2️⃣ Cài Đặt Dependencies
@@ -62,5 +61,5 @@ Mở trình duyệt và truy cập: `http://localhost:3000`
 MIT License
 
 ---
-📧 **Liên hệ**: Nếu có bất kỳ câu hỏi nào, vui lòng liên hệ qua email: `your-email@example.com`.
+📧 **Liên hệ**: Nếu có bất kỳ câu hỏi nào, vui lòng liên hệ qua email: `thanhphanvan1610@gmail.com`.
 

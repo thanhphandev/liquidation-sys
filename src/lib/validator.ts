@@ -1,3 +1,4 @@
+import { getAvailableReferralCodes } from '@/actions/collaborator.action';
 import { z } from 'zod';
 
 export const Email = z.string().email({
@@ -26,8 +27,13 @@ export const ProductInputSchema = z.object({
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array(),
     category: z.string({ required_error: 'Danh mục không được để trống.' }),
+    subcategory: z.string({ required_error: 'Danh mục không được để trống.' }).nullish(),
     priority: z.boolean(),
     dimensions: z.string(),
+    original_price: z.number().optional(),
+    color: z.string().optional(),
+    origin: z.string().optional(),
+    material: z.string().optional(),
     defects: z.string().array(),
     notes: z.string().optional(),
 })
@@ -42,6 +48,7 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }).optional(), 
     confirmPassword: z.string(),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Nhập lại mật khẩu chưa chính xác",
@@ -56,7 +63,7 @@ export const BannerInputSchema = z.object({
     buttonText: z.string({ message: 'Vui lòng nhập nội dung cho nút.' }),
 })
 
-export const RoleSchema = z.enum(['user', 'admin', 'collaborator']);
+export const RoleSchema = z.enum(['staff', 'admin', 'collaborator']);
 
 export const UserInputSchema = z.object({
     email: Email,
@@ -69,24 +76,56 @@ export const UserInputSchema = z.object({
 export const UserUpdateSchema = UserInputSchema.omit({ password: true });
 
 export const CollaboratorInputSchema = UserInputSchema.extend({
-    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
-        .optional(),
-});
+    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
+    comissionRate: z.number()
+        .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
+        .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' })
+}).omit({ role: true });
 
 export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
-    collaboratorCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
-        .optional(),
+    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
+    comissionRate: z.number()
+        .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
+        .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' }),
 }).omit({ role: true });
 
 export const OrderInputSchema = z.object({
-    name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-    email: Email.optional().or(z.literal("")),
+    name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
+    email: z.string().email().optional().or(z.literal("")),
     phone: PhoneSchema,
-    province: z.string().min(1, { message: 'Vui lòng chọn Tỉnh/Thành phố.' }),
-    district: z.string().min(1, { message: 'Vui lòng chọn Quận/Huyện.' }),
+    province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
+    district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
     address: z.string().optional(),
     note: z.string().optional(),
-    referralCode: z.string().optional(),
+    referralCode: z.string()
+        .optional()
+    .refine(async (code) => {
+        if (!code) return true;
+        const validCodes = await getAvailableReferralCodes();
+        return validCodes.includes(code);
+    }, { message: "Mã giới thiệu không hợp lệ." }),
+});
+
+export const SettingInputSchema = z.object({
+    siteName: z.string().min(3, { message: 'Tên site phải có ít nhất 3 kí tự' }),
+    siteLogo: z.string().url({ message: 'Địa chỉ hình ảnh không hợp lệ.' }).optional().or(z.literal("")),
+    metaTitle: z.string().optional(),
+    metaDescription: z.string().optional(),
+    contactPhone: PhoneSchema,
+    contactEmail: Email.optional().or(z.literal("")),
+    maintenanceMode: z.boolean(),
+    minPaymentAmount: z.number(),
+    affiliateCommissionRate: z.number(),
+})
+
+export const BlacklistSchema = z.object({
+    ipAddress: z.string()
+        .min(1, { message: "Vui lòng nhập địa chỉ IP" })
+        .refine(value => {
+            const ipRegex = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+            return ipRegex.test(value);
+        }, { message: "Địa chỉ IP không hợp lệ" }),
+    fingerprint: z.string().optional(),
 });

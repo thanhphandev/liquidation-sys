@@ -24,7 +24,10 @@ const CategorySchema = new Schema({
         require: true,
         default: false,
     },
-    subcategories: [{ type: Types.ObjectId, ref: 'Categories' }],
-})
+    subcategories: [{ type: Types.ObjectId, ref: 'Category' }],
+},{
+    collection: "categories"
+}
+)
 
-export const Category = (models.Categories as Model<CategoryType>) || model<CategoryType>("Categories", CategorySchema);
+export const Category = (models.Category as Model<CategoryType>) || model<CategoryType>("Category", CategorySchema);

@@ -15,7 +15,6 @@ import { useRouter } from 'next/navigation';
 import { InputPassword } from '../ui/input-password';
 
 
-
 const SignUpForm = () => {
   const router = useRouter();
   const form = useForm<ISignUp>({
@@ -26,6 +25,7 @@ const SignUpForm = () => {
       confirmPassword: "",
       phone: "",
       name: "",
+      otp: "",
     },
   });
 
@@ -33,8 +33,8 @@ const SignUpForm = () => {
     try {
       const result = await signUpAction(values);
       if (result.success) {
-        toast.success("Đăng ký thành công");
-        router.push("/admin/dashboard");
+        toast.success("Đăng ký tài khoản thành công");
+        router.push("/login");
       } else {
         toast.error(result.message);
       }
@@ -128,6 +128,21 @@ const SignUpForm = () => {
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="otp"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mã OTP</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nhập mã OTP từ Google Authenticator" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <Button disabled={form.formState.isSubmitting} type="submit" className="w-full">
               {form.formState.isSubmitting ? "Đang xử lý..." : "Đăng ký"}
             </Button>

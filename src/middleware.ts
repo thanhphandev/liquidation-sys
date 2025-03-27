@@ -2,16 +2,27 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifySession } from '@/lib/session';
 
 export async function middleware(req: NextRequest) {
+    const { pathname } = req.nextUrl;
+    const protectedPaths = ['/admin', '/affiliate'];
 
-    const session = await verifySession();
-    if (!session && req.nextUrl.pathname.startsWith('/admin')) {
-        return NextResponse.redirect(new URL(`/login`, req.url));
+    if (protectedPaths.some((path) => pathname.startsWith(path))) {
+        const session = await verifySession();
+        if (!session) {
+            return NextResponse.redirect(new URL('/login', req.url));
+        }
+        if(session.role === 'collaborator' && pathname.startsWith('/admin')) {
+            return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
+        }
+        if(session.role !== 'collaborator' && pathname.startsWith('/affiliate')) {
+            return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+        }
     }
 
     return NextResponse.next();
-
 }
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
-}
+    matcher: [
+        '/((?!api|_next/static|_next/image|.*\\.png$).*)'
+    ],
+};

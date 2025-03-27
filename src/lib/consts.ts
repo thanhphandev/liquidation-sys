@@ -1,11 +1,11 @@
-import type { Province, District } from '@/types'
+import type { Province, District, ISetting } from '@/types'
 
 export const PROVINCES: Province[] = [
     { code: '89', name: 'An Giang' },
     { code: '92', name: 'Cần Thơ' },
     { code: '91', name: 'Kiên Giang' },
     { code: '87', name: 'Đồng Tháp' }
-  ]
+]
 
 export const DISTRICTS: District[] = [
     // An Giang (89)
@@ -65,4 +65,20 @@ export const DISTRICTS: District[] = [
     { code: '865', name: 'Huyện Lai Vung', province_code: '87' },
     { code: '866', name: 'Huyện Châu Thành', province_code: '87' }
 
-  ]
+]
+
+
+export const DEFAULT_IMAGE_URL = "/next.svg";
+
+export const INITIAL_SETTING: ISetting = {
+    siteName: "Site name",
+    siteLogo: "http://localhost:3000/next.svg",
+    metaTitle: "Meta title",
+    metaDescription: "Meta description",
+    contactPhone: "0374533072",
+    contactEmail: "admin@gmail.com",
+    maintenanceMode: false,
+    minPaymentAmount: 1000,
+    affiliateCommissionRate: 0.2
+}
+

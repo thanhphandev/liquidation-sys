@@ -1,0 +1,19 @@
+import { getBlacklist } from "@/actions/blacklist.action";
+import { getSettings } from "@/actions/setting.action";
+import BlacklistForm from "@/components/setting/blacklist-form";
+import SettingForm from "@/components/setting/SettingForm";
+
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+
+  const settingsResult = await getSettings();
+  const blacklistResult = await getBlacklist();
+
+  return (
+    <div className="space-y-8">
+      <SettingForm initialData={settingsResult} />
+      <BlacklistForm initialData={blacklistResult} />
+    </div>
+  )
+}

@@ -29,15 +29,20 @@ const LoginForm = () => {
   const onSubmit = async (values: ISignIn) => {
     try {
       const result = await loginAction(values);
+
       if (!result.success) {
-        toast.error(result.message);
-      } else {
-        toast.success("Đăng nhập tài khoản thành công");
-        router.push("/admin/dashboard");
+        return toast.error(result.message);
       }
-    } catch {
-      console.log(`❌ Failed to login:`, error);
-      toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau");
+
+      toast.success("Đăng nhập thành công!");
+      const redirectUrl = result.data?.role === "collaborator"
+        ? "/affilate/dashboard"
+        : "/admin/dashboard";
+
+      router.push(redirectUrl);
+    } catch (error) {
+      console.error("❌ Failed to login:", error);
+      toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau.");
     }
   };
 

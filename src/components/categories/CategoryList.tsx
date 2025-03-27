@@ -10,6 +10,7 @@ import { CategoryForm } from '@/components/categories/CategoryForm';
 import { toast } from 'react-hot-toast'
 import { deleteCategory } from '@/actions/categories.action';
 import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
+import ConfirmAction from '../widgets/confirm-action';
 
 enum ModalType {
   NONE,
@@ -122,29 +123,15 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
         )
       case ModalType.CONFORM_DELETE:
         return (
-          <ModalAction isOpen={modal.isOpen} setIsOpen={setIsOpen} title={"Xóa Danh Mục"}>
-            <div className='flex flex-col items-center gap-2'>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
-                className="w-30 h-30 stroke-red-400"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-              </svg>
-              <h3 className='font-bold text-2xl'>Bạn muốn xóa danh mục {modal.selectedCategory?.name}?</h3>
-              <p>Lưu ý hành động này sẽ không thể khôi phục</p>
-              <div className='flex flex-row gap-2 justify-center'>
-                <Button onClick={() => confirmDelete()}>
-                  Xác nhận
-                </Button>
-                <Button variant={"outline"} onClick={() => setIsOpen(false)}>
-                  Hủy
-                </Button>
-              </div>
-            </div>
-          </ModalAction>
+          <ConfirmAction
+            isOpen={modal.isOpen}
+            setIsOpen={setIsOpen}
+            title="Xác nhận xóa {itemName}"
+            description="Bạn có chắc chắn muốn xóa {itemName} không?"
+            itemName={modal.selectedCategory?.name}
+            actionType="delete"
+            handleAction={confirmDelete}
+          />
         )
     }
   }

@@ -1,4 +1,4 @@
-import CollaboratorCreateForm from "@/components/collaborators/CollaboratorCreateForm"
+import CollaboratorCreateForm from "@/components/collaborators/create-collaborator-form"
 
 export default async function Page() {
   return (

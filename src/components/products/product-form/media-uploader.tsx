@@ -1,17 +1,20 @@
 import { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, Trash2, AlertCircle, FileVideo, FileIcon } from "lucide-react";
+import { ImagePlus, Trash2, AlertCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { UseFormReturn } from "react-hook-form";
 import { IProductInput } from "@/types";
+import Image from "next/image";
+import { useWatch } from "react-hook-form";
+
 
 interface FileWithPreview extends File {
     preview: string;
     uploadProgress?: number;
     uploadedUrl?: string;
     error?: string;
-    id: string; // Unique ID for each file
+    id: string;
 }
 
 interface MediaUploaderProps {
@@ -29,7 +32,16 @@ const MediaUploader = ({
     const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
     const [isUploading, setIsUploading] = useState(false);
 
-    // Initialize media from form or from initialMedia prop
+    const mediaValues = useWatch({ control: form.control, name: "media" });
+    
+    useEffect(() => {
+        if (mediaValues?.length === 0) {
+            setFiles([]);
+            setUploadedUrls([]);
+        }
+    }, [mediaValues]);
+    
+    
     useEffect(() => {
         try {
             const mediaFromForm = form.getValues("media") || [];
@@ -95,7 +107,7 @@ const MediaUploader = ({
                             );
                             setUploadedUrls(prevUrls => [...prevUrls, url]);
                             resolve(url);
-                        } catch (error) {
+                        } catch {
                             setFiles((prev) =>
                                 prev.map((f) =>
                                     f.id === file.id ? { ...f, error: "Invalid response format" } : f
@@ -161,7 +173,7 @@ const MediaUploader = ({
             uploadFile(file);
         });
 
-    }, [uploadedUrls]);
+    }, [uploadFile]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -293,9 +305,11 @@ const MediaUploader = ({
                         {uploadedUrls.map((url, index) => (
                             <div key={`existing-${index}`} className="relative group rounded-md overflow-hidden border border-slate-200 aspect-square">
                                 {isImageUrl(url) ? (
-                                    <img
+                                    <Image
                                         src={url}
                                         alt={`Uploaded media ${index + 1}`}
+                                        width={500}
+                                        height={500}
                                         className="h-full w-full object-cover"
                                     />
                                 ) : isVideoUrl(url) ? (

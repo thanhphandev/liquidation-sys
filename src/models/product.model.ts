@@ -1,4 +1,4 @@
-import { Model, Schema, model, models } from 'mongoose';
+import { Model, Schema, model, models, Document } from 'mongoose';
 import { IProductInput } from '@/types';
 
 export interface ProductType extends Document, IProductInput {
@@ -43,15 +43,36 @@ const ProductSchema = new Schema({
     notes: {
         type: String,
     },
+    original_price: {
+        type: Number 
+    },
+    color: {
+        type: String
+    },
+    origin: {
+        type: String
+    },
+    material: {
+        type: String
+    },
     category: {
         type: Schema.Types.ObjectId,
-        ref: 'Categories',
+        ref: 'Category',
         required: true,
+    },
+    subcategory: {
+        type: Schema.Types.ObjectId,
+        ref: 'Category',
+        required: false,
+        set: (v: string) => v === '' ? null : v
     },
 },
     {
         timestamps: true,
+        collection: "products"
     }
 )
 
-export const Product = (models.Products as Model<ProductType>) || model<ProductType>("Products", ProductSchema)
+ProductSchema.index({ name: "text", description: "text", slug: "text" });
+
+export const Product = (models.Product as Model<ProductType>) || model<ProductType>("Product", ProductSchema)
