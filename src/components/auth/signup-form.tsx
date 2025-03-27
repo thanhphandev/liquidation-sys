@@ -25,6 +25,7 @@ const SignUpForm = () => {
       confirmPassword: "",
       phone: "",
       name: "",
+      otp: "",
     },
   });
 
@@ -33,7 +34,7 @@ const SignUpForm = () => {
       const result = await signUpAction(values);
       if (result.success) {
         toast.success("Đăng ký tài khoản thành công");
-        router.push("/admin/dashboard");
+        router.push("/login");
       } else {
         toast.error(result.message);
       }
@@ -127,6 +128,21 @@ const SignUpForm = () => {
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="otp"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mã OTP</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nhập mã OTP từ Google Authenticator" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <Button disabled={form.formState.isSubmitting} type="submit" className="w-full">
               {form.formState.isSubmitting ? "Đang xử lý..." : "Đăng ký"}
             </Button>

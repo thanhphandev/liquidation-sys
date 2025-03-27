@@ -44,6 +44,7 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
+    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }).optional(), 
     confirmPassword: z.string(),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Nhập lại mật khẩu chưa chính xác",
