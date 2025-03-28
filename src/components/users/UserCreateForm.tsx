@@ -47,7 +47,7 @@ export default function UserCreateForm() {
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle className="text-xl">Thêm người dùng</CardTitle>
         <CardDescription className="text-sm text-muted-foreground">

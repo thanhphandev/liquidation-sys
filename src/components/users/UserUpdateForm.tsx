@@ -17,9 +17,8 @@ import vietnameseOfRole from "@/helpers/vietnameseOfRole";
 
 const modelName = "người dùng";
 const roles = [
-  "collaborator",
   "admin",
-  "user"
+  "staff"
 ];
 
 export default function UserUpdateForm({ id, initialData }: { id: string, initialData: IUserUpdate }) {

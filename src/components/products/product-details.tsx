@@ -1,7 +1,7 @@
 'use client'
 
 import type { IProductDetails } from '@/types'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
 import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside, ChevronDown, ChevronUp } from 'lucide-react'
