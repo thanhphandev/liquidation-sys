@@ -270,9 +270,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
 
       {/* Product Details Tabs */}
       <div className="mt-8 bg-white rounded-lg shadow-md overflow-hidden">
-        <div className='text-center py-4'>
-          <h2 className="text-lg font-bold">Thông tin chi tiết sản phẩm</h2>
-        </div>
         <div className="p-6">
           <div className="grid grid-cols-1 gap-8">
             <div>

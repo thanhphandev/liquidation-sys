@@ -228,14 +228,13 @@ export const getAllProducts = async (limit?: number) => {
 };
 
 
-export const getPriorityProducts = async (limit: number = 6) => {
+export const getPriorityProducts = async () => {
     try {
         await connectDb();
 
         const products = await Product.find({ priority: true })
             .populate('category')
             .sort({ createdAt: -1 })
-            .limit(limit)
             .lean()
             .exec();
 

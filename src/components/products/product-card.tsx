@@ -1,6 +1,6 @@
 'use client'
 
-import { ShoppingCart, Tag } from 'lucide-react'
+import { ShoppingCart, Tag, Share2 } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
 import { IProductDetails } from '@/types'
@@ -11,11 +11,12 @@ import { useState } from 'react'
 
 interface ProductCardProps {
   product: IProductDetails
+  isCollaborator?: boolean
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, isCollaborator = true }: ProductCardProps) {
   const { addToCart } = useCartStore();
-  const [isHovered, setIsHovered] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const handleAddToCart = () => {
     const cartProduct = {
@@ -27,8 +28,25 @@ export default function ProductCard({ product }: ProductCardProps) {
       image: product.media[0] ?? "",
     }
 
-    addToCart(cartProduct)
-    toast.success('Đã thêm vào giỏ hàng')
+    // Trigger adding animation
+    setIsAdding(true);
+
+    // Add to cart with a slight delay for animation
+    setTimeout(() => {
+      addToCart(cartProduct);
+      toast.success('Đã thêm vào giỏ hàng');
+      setIsAdding(false);
+    }, 300);
+  }
+
+  const handleShareProduct = () => {
+    const shareLink = `${window.location.origin}/product/${product.slug}?ref=collaborator`
+    
+    navigator.clipboard.writeText(shareLink).then(() => {
+      toast.success('Liên kết chia sẻ đã được sao chép')
+    }).catch(err => {
+      toast.error('Không thể sao chép liên kết')
+    });
   }
 
   const calculateDiscount = () => {
@@ -42,9 +60,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div
       className="group relative bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
+      >
       {/* Badge Hàng Mới */}
       {product.priority && (
         <div className="absolute top-3 left-3 z-10 bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 shadow-sm">
@@ -64,24 +80,10 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
           />
         </div>
-
-        {/* Quick Add Button - Appears on hover */}
-        <div className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 transform transition-all duration-300 ${isHovered ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              handleAddToCart();
-            }}
-            className="w-full bg-white cursor-pointer text-gray-800 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-all duration-300"
-          >
-            <ShoppingCart size={16} />
-            Thêm vào giỏ
-          </button>
-        </div>
       </Link>
 
       {/* Nội dung sản phẩm */}
-      <div className="p-4">
+      <div className="p-4 relative">
         <Link href={`/product/${product.slug}`} className="block h-[2em]">
           <h3 className="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-gray-900 transition-colors duration-200">
             {product.name}
@@ -92,14 +94,15 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.category &&
             product.category.map(e => (
               <Link key={e._id} href={`/category/${e.slug}`}>
-                <span className="text-[0.6rem]  text-ellipsis font-medium text-black bg-gray-100 px-2 py-1 rounded-full overflow-hidden truncate w-[50px]">
+                <span className="text-[0.6rem] text-ellipsis font-medium text-black bg-gray-100 px-2 py-1 rounded-full overflow-hidden truncate w-[50px]">
                   {e.name}
                 </span>
               </Link>
             ))
           }
         </div>
-        {/* Giá & Danh mục */}
+
+        {/* Giá & Nút Thêm giỏ hàng */}
         <div className="mt-3 flex items-center justify-between">
           <div className='flex flex-col'>
             <p className={`text-lg font-bold ${discount != 0 ? "text-red-600" : "text-gray-900"}`}>
@@ -117,13 +120,46 @@ export default function ProductCard({ product }: ProductCardProps) {
               </div>
             }
           </div>
-          {/* Nút Thêm vào giỏ hàng - Visible on larger screens */}
-          <button
-            onClick={handleAddToCart}
-            className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-blue-500 hover:text-white transition-all duration-300"
-          >
-            <ShoppingCart size={18} />
-          </button>
+
+          {/* Nút Thêm giỏ hàng với hiệu ứng */}
+          <div className="relative">
+            <button 
+              onClick={handleAddToCart}
+              disabled={isAdding}
+              className={`
+                group relative flex items-center justify-center 
+                w-10 h-10 rounded-full 
+                ${isAdding ? 'bg-green-500 text-white' : 'bg-gray-100 text-gray-700'}
+                hover:bg-green-500 hover:text-white 
+                transition-all duration-300 ease-in-out
+                focus:outline-none
+              `}
+            >
+              <ShoppingCart 
+                size={20} 
+                className={`
+                  transition-transform duration-300 
+                  ${isAdding ? 'scale-0' : 'scale-100 group-hover:scale-110'}
+                `} 
+              />
+              {isAdding && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-t-white border-r-white border-b-white border-l-transparent rounded-full animate-spin"></div>
+                </div>
+              )}
+            </button>
+          </div>
+
+          {/* Nút chia sẻ cho Collaborator */}
+          {isCollaborator && (
+            <button 
+              onClick={handleShareProduct}
+              className="text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center gap-1"
+              title="Chia sẻ sản phẩm"
+            >
+              <Share2 size={20} />
+            </button>
+          )}
         </div>
       </div>
     </div>

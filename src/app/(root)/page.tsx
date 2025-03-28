@@ -5,7 +5,7 @@ import FloatingActions from '@/components/layout/root/liquidation-button'
 import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
-import ProductCard from '@/components/products/product-card';
+import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
 
 export const revalidate = 30
 
@@ -25,23 +25,9 @@ export default async function Home() {
     <div className="min-h-screen">
       <FloatingActions />
       <Banner />
-      
-      {/* Priority Products Section */}
+
       {priorityProducts.length > 0 && (
-        <section className="mt-6 p-4">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold">Sản phẩm mới</h2>
-            <Link href={`/category/new`} className="flex items-center text-primary hover:text-primary-dark">
-              <span className="font-bold">Xem tất cả</span>
-              <ArrowRight className="ml-2" size={16} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {priorityProducts.filter(product => product.quantity > 0).map(product => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
-        </section>
+        <PriorityProductsSlider products={priorityProducts} />
       )}
 
       {/* Categories Products Sections */}
