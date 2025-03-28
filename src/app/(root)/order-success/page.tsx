@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useSettingsStore from "@/stores/settings-store";
-import { formatPhoneNumber } from "@/helpers/vietnameseOfRole";
+import formatPhoneNumber from "@/helpers/formatPhoneNumber";
 
 const OrderConfirmation = () => {
   const router = useRouter();

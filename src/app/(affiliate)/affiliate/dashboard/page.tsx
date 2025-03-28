@@ -16,7 +16,7 @@ const Page = async () => {
     redirect('/login')
   }
 
-  const collaborator = await getCollaboratorById(session.userId)
+  const collaborator = await getCollaboratorById(session.session.userId)
 
   if (!collaborator?.success || !collaborator?.data) {
     return <div className="text-center text-red-500 font-bold text-lg">Không tìm thấy thông tin CTV</div>

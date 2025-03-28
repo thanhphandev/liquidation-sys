@@ -9,7 +9,7 @@ import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
 import SearchBar from './search-bar';
 import { useCartStore } from '@/stores/cart-store'
 import useSettingsStore from '@/stores/settings-store';
-import { formatPhoneNumber } from '@/helpers/vietnameseOfRole';
+import formatPhoneNumber from '@/helpers/formatPhoneNumber';
 import Image from "next/image"
 
 type Props = {

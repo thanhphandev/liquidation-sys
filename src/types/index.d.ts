@@ -114,14 +114,14 @@ export type ICartProduct = {
 }
 
 export type Province = {
-  code: string
-  name: string
+    code: string
+    name: string
 }
 
 export type District = {
-  code: string
-  name: string
-  province_code: string
+    code: string
+    name: string
+    province_code: string
 }
 
 export type JwtPayload = {
@@ -135,4 +135,35 @@ export type JwtPayload = {
 export type ISetting = z.infer<typeof SettingInputSchema>;
 
 export type IBlacklistInput = z.infer<typeof BlacklistSchema>;
+
+export type UserAuth = {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    image?: string | null | undefined;
+}
+
+export type IUserWithRole = UserAuth & {
+    role?: string | null;
+    banned?: boolean | null;
+    banReason?: string | null;
+    banExpires?: Date | null;
+}
+
+export type SessionPayload = {
+    session: {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        expiresAt: Date;
+        token: string;
+        ipAddress?: string | null | undefined | undefined;
+        userAgent?: string | null | undefined | undefined;
+    },
+    user: IUserWithRole 
+}
 

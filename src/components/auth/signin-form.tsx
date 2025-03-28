@@ -11,7 +11,7 @@ import { SignInSchema } from '@/lib/validator';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { loginAction } from '@/actions/auth.action';
+import { getCurrentUser, loginAction } from '@/actions/auth.action';
 import { useRouter } from 'next/navigation';
 import { InputPassword } from '../ui/input-password';
 
@@ -34,8 +34,14 @@ const LoginForm = () => {
         return toast.error(result.message);
       }
 
+      const user = await getCurrentUser();
+
+      if (!user) {
+        return toast.error(result.message);
+      }
+
       toast.success("Đăng nhập thành công!");
-      const redirectUrl = result.data?.role === "collaborator"
+      const redirectUrl = user.role === "collaborator"
         ? "/affiliate/dashboard"
         : "/admin/dashboard";
 

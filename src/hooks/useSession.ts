@@ -1,32 +1,24 @@
 "use client"
 
-import { getSession } from "@/actions/auth.action";
-import { getUserById } from "@/actions/user.action";
-import { IUser } from "@/types";
+import { getCurrentUser } from "@/actions/auth.action";
+import { IUserWithRole } from "@/types";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 
 export default function useSession() {
-    const [info, setInfo] = useState<IUser | null>(null);
+    const [info, setInfo] = useState<IUserWithRole | null>(null);
 
     useEffect(() => {
         const fetchSession = async () => {
 
-            const session = await getSession();
+            const user = await getCurrentUser();
 
-            if(!session) {
-                toast.error("Lỗi không lấy được session hiện tại")
-                return;
-            }
-
-            const result = await getUserById(session.userId);
-
-            if(!result.success || !result.data) {
+            if(!user) {
                 toast.error("Lỗi không lấy được thông tin người dùng")
                 return;
             }
-            setInfo(result.data);
+            setInfo(user);
         };
 
         fetchSession();

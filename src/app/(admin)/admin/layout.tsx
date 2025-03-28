@@ -1,6 +1,5 @@
-import { getCurrentUser } from '@/actions/auth.action';
+import { guardRole } from '@/actions/guard.action';
 import MainLayout from '@/components/layout/admin/MainLayout';
-import { redirect } from 'next/navigation';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -10,10 +9,17 @@ export const dynamic = 'force-dynamic';
 
 const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect('/login');
-  }
+  const user = await guardRole({
+    acceptRoles: ["admin", "staff"],
+    redirectToIfFail: '/',
+    rules: [
+      {
+        preventRole: "collaborator",
+        redirectTo: "/affiliate/dashboard"
+      }
+    ]
+  });
+
 
   return (
     <MainLayout user={user}>
