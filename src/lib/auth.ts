@@ -14,10 +14,10 @@ export const auth = betterAuth({
     },
     user: {
         additionalFields: {
-            role: {
+            phone: {
                 type: "string",
-                required: true,
-                input: false
+                required: false,
+                input: true 
             }
         }
     },

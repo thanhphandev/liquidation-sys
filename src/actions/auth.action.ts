@@ -41,6 +41,7 @@ export async function hashPassword(password: string): Promise<string> {
 export async function verifyPassword(hashedPassword: string, inputPassword: string): Promise<boolean> {
     return await verify(hashedPassword, inputPassword);
 }
+
 export const signUpAction = async (data: ISignUp) => {
     try {
         const passwordStatus = await checkBreachedPassword(data.password);
@@ -52,6 +53,7 @@ export const signUpAction = async (data: ISignUp) => {
                 name: data.name,
                 email: data.email,
                 password: data.password,
+                phone: data.phone
             },
         })
 

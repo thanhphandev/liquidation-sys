@@ -13,7 +13,7 @@ const UserColumn = (
 ): ColumnDef<IUserWithRole>[] => [
     {
       accessorKey: "name",
-      header: "Tên cộng tác viên",
+      header: "Tên người dùng",
       cell: ({ row }) => <span>{row.getValue("name")}</span>,
     },
     {
@@ -34,7 +34,7 @@ const UserColumn = (
     {
       accessorKey: "banned",
       header: "Trạng thái",
-      cell: ({ row }) => <span>{row.getValue("isBanned") ? "Bị cấm" : "Đang hoạt động"}</span>,
+      cell: ({ row }) => <span>{row.getValue("banned") ? "Bị cấm" : "Đang hoạt động"}</span>,
     },
     {
       id: "actions",

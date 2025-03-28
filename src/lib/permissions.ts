@@ -3,19 +3,22 @@ import { createAccessControl } from "better-auth/plugins/access";
  
 const statement = { 
     ...defaultStatements,
+    collaborator: ["create", "update", "delete"],
 } as const; 
  
 export const ac = createAccessControl(statement); 
 
 export const staff = ac.newRole({
-    user: ["list"]
+    user: ["list"],
+    collaborator: []
 });
 
 export const admin = ac.newRole({
-    ...adminAc.statements
+    ...adminAc.statements,
+    collaborator: ["create", "update", "delete"]
 });
 
 export const collaborator = ac.newRole({
-    user: []
+    user: [],
+    collaborator: []
 });
-

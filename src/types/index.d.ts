@@ -144,6 +144,7 @@ export type UserAuth = {
     createdAt: Date;
     updatedAt: Date;
     image?: string | null | undefined;
+    phone?: string | null;
 }
 
 export type IUserWithRole = UserAuth & {

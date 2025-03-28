@@ -64,7 +64,7 @@ const CollaboratorColumn = (
               Xem lịch sử hoa hồng
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <Link href={`/admin/collaborators/${row.original._id}/edit`}>
+              <Link href={`/admin/collaborators/${row.original.userId?._id}/edit`}>
                 Chỉnh sửa
               </Link>
             </DropdownMenuItem>

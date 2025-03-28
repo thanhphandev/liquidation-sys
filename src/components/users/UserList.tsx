@@ -44,13 +44,14 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
 
       if (!result.success) {
         toast.error(result.message || "Đã xảy ra lỗi");
+      } else {
+        toast.success("Người dùng đã được xóa thành công");
       }
-      toast.success("Danh mục đã được xóa thành công");
 
       setIsOpen(false);
 
     } catch (error) {
-      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      toast.error("Đã xảy ra lỗi khi xóa người dùng");
       console.error(error);
     }
   };
