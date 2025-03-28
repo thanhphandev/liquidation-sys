@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import { Check, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { createOrUpdateSettings } from '@/actions/setting.action';
+import BannerUploader from './banner-uploader';
 
 interface SettingFormProps {
   initialData: ISetting | null;
@@ -28,7 +29,7 @@ export default function SettingForm({ initialData }: SettingFormProps) {
       contactEmail: "",
       maintenanceMode: false,
       minPaymentAmount: 0,
-      affiliateCommissionRate: 0,
+      banners: [],
     }
   });
 
@@ -62,7 +63,7 @@ export default function SettingForm({ initialData }: SettingFormProps) {
               {/* Basic Info Section */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Thông tin cơ bản</h3>
-                
+
                 <FormField
                   control={form.control}
                   name="siteName"
@@ -121,7 +122,7 @@ export default function SettingForm({ initialData }: SettingFormProps) {
               {/* SEO Section */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Thông tin SEO</h3>
-                
+
                 <FormField
                   control={form.control}
                   name="metaTitle"
@@ -163,7 +164,7 @@ export default function SettingForm({ initialData }: SettingFormProps) {
             {/* System Settings Section */}
             <div className="pt-4 border-t">
               <h3 className="text-lg font-medium mb-4">Cài đặt hệ thống</h3>
-              
+
               <FormField
                 control={form.control}
                 name="maintenanceMode"
@@ -210,33 +211,11 @@ export default function SettingForm({ initialData }: SettingFormProps) {
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={form.control}
-                  name="affiliateCommissionRate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phần trăm hóa hồng (%)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          min={0}
-                          step={0.01}
-                          className="w-full"
-                          onChange={event => {
-                            if (event.target.value === "") {
-                              return field.onChange(event.target.value);
-                            }
-                            return field.onChange(Number(event.target.value));
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
+            </div>
+            {/* Add BannerUploader here */}
+            <div className="pt-4 border-t">
+              <BannerUploader form={form} />
             </div>
 
             <div className="flex justify-end pt-4">

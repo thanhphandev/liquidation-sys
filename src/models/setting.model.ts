@@ -40,10 +40,9 @@ const SettingSchema = new Schema({
         type: Number,
         required: true,
     },
-    affiliateCommissionRate: {
-        type: Number,
-        required: true,
-    },
+    banners: [{
+        type: String
+    }]
 },
     {
         timestamps: true,
