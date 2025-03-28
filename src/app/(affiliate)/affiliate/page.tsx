@@ -1,7 +1,7 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation'
 
 const Page = () => {
-    redirect('/affiliate/dashboard');
+    permanentRedirect('/affiliate/dashboard');
 }
 
 export default Page;

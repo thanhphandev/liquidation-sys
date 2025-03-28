@@ -118,7 +118,7 @@ export const SettingInputSchema = z.object({
     contactEmail: Email.optional().or(z.literal("")),
     maintenanceMode: z.boolean(),
     minPaymentAmount: z.number(),
-    affiliateCommissionRate: z.number(),
+    banners: z.string().array().optional(),
 })
 
 export const BlacklistSchema = z.object({

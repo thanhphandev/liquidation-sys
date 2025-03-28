@@ -1,7 +1,7 @@
 import { getBlacklist } from "@/actions/blacklist.action";
 import { getSettings } from "@/actions/setting.action";
 import BlacklistForm from "@/components/setting/blacklist-form";
-import SettingForm from "@/components/setting/SettingForm";
+import SettingForm from "@/components/setting/setting-form";
 
 export const dynamic = "force-dynamic";
 

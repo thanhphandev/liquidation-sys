@@ -47,7 +47,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tên sản phẩm *</FormLabel>
+              <FormLabel>Tên sản phẩm  <span className="text-red-500">*</span></FormLabel>
               <FormControl>
                 <Input
                   {...field}
@@ -117,7 +117,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
               render={({ field }) => {
                 return (
                   <FormItem>
-                    <FormLabel>Danh mục con*</FormLabel>
+                    <FormLabel>Danh mục con</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value ?? ""} value={field.value ?? ""}>
                       <FormControl>
                         <SelectTrigger>
@@ -210,7 +210,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           name="original_price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Giá Gốc <span className="text-red-500">*</span></FormLabel>
+              <FormLabel>Giá Gốc</FormLabel>
               <FormControl>
                 <Input
                   type="number"

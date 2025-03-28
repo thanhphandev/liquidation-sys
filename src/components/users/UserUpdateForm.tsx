@@ -17,7 +17,6 @@ import vietnameseOfRole from "@/helpers/vietnameseOfRole";
 
 const modelName = "người dùng";
 const roles = [
-  "collaborator",
   "admin",
   "staff"
 ];
