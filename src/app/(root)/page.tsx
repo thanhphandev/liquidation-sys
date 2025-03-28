@@ -6,7 +6,7 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/product-card';
-import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
+// import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
 
 
 export const revalidate = 30

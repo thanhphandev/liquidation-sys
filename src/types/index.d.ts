@@ -23,13 +23,13 @@ export type IDate = {
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
 export type IOrderInput = z.infer<typeof OrderInputSchema>;
-export type IProductDetails = IProductInput & {
+export type IProductDetails = Omit<IProductInput, "category"> & {
     _id: string;
     category: {
         _id: string;
         name: string;
         slug: string;
-    };
+    }[];
     subcategory: {
         _id: string;
         name: string;

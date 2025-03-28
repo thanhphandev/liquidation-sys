@@ -1,5 +1,5 @@
 import { Controller, UseFormReturn } from "react-hook-form";
-import { Button } from '@/components/ui/button'
+// import { Button } from '@/components/ui/button'
 import { IProductInput } from "@/types";
 import { CategoryType } from "@/models/category.model";
 
@@ -7,8 +7,9 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 // import RichTextEditor from "@/components/editor/RichTextEditor";
 import Editor from "@/components/editor/Editor";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CircleX } from "lucide-react";
+import { MultiSelect } from "@/components/ui/multi-select";
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+// import { CircleX } from "lucide-react";
 
 interface BasicInformationProps {
   form: UseFormReturn<IProductInput>;
@@ -17,20 +18,24 @@ interface BasicInformationProps {
 
 const BasicInformation = ({ form, categories }: BasicInformationProps) => {
 
-  const subcategories = () => {
-    const category = categories.find(e => e._id === form.watch("category"));
+  // const subcategories = () => {
+  //   const category = categories.find(e => e._id === form.watch("category"));
+  //
+  //   if (!category) return [];
+  //   return category.subcategories;
+  // }
 
-    if (!category) return [];
-    return category.subcategories;
-  }
-
-  const handleReset = () => {
-    if (form.getValues("subcategory") !== "") {
-      form.setValue("subcategory", "");
-    } else {
-      form.setValue("category", "");
-    }
-  }
+  // const handleReset = () => {
+  //   if (form.getValues("subcategory") !== "") {
+  //     form.setValue("subcategory", "");
+  //   } else {
+  //     form.setValue("category", "");
+  //   }
+  // }
+  const categoryList = categories.map(e => ({
+    label: e.name,
+    value: e._id
+  }))
 
   return (
     <div className="space-y-4">
@@ -71,6 +76,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           )}
         />
       </div>
+      {/*
       <div className="flex flex-row gap-2">
         <FormField
           control={form.control}
@@ -102,7 +108,8 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             );
           }}
         />
-        {subcategories().length > 0 &&
+        {
+          subcategories().length > 0 &&
           <>
             <FormField
               control={form.control}
@@ -142,13 +149,33 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           </>
         }
       </div>
+      */}
+      <FormField
+        control={form.control}
+        name="category"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Danh mục <span className="text-red-500">*</span></FormLabel>
+            <FormControl>
+              <MultiSelect
+                options={categoryList}
+                onValueChange={field.onChange}
+                defaultValue={field.value}
+                variant={"inverted"}
+                asChild={true}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       <Controller
         name="description"
         control={form.control}
         render={({ field }) => (
           <>
-          <FormLabel>Mô tả sản phẩm</FormLabel>
-          <Editor value={field.value} onChange={field.onChange} />
+            <FormLabel>Mô tả sản phẩm</FormLabel>
+            <Editor value={field.value} onChange={field.onChange} placeholder="" />
           </>
         )}
       />

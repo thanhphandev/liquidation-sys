@@ -22,6 +22,7 @@ const roles = [
 ];
 
 export default function UserUpdateForm({ id, initialData }: { id: string, initialData: IUserUpdate }) {
+  console.log(initialData)
 
   const router = useRouter();
 

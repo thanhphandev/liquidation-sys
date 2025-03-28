@@ -45,7 +45,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
       dimensions: "",
       defects: [],
       notes: "",
-      category: "",
+      category: [],
       subcategory: "",
       original_price: 0,
       color: "",
@@ -54,7 +54,6 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
     }
   });
 
-  console.log("Form errors:", form.formState);
   const onSubmit = async (data: IProductInput) => {
     try {
       data.slug = generateSlug(data.name);

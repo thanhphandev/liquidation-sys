@@ -36,7 +36,7 @@ const LoginForm = () => {
 
       toast.success("Đăng nhập thành công!");
       const redirectUrl = result.data?.role === "collaborator"
-        ? "/affilate/dashboard"
+        ? "/affiliate/dashboard"
         : "/admin/dashboard";
 
       router.push(redirectUrl);

@@ -128,6 +128,32 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         return { products: [], total: 0, category: "Danh mục không tồn tại" };
     }
 };
+export const getProductsByCategories = async (slug: string[], page: number = 1, limit: number = 20) => {
+    try {
+        await connectDb();
+
+        // const category = await Category.findOne({ slug }).lean();
+        // const categoryName = category?.name || "Danh mục không tồn tại";
+        // if (!category) return { products: [], total: 0, category: categoryName };
+
+        const [products, total] = await Promise.all([
+            Product.find({ category: { $in: slug }})
+                .populate("category")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean(),
+            Product.countDocuments({ category: {$in: slug }}),
+        ]);
+
+        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined"};
+
+        return response;
+    } catch (error) {
+        console.error(error);
+        return { products: [], total: 0, category: "Danh mục không tồn tại" };
+    }
+};
 export const getProductsBySubcategory = async (slug: string, page: number = 1, limit: number = 20) => {
     try {
         await connectDb();

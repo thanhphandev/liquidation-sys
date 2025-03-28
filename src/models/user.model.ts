@@ -1,5 +1,6 @@
 import { IUserInput } from '@/types';
 import { Document, Schema, model, Model, models } from 'mongoose';
+import { Collaborator } from './collaborator.model';
 
 export interface UserType extends Document, IUserInput {
     _id: string;
@@ -41,5 +42,11 @@ const UserSchema = new Schema({
         collection: "users"
     }
 )
+
+UserSchema.pre('deleteOne', { document: false, query: true }, async function(next) {
+    const doc = await this.model.findOne(this.getFilter());
+    await Collaborator.findOneAndDelete({ userId: doc._id })
+    next()
+})
 
 export const User = (models.User as Model<UserType>) || model<UserType>("User", UserSchema)
