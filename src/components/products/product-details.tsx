@@ -20,13 +20,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
   const { addToCart } = useCartStore();
   const [quantity, setQuantity] = useState(1)
   const router = useRouter()
-  const [htmlContent, setHtmlContent] = useState("");
-  const isMobile = useMediaQuery('(max-width: 640px)');
-  const [isExpandInfo, setIsExpendInfo] = useState(false);
-
-  useEffect(() => {
-    setIsExpendInfo(!isMobile)
-  }, [isMobile])
+  const [htmlContent, setHtmlContent] = useState("")
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value)
@@ -108,11 +102,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     <div className="bg-white">
       <nav className="p-4 text-sm">
         <ol className="flex items-center space-x-1">
-          <li><Link href="/" className="text-gray-500 hover:text-primary">Trang chủ</Link></li>
-          <li><span className="text-gray-400 mx-1">/</span></li>
-          {/*
-          <li><Link href={`/category/${product.category?.slug}`} className="text-gray-500 hover:text-primary">{product.category?.name}</Link></li> 
-          */}
+          <li><Link href="/" className="text-gray-500 hover:text-primary font-bold">Trang chủ</Link></li>
           <li><span className="text-gray-400 mx-1">/</span></li>
           <li className="text-gray-700 font-medium truncate max-w-xs">{product.name}</li>
         </ol>
@@ -121,7 +111,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-5">
           <div className="flex items-center justify-center relative">
-            <ProductGallery media={product.media.length > 0 ? product.media : [ 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e']} />
+            <ProductGallery media={product.media.length > 0 ? product.media : ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e']} />
             <span className="absolute right-0 top-0 bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">
               {product.quantity > 0 ? 'Còn hàng' : 'Hết hàng'}
             </span>
@@ -264,20 +254,16 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
               )}
             </div>
           </div>
-          <div className={`px-5 text-justify mt-5 overflow-hidden transition-all duration-500 ease-in-out ${isExpandInfo ? "max-h-[500px]" : "max-h-[50px]"}`}>
-            <h3 onClick={() => setIsExpendInfo(e => !e)} className="flex flex-row gap-2 cursor-pointer text-sm font-semibold mb-4 pb-2 border-b border-gray-200 transition-[margin]">
+          <div className="px-5 text-justify mt-5 overflow-hidden transition-all duration-500 ease-in-out">
+            <h3 className="flex flex-row gap-2 text-sm font-semibold mb-4 pb-2 border-b border-gray-200">
               <MapPinCheckInside className="h-6 w-6 inline-block" />
               Thông tin bán và giao hàng
-              {isExpandInfo ?
-                <ChevronUp />
-                :
-                <ChevronDown />}
-            </h3 >
-            <ul className='text-sm flex flex-col gap-3'>
-              <li>Khách hàng đặt mua online trên website hoặc đến kho trực tiếp mua hàng.</li>
-              <li>Tất cả các mặt hàng có hình trên web là có ở kho.</li>
-              <li>Mọi thắc mắc khác vui lòng liên hệ trực tiếp bộ phận bán hàng để được tư vấn.</li>
-              <li>Tất cả các mặt hàng bán theo giá niêm yết;</li>
+            </h3>
+            <ul className="text-sm flex flex-col gap-3">
+              <li>Quý khách có thể đặt mua trực tuyến trên website hoặc đến trực tiếp kho hàng.</li>
+              <li>Tất cả sản phẩm hiển thị trên website đều có sẵn tại kho.</li>
+              <li>Mọi thắc mắc vui lòng liên hệ bộ phận bán hàng để được hỗ trợ nhanh chóng.</li>
+              <li>Sản phẩm được bán theo giá niêm yết, không thương lượng.</li>
             </ul>
           </div>
         </div>

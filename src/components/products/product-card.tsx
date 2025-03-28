@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useCartStore } from '@/stores/cart-store'
 import { toast } from 'react-hot-toast'
 import { useState } from 'react'
+import useSession from '@/hooks/useSession';
 
 interface ProductCardProps {
   product: IProductDetails
@@ -16,7 +17,6 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCartStore();
   const [isHovered, setIsHovered] = useState(false);
-  // const [isFavorite, setIsFavorite] = React.useState(false);
 
   const handleAddToCart = () => {
     const cartProduct = {
