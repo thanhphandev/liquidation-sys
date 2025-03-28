@@ -1,9 +1,11 @@
 'use server'
 
+import { auth } from '@/lib/auth';
 import { connectDb } from '@/lib/mongodb';
 import { Settings, type SettingType } from '@/models/setting.model';
 import type { ISetting } from '@/types';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 
 export const getSettings = async (): Promise<SettingType | null> => {
     try {
@@ -27,10 +29,15 @@ export async function createOrUpdateSettings(settingsData: ISetting) {
         await connectDb();
         const existingSettings = await Settings.findOne({});
         if (existingSettings) {
+            const isSuccess = await canUpdateSetting();
+
+            if (!isSuccess) {
+                return { success: false, message: "not have permission" };
+            }
             await Settings.findOneAndUpdate(
                 {},
                 { $set: settingsData },
-                { new: true}
+                { new: true }
             );
             revalidatePath("/admin/settings");
             return { success: true, message: "Cập nhật thành công" };
@@ -50,4 +57,16 @@ export async function createOrUpdateSettings(settingsData: ISetting) {
             message: "Đã có lỗi xảy ra"
         }
     }
+}
+
+async function canUpdateSetting() {
+    const { success } = await auth.api.userHasPermission({
+        headers: await headers(),
+        body: {
+            permission: {
+                setting: ["update"]
+            }
+        }
+    })
+    return success;
 }

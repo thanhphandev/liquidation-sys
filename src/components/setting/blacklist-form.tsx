@@ -40,22 +40,24 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
   const onSubmit = async (data: IBlacklistInput) => {
     // Check if IP already exists in the blacklist
     if (blacklistItems.some(item => item.ipAddress === data.ipAddress)) {
-      form.setError("ipAddress", { 
-        message: "IP này đã tồn tại trong danh sách chặn" 
+      form.setError("ipAddress", {
+        message: "IP này đã tồn tại trong danh sách chặn"
       });
       return;
     }
 
     setIsSubmitting(true);
-    
+
     try {
-      await addToBlacklist(data.ipAddress, data.fingerprint);
-      
-      form.reset();
-      toast.success("Đã thêm IP vào danh sách chặn");
+      const result = await addToBlacklist(data.ipAddress, data.fingerprint);
+      if (result.success) {
+        form.reset();
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
     } catch (error) {
       console.error("Error adding IP to blacklist:", error);
-      toast.error("Có lỗi xảy ra khi thêm IP");
     } finally {
       setIsSubmitting(false);
     }
@@ -63,11 +65,16 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
 
   const handleRemoveIp = async (ipAddress: string) => {
     setIsLoading(true);
-    
-    try {
-      await removeFromBlacklist(ipAddress);
 
-      toast.success("Đã xóa IP khỏi danh sách chặn");
+    try {
+      const result = await removeFromBlacklist(ipAddress);
+
+      if (result.success) {
+        form.reset();
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
     } catch (error) {
       console.error("Error removing IP from blacklist:", error);
       toast.error("Có lỗi xảy ra khi xóa IP");
@@ -107,7 +114,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={form.control}
                 name="fingerprint"
@@ -127,7 +134,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
                 )}
               />
             </div>
-            
+
             <div className="flex justify-end">
               <Button
                 type="submit"
@@ -152,7 +159,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
 
         <div className="mt-6">
           <h3 className="text-lg font-medium mb-3">Danh sách đã chặn</h3>
-          
+
           {blacklistItems.length === 0 ? (
             <Alert className="bg-blue-50 border-blue-200">
               <AlertCircle className="h-4 w-4 text-blue-500" />
