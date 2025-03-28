@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu, User, LogOut, Bell, Settings } from 'lucide-react';
+import { Menu, User, LogOut, Bell, Settings, Home } from 'lucide-react';
 import { logOutAction } from '@/actions/auth.action';
 import toast from 'react-hot-toast';
 import { UserAuth } from '@/types';
@@ -64,6 +64,10 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
           <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
             3
           </span>
+        </button>
+
+        <button onClick={() => router.push('/')} className="p-2 rounded-lg text-gray-700 hover:bg-gray-100 relative">
+          <Home size={20} />
         </button>
 
         {/* Profile Dropdown */}

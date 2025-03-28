@@ -56,7 +56,9 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
   const onSubmit = async (data: IProductInput) => {
     try {
-      data.slug = generateSlug(data.name);
+      if (!data.slug) {
+        data.slug = generateSlug(data.name);
+      }
 
       let result;
       if (initialData && productId) {

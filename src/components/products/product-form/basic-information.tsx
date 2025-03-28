@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 // import RichTextEditor from "@/components/editor/RichTextEditor";
 import Editor from "@/components/editor/Editor";
 import { MultiSelect } from "@/components/ui/multi-select";
+import { useEffect } from "react";
 // import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 // import { CircleX } from "lucide-react";
 
@@ -36,6 +37,15 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
     label: e.name,
     value: e._id
   }))
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === "category" && !value.category) {
+        form.setValue("category", []); // Reset giá trị category về mảng rỗng
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   return (
     <div className="space-y-4">

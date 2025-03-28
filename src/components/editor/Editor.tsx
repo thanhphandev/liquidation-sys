@@ -63,6 +63,12 @@ const Editor = ({ value, placeholder = "...", onChange }: EditorProps) => {
     }
   }, [quill, value, onChange]);
 
+  useEffect(() => {
+    if (quill && value === "") {
+      quill.setText("");
+    }
+  }, [value, quill]);
+
   return (
     <div>
       <div ref={quillRef} />

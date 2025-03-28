@@ -18,7 +18,6 @@ type Props = {
 
 const Header = ({ categories }: Props) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    // const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
     const { cartProducts } = useCartStore();
@@ -26,20 +25,6 @@ const Header = ({ categories }: Props) => {
     const pathname = usePathname();
 
     const cartNotification = cartProducts.reduce((acc, item) => acc + item.quantity, 0);
-
-    // useEffect(() => {
-    //     const handleScroll = () => {
-    //         if (window.scrollY > 10) {
-    //             setIsScrolled(true);
-    //         } else {
-    //             setIsScrolled(false);
-    //         }
-    //     };
-    //     window.addEventListener('scroll', handleScroll);
-    //     return () => {
-    //         window.removeEventListener('scroll', handleScroll);
-    //     };
-    // }, []);
 
     const toggleSubcategory = (categoryId: string) => {
         if (activeCategory === categoryId) {
@@ -103,10 +88,10 @@ const Header = ({ categories }: Props) => {
                                     <Link
                                         href={`/category/${category.slug}`}
                                         className={cn(
-                                            'text-sm font-medium transition-colors',
+                                            'text-sm font-medium transition-colors rounded-md px-4 py-2',
                                             isActivePath(category.slug ?? "")
-                                                ? 'text-primary font-semibold bg-eggshell-light rounded-md px-4 py-2'
-                                                : 'text-gray-700 hover:text-primary'
+                                                ? 'text-white font-semibold bg-amber-500'
+                                                : 'text-gray-700 bg-amber-100 hover:text-primary'
                                         )}
                                     >
                                         {category.name}
