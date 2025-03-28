@@ -8,7 +8,6 @@ import Image from 'next/image'
 import { useCartStore } from '@/stores/cart-store'
 import { toast } from 'react-hot-toast'
 import { useState } from 'react'
-import useSession from '@/hooks/useSession';
 
 interface ProductCardProps {
   product: IProductDetails

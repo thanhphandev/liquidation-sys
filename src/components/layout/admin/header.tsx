@@ -66,7 +66,6 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
 
         <button onClick={() => router.push('/')} className="p-2 rounded-lg text-gray-700 hover:bg-gray-100 relative">
           <Home size={20} />
-          Giao diện chính
         </button>
 
         {/* Profile Dropdown */}

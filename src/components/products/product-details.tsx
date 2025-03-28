@@ -4,13 +4,12 @@ import type { IProductDetails } from '@/types'
 import { useEffect, useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
-import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside, ChevronDown, ChevronUp } from 'lucide-react'
+import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import ProductGallery from './product-gallery'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/stores/cart-store'
-import { useMediaQuery } from '@/hooks/use-media-query'
 
 interface IProductDetailsProps {
   product: IProductDetails

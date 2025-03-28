@@ -42,9 +42,7 @@ export async function createSession(userId: string, email: string, role: string)
 
 export async function verifySession(): Promise<JwtPayload | null> {
     const cookie = (await cookies()).get(cookieConfig.name)?.value;
-    console.log('cookie', cookie);
     if (!cookie) {
-        console.log('⚠️ No session token found.');
         return null;
     }
     try {
