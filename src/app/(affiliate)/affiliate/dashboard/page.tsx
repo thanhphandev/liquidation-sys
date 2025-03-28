@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import CommissionHistory from '@/components/affiliate/commission-history'
 import PerformanceSummary from '@/components/affiliate/performance-summary'
 import { env } from '@/env'
+import LogoutButton from '@/components/affiliate/logout-button'
 
 export const dynamic = "force-dynamic"
 
@@ -51,6 +52,7 @@ const Page = async () => {
         </div>
         
         <CommissionHistory history={collaborator.data.commissionHistory ?? []} />
+        <LogoutButton />
       </div>
     </div>
   )
