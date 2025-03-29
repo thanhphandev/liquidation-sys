@@ -7,18 +7,11 @@ export async function middleware(req: NextRequest) {
     const protectedPaths = ['/admin', '/affiliate'];
 
     if (protectedPaths.some((path) => pathname.startsWith(path))) {
-        // const session = await verifySession();
         const session = getSessionCookie(req, {})
 
         if (!session) {
             return NextResponse.redirect(new URL('/login', req.url));
         }
-        // if (session.user.role === 'collaborator' && pathname.startsWith('/admin')) {
-        //     return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
-        // }
-        // if (session.user.role !== 'collaborator' && pathname.startsWith('/affiliate')) {
-        //     return NextResponse.redirect(new URL('/admin/dashboard', req.url));
-        // }
     }
 
     return NextResponse.next();

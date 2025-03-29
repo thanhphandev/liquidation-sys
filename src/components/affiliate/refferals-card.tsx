@@ -32,20 +32,19 @@ import {
 
 interface ReferralCardProps {
     referralCode: string;
-    referralLink: string;
     programName?: string;
     rewardDescription?: string;
 }
 
-const ReferralCard: React.FC<ReferralCardProps> = ({
+const ReferralCard = ({
     referralCode,
-    referralLink,
     programName = "Referral Program",
     rewardDescription = "Earn rewards for every successful referral!"
-}) => {
+} : ReferralCardProps) => {
     const [showShareModal, setShowShareModal] = useState(false);
     const [showQRCodeModal, setShowQRCodeModal] = useState(false);
     const qrRef = useRef<SVGSVGElement | null>(null);
+    const referralLink = `${process.env.NEXT_PUBLIC_APP_URL}/?ref=${referralCode}`;
 
     const copyToClipboard = (text: string, successMessage: string) => {
         navigator.clipboard.writeText(text);

@@ -89,8 +89,7 @@ export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails
     try {
         await connectDb();
         
-        const previousOrder = await Order.findById(id).lean();
-        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
+        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true }).lean() as IOrderDetails;
 
         if (updatedStatus === "completed") {
             for (const item of order.items) {
@@ -98,11 +97,9 @@ export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails
                     $inc: { quantity: -item.quantity }
                 });
             }
-
-            if (previousOrder?.status !== "completed" && updatedOrder?.referralCode) {
-                await processAffiliateCommission(updatedOrder);
-            }
         }
+
+        await processAffiliateCommission(updatedOrder);
 
         revalidatePath(`/admin/transactions/${id}`);
         return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails };

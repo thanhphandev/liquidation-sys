@@ -59,6 +59,7 @@ export type ICollaborator = ICollaboratorInput & {
 export interface CommissionHistoryType {
     orderId: string;
     orderTotal: number;
+    status: 'completed' | 'cancelled';
     commissionAmount: number;
     commissionRate: number;
     customerName: string;
@@ -76,7 +77,7 @@ export type ICollaboratorDetails = {
     };
     referralCode: string;
     comissionRate: number;
-    totalEarnings: number;
+    balance: number;
     totalReferrals: number;
     commissionHistory: CommissionHistoryType[];
     createdAt: Date;

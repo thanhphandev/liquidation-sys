@@ -56,15 +56,6 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
         }
 
-        // const hashedPassword = await hashPassword(collaborator.password);
-        // const newUser = await User.create({
-        //     email: collaborator.email,
-        //     phone: collaborator.phone,
-        //     name: collaborator.name,
-        //     role: "collaborator",
-        //     password: hashedPassword,
-        // });
-
         const userData = {
             name: collaborator.name,
             email: collaborator.email,
@@ -87,13 +78,14 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             commissionHistory: []
         });
 
+        revalidatePath('/admin/collaborators');
+
         return { success: true, message: 'Tạo cộng tác viên thành công', data: null };
     } catch (error) {
         console.error(`❌ Failed to create collaborator:`, error);
         if (error instanceof ZodError) {
             return { success: false, message: "Validation error.", errors: error.format() };
         }
-        revalidatePath('/admin/collaborators');
         return { success: false, message: "Failed to create collaborator." };
     }
 };
@@ -225,7 +217,7 @@ export const deleteCollaborator = async (_id: string) => {
 
 export const processAffiliateCommission = async (order: IOrderDetails) => {
     try {
-        if (order.status !== 'completed' || !order.referralCode) {
+        if (order.status === 'pending' || !order.referralCode) {
             return;
         }
         const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
@@ -237,6 +229,7 @@ export const processAffiliateCommission = async (order: IOrderDetails) => {
 
         const commissionHistory: CommissionHistoryType = {
             orderId: order.orderId,
+            status: order.status,
             orderTotal: order.totalPrice,
             commissionAmount,
             commissionRate,
@@ -246,7 +239,7 @@ export const processAffiliateCommission = async (order: IOrderDetails) => {
 
         await Collaborator.findByIdAndUpdate(collaborator._id, {
             $inc: {
-                totalEarnings: commissionAmount,
+                balance: commissionAmount,
                 totalReferrals: 1
             },
             $push: { commissionHistory }

@@ -6,35 +6,33 @@ import { formatMoney } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 interface PerformanceSummaryProps {
-  totalEarnings: number;
+  balance: number;
   totalReferrals: number;
   commissionRate: number;
   lastMonthEarnings?: number;
 }
 
 const PerformanceSummary = ({
-  totalEarnings,
+  balance,
   totalReferrals,
   commissionRate,
   lastMonthEarnings = 0
 }: PerformanceSummaryProps) => {
-  const earningsTrend = lastMonthEarnings ? 
-    ((totalEarnings - lastMonthEarnings) / lastMonthEarnings * 100).toFixed(1) : 0;
 
   const performanceCards = [
     {
-      title: "Tổng hoa hồng",
-      value: formatMoney(totalEarnings),
+      title: "Số dư tài khoản",
+      value: formatMoney(balance),
       icon: <DollarSign className="h-4 w-4 text-blue-500" />,
-      description: "Tổng thu nhập từ affiliate",
-      trend: parseFloat(earningsTrend.toString())
+      description: "Số dư hiện tại",
+      trend: 0
     },
     {
       title: "Số người giới thiệu",
       value: totalReferrals.toString(),
       icon: <Users className="h-4 w-4 text-green-500" />,
       description: "Số người đã đăng ký qua link của bạn",
-      trend: 0 // Add actual trend calculation if needed
+      trend: 0 
     },
     {
       title: "Tỉ lệ hoa hồng",
