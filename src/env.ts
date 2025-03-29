@@ -4,7 +4,6 @@ export const envSchema = z.object({
     MONGO_URI: z.string().nonempty(),
     NODE_ENV: z.enum(["development", "production", "test"]),
     NEXT_PUBLIC_APP_URL: z.string(),
-    AUTH_JWT: z.string(),
     BETTER_AUTH_SECRET: z.string(),
     BETTER_AUTH_URL: z.string(),
     CLOUDINARY_CLOUD_NAME: z.string(),
