@@ -1,5 +1,6 @@
 import { getAllUsers } from "@/actions/user.action";
 import UserList from "@/components/users/UserList";
+import { IUserWithRole } from "@/types";
 
 export default async function Page() {
 
@@ -7,7 +8,7 @@ export default async function Page() {
 
   return (
     <div className="container mx-auto py-10">
-      <UserList data={result || []} />
+      <UserList data={result as IUserWithRole[] || []} />
     </div>
   )
 }

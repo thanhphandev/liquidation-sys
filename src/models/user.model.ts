@@ -4,7 +4,7 @@ import { Collaborator } from './collaborator.model';
 
 export interface UserType extends Document, IUserInput {
     _id: string;
-    isBanned: boolean;
+    banned: boolean;
     createAt: Date;
     updateAt: Date;
 }
@@ -23,6 +23,10 @@ const UserSchema = new Schema({
         type: String,
         required: true,
     },
+    emailVerifed: {
+        type: String,
+        require: false
+    },
     phone: {
         type: String,
         required: false,
@@ -32,14 +36,14 @@ const UserSchema = new Schema({
         enum: ['staff', 'admin', 'collaborator'],
         default: 'staff',
     },
-    isBanned: {
+    banned: {
         type: Boolean,
         default: false,
     }
 },
     {
         timestamps: true,
-        collection: "users"
+        collection: "user"
     }
 )
 

@@ -3,18 +3,20 @@
 import { connectDb } from "@/lib/mongodb";
 import { CollaboratorInputSchema, CollaboratorUpdateSchema } from "@/lib/validator";
 import { User } from "@/models/user.model";
-import type { 
+import type {
     ICollaboratorDetails,
-     ICollaboratorInput,
-      ICollaboratorUpdate,
-       IOrderDetails,
-        CommissionHistoryType
-     } from "@/types";
-import { checkBreachedPassword, getSession, hashPassword } from "./auth.action";
+    ICollaboratorInput,
+    ICollaboratorUpdate,
+    IOrderDetails,
+    CommissionHistoryType
+} from "@/types";
+import { checkBreachedPassword, getSession } from "./auth.action";
 import { ZodError } from "zod";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
 import { Collaborator } from "@/models/collaborator.model";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 
 
 export const createCollaborator = async (collaborator: ICollaboratorInput) => {
@@ -24,6 +26,12 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         const session = await getSession();
         if (!session) {
             return { success: false, message: "You must be logged in to create a collaborator." };
+        }
+
+        const isSuccess = await canDoCollaboratorAction("create");
+
+        if (!isSuccess) {
+            return { success: false, message: "not have permission" };
         }
 
         const validation = CollaboratorInputSchema.safeParse(collaborator);
@@ -48,17 +56,32 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
         }
 
-        const hashedPassword = await hashPassword(collaborator.password);
-        const newUser = await User.create({
-            email: collaborator.email,
-            phone: collaborator.phone,
+        // const hashedPassword = await hashPassword(collaborator.password);
+        // const newUser = await User.create({
+        //     email: collaborator.email,
+        //     phone: collaborator.phone,
+        //     name: collaborator.name,
+        //     role: "collaborator",
+        //     password: hashedPassword,
+        // });
+
+        const userData = {
             name: collaborator.name,
+            email: collaborator.email,
+            password: collaborator.password,
             role: "collaborator",
-            password: hashedPassword,
-        });
+            data: {
+                phone: collaborator.phone
+            }
+        }
+
+        const { user } = await auth.api.createUser({
+            headers: await headers(),
+            body: userData
+        })
 
         await Collaborator.create({
-            userId: newUser._id,
+            userId: user.id,
             referralCode: collaborator.referralCode,
             comissionRate: collaborator.comissionRate,
             commissionHistory: []
@@ -82,6 +105,12 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
         const session = await getSession();
         if (!session) {
             return { success: false, message: "You must be logged in to update a collaborator." };
+        }
+
+        const isSuccess = await canDoCollaboratorAction("update");
+
+        if (!isSuccess) {
+            return { success: false, message: "not have permission" };
         }
 
         const validation = CollaboratorUpdateSchema.safeParse(updatedData);
@@ -174,6 +203,12 @@ export const deleteCollaborator = async (_id: string) => {
             return { success: false, message: "You must be logged in to delete collaborator." };
         }
 
+        const isSuccess = await canDoCollaboratorAction("delete");
+
+        if (!isSuccess) {
+            return { success: false, message: "not have permission" };
+        }
+
         await connectDb();
 
         await User.findByIdAndDelete(_id);
@@ -238,29 +273,29 @@ export async function getAvailableReferralCodes() {
 //   try {
 //     await connectDb();
 //     const session = await getSession();
-    
+
 //     if (!session) {
 //       return { success: false, message: "Bạn chưa đăng nhập." };
 //     }
-    
+
 //     const affiliate = await Affiliate.findOne({ userId: session.userId }).lean();
 //     if (!affiliate) {
 //       return { success: false, message: "Bạn không phải là cộng tác viên." };
 //     }
-    
+
 //     // Tính toán thêm một số thống kê
 //     const thisMonth = new Date();
 //     thisMonth.setDate(1);
 //     thisMonth.setHours(0, 0, 0, 0);
-    
+
 //     const monthlyEarnings = affiliate.commissionHistory
 //       .filter(h => new Date(h.createdAt) >= thisMonth)
 //       .reduce((sum, item) => sum + item.commissionAmount, 0);
-    
+
 //     const monthlyReferrals = affiliate.commissionHistory
 //       .filter(h => new Date(h.createdAt) >= thisMonth)
 //       .length;
-    
+
 //     return {
 //       success: true,
 //       data: {
@@ -275,6 +310,17 @@ export async function getAvailableReferralCodes() {
 //   }
 // }
 
+async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
+    const { success } = await auth.api.userHasPermission({
+        headers: await headers(),
+        body: {
+            permission: {
+                collaborator: [action]
+            }
+        }
+    })
+    return success;
+}
 
 
 

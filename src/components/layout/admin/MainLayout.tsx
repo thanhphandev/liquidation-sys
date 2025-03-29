@@ -2,11 +2,11 @@
 import { useState } from "react";
 import SideBar from '@/components/layout/admin/side-bar';
 import Header from '@/components/layout/admin/header';
-import { IUser } from "@/types";
+import { UserAuth } from "@/types";
 
 interface AdminLayoutProps {
     children: React.ReactNode;
-    user: IUser
+    user: UserAuth
 }
 
 export default function MainLayout({ children, user }: AdminLayoutProps) {

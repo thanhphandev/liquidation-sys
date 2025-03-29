@@ -1,7 +1,7 @@
 "use client";
 
 import { buttonVariants } from '@/components/ui/button';
-import { IUser } from '@/types';
+import { IUserWithRole } from '@/types';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import UserColumn from './UserColumn';
@@ -11,16 +11,16 @@ import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
 
 
-export default function UserList({ data }: { data: IUser[] }) {
+export default function UserList({ data }: { data: IUserWithRole[] }) {
   const [modal, setModal] = useState<{
     isOpen: boolean,
-    selectedUser: IUser | null
+    selectedUser: IUserWithRole | null
   }>({
     isOpen: false,
     selectedUser: null
   });
 
-  const handleDelete = async (user: IUser) => {
+  const handleDelete = async (user: IUserWithRole) => {
     setModal({
       isOpen: true,
       selectedUser: user
@@ -40,17 +40,18 @@ export default function UserList({ data }: { data: IUser[] }) {
 
       if (!selectedUser) return;
 
-      const result = await deleteUser(selectedUser._id);
+      const result = await deleteUser(selectedUser.id);
 
       if (!result.success) {
         toast.error(result.message || "Đã xảy ra lỗi");
+      } else {
+        toast.success("Người dùng đã được xóa thành công");
       }
-      toast.success("Danh mục đã được xóa thành công");
 
       setIsOpen(false);
 
     } catch (error) {
-      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      toast.error("Đã xảy ra lỗi khi xóa người dùng");
       console.error(error);
     }
   };

@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import { Menu, User, LogOut, Bell, Settings, Home } from 'lucide-react';
 import { logOutAction } from '@/actions/auth.action';
 import toast from 'react-hot-toast';
-import { IUser } from '@/types';
-import { useRouter } from 'next/navigation'
+import { UserAuth } from '@/types';
+import { useRouter } from 'next/navigation';
 
 interface HeaderProps {
   toggleSidebar: () => void;
-  user: IUser
+  user: UserAuth
 }
 
 const Header = ({ toggleSidebar, user }: HeaderProps) => {
@@ -18,7 +18,9 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
 
   const handleLogout = async () => {
     const result = await logOutAction();
-    if (!result.success) {
+    if (result.success) {
+      router.push('/login');
+    } else {
       toast.error(result.message);
     }
   }
