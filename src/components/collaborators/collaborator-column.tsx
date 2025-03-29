@@ -36,9 +36,9 @@ const CollaboratorColumn = (
       cell: ({ row }) => <span>{row.original.comissionRate}%</span>,
     },
     {
-      accessorKey: "totalEarnings",
-      header: "Tổng thu nhập",
-      cell: ({ row }) => <span>{row.original.totalEarnings}</span>,
+      accessorKey: "balance",
+      header: "Số dư",
+      cell: ({ row }) => <span>{row.original.balance}</span>,
     },
     {
       accessorKey: "totalReferrals",

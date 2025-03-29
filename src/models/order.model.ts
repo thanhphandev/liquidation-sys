@@ -18,7 +18,7 @@ const OrderSchema = new Schema<OrderType>(
         address: { type: String },
         items: [
             {
-                _id: { type: Types.ObjectId, required: true, ref: 'Product' },
+                _id: { type: String, required: true },
                 name: { type: String, required: true },
                 slug: { type: String, required: true },
                 price: { type: Number, required: true },

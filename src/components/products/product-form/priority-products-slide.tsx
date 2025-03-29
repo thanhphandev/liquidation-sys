@@ -2,12 +2,12 @@
 
 import React from 'react';
 import ProductCard from '@/components/products/product-card';
-import { 
-  Carousel, 
-  CarouselContent, 
-  CarouselItem, 
-  CarouselNext, 
-  CarouselPrevious 
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious
 } from "@/components/ui/carousel";
 import type { IProductDetails } from '@/types';
 
@@ -25,11 +25,9 @@ const PriorityProductsSlider = ({ products } : PriorityProductsSliderProps) => {
   return (
     <section className="w-full py-8 bg-gray-50">
       <div className="container mx-auto px-4">
-        <h2 className="text-3xl font-bold text-center mb-6 text-gray-800">
-          Hàng mới nhập
-        </h2>
-        
-        <Carousel 
+        <h2 className="text-2xl md:text-3xl font-bold mb-4">Sản phẩm nổi bật</h2>
+        <p className="text-gray-600 mb-6">Khám phá những sản phẩm nổi bật nhất của chúng tôi</p>
+        <Carousel
           opts={{
             align: "start",
             loop: true,
@@ -39,8 +37,8 @@ const PriorityProductsSlider = ({ products } : PriorityProductsSliderProps) => {
         >
           <CarouselContent className="-ml-2 md:-ml-4">
             {products.map((product) => (
-              <CarouselItem 
-                key={product._id} 
+              <CarouselItem
+                key={product._id}
                 className="pl-2 md:pl-4 
                            basis-[calc(50%-0.5rem)] 
                            sm:basis-[calc(33.333%-1rem)] 
@@ -52,13 +50,13 @@ const PriorityProductsSlider = ({ products } : PriorityProductsSliderProps) => {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious 
+          <CarouselPrevious
             onClick={handleNavButtonClick}
-            className="left-2 z-10 bg-white/70 hover:bg-white shadow-md" 
+            className="left-2 z-10 bg-white/70 hover:bg-white shadow-md"
           />
-          <CarouselNext 
+          <CarouselNext
             onClick={handleNavButtonClick}
-            className="right-2 z-10 bg-white/70 hover:bg-white shadow-md" 
+            className="right-2 z-10 bg-white/70 hover:bg-white shadow-md"
           />
         </Carousel>
       </div>

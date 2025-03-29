@@ -14,16 +14,33 @@ interface HeaderProps {
 
 const Header = ({ toggleSidebar, user }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLogoutLoading, setIsLogoutLoading] = useState(false);
   const router = useRouter();
 
   const handleLogout = async () => {
-    const result = await logOutAction();
-    if (result.success) {
-      router.push('/login');
-    } else {
-      toast.error(result.message);
+    setIsLogoutLoading(true);
+  
+    try {
+      toast.loading('Đang đăng xuất...');
+  
+      const result = await logOutAction();
+  
+      toast.dismiss();
+  
+      if (result.success) {
+        toast.success('Đăng xuất thành công!');
+        router.push('/login');
+      } else {
+        toast.error(result.message || 'Có lỗi xảy ra, vui lòng thử lại!');
+      }
+    } catch (error) {
+      toast.dismiss();
+      toast.error('Lỗi hệ thống, vui lòng thử lại!');
+    } finally {
+      setIsLogoutLoading(false);
     }
-  }
+  };
+  
 
   return (
     <header className="top-0 w-full bg-white shadow-md z-40 px-6 py-3 flex items-center justify-between lg:pl-64 transition-all">
@@ -94,7 +111,7 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
               <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center" onClick={() => { }}>
                 <Settings size={16} className="mr-2 text-emerald-600" /> Cài đặt
               </button>
-              <button className="cursor-pointer w-full px-4 py-2 text-left text-red-600 hover:bg-gray-50 text-sm flex items-center border-t border-gray-100" onClick={() => handleLogout()}>
+              <button disabled={isLogoutLoading} className="cursor-pointer w-full px-4 py-2 text-left text-red-600 hover:bg-gray-50 text-sm flex items-center border-t border-gray-100" onClick={() => handleLogout()}>
                 <LogOut size={16} className="mr-2" /> Đăng xuất
               </button>
             </div>

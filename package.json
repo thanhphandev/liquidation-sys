@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "https-server": "next dev --experimental-https",
     "setup-env": "node setupEnvVar.mjs env",
     "jwt-key": "node setupEnvVar.mjs jwt"
   },
