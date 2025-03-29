@@ -4,12 +4,14 @@ import type { IProductDetails } from '@/types'
 import { useEffect, useState } from 'react'
 import RelatedProducts from './related-products'
 import { formatDate, formatMoney } from '@/lib/utils'
-import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside } from 'lucide-react'
+import { Clock, ShoppingBag, TimerReset, Menu, Phone, MapPinCheckInside, Share2 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import ProductGallery from './product-gallery'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/stores/cart-store'
+import { useSessionStore } from '@/stores/session-store'
+import { generateShareUrl } from '@/lib/utils'
 
 interface IProductDetailsProps {
   product: IProductDetails
@@ -17,6 +19,11 @@ interface IProductDetailsProps {
 
 const ProductDetails = ({ product }: IProductDetailsProps) => {
   const { addToCart } = useCartStore();
+  const { user } = useSessionStore();
+
+  const isCollaborator = user?.role === 'collaborator';
+  const referralCode = user?.referralCode || "THANHPHANVAN";
+
   const [quantity, setQuantity] = useState(1)
   const router = useRouter()
   const [htmlContent, setHtmlContent] = useState("")
@@ -61,24 +68,23 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     toast.success('Đã thêm sản phẩm vào giỏ hàng')
   }
 
-  // const handleShareProduct = () => {
-  //   const productUrl = window.location.href;
-  //   const productTitle = product.name;
-  //
-  //   if (navigator.share) {
-  //     navigator.share({
-  //       title: productTitle,
-  //       text: `Xem sản phẩm ${productTitle} ngay!`,
-  //       url: productUrl
-  //     })
-  //       .then(() => console.log('Sản phẩm đã được chia sẻ'))
-  //       .catch((error) => console.error('Lỗi khi chia sẻ:', error));
-  //   } else {
-  //     navigator.clipboard.writeText(productUrl)
-  //       .then(() => toast.success('Đã sao chép link sản phẩm!'))
-  //       .catch(() => toast.error('Lỗi khi sao chép link!'));
-  //   }
-  // };
+  const handleShareProduct = () => {
+    const shareLink = generateShareUrl(referralCode, `product/${product.slug}`);
+
+    if (navigator.share) {
+      navigator.share({
+        title: product.name,
+        text: `Xem sản phẩm ${product.name} ngay!`,
+        url: shareLink
+      })
+        .then(() => console.log('Sản phẩm đã được chia sẻ'))
+        .catch((error) => console.error('Lỗi khi chia sẻ:', error));
+    } else {
+      navigator.clipboard.writeText(shareLink)
+        .then(() => toast.success('Đã sao chép link sản phẩm!'))
+        .catch(() => toast.error('Lỗi khi sao chép link!'));
+    }
+  };
 
   const calculateDiscount = () => {
     if (!product.original_price || product.original_price <= product.price) return 0
@@ -121,6 +127,17 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
             <div>
               <div className="flex justify-between items-start">
                 <h1 className="text-xl md:text-3xl font-bold mb-2">{product.name}</h1>
+                
+                {/* Add share button for collaborators */}
+                {isCollaborator && (
+                  <button
+                    onClick={handleShareProduct}
+                    className="bg-blue-100 text-blue-700 hover:bg-blue-200 p-2 rounded-full transition-colors"
+                    title="Chia sẻ sản phẩm với mã giới thiệu của bạn"
+                  >
+                    <Share2 size={20} />
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center space-x-4 mb-4">

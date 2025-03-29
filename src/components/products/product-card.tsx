@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useCartStore } from '@/stores/cart-store'
 import { toast } from 'react-hot-toast'
 import { useSessionStore } from '@/stores/session-store'
+import { generateShareUrl } from '@/lib/utils'
 
 interface ProductCardProps {
   product: IProductDetails;
@@ -15,8 +16,12 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCartStore();
+  // Get user data from our central store - no API calls needed per component!
   const { user } = useSessionStore();
+
   const isCollaborator = user?.role === 'collaborator';
+  const referralCode = user?.referralCode || "THANHPHANVAN";
+  
   const handleAddToCart = () => {
     const cartProduct = {
       _id: product._id,
@@ -32,11 +37,11 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   const handleShareProduct = () => {
-    const shareLink = `${process.env.NEXT_PUBLIC_APP_URL}/product/${product.slug}?ref`;
+    const shareLink = generateShareUrl(referralCode, `/product/${product.slug}`);
 
     navigator.clipboard.writeText(shareLink).then(() => {
       toast.success('Liên kết chia sẻ đã được sao chép')
-    })
+    });
   }
 
   const calculateDiscount = () => {
@@ -135,7 +140,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <button
               onClick={handleShareProduct}
               className="text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center gap-1"
-              title="Chia sẻ sản phẩm"
+              title="Chia sẻ sản phẩm với mã giới thiệu của bạn"
             >
               <Share2 size={20} />
             </button>

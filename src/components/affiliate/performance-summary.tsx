@@ -16,7 +16,7 @@ const PerformanceSummary = ({
   balance,
   totalReferrals,
   commissionRate,
-  lastMonthEarnings = 0
+  // lastMonthEarnings = 0
 }: PerformanceSummaryProps) => {
 
   const performanceCards = [

@@ -8,15 +8,15 @@ export default async function Page({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params;
-  const result = await getCollaboratorById(id);
+  const collaborator = await getCollaboratorById(id);
 
-  if (!result.data) {
+  if (!collaborator) {
     notFound()
   }
 
   return (
     <div>
-      <CollaboratorUpdateForm id={id} initialData={result.data} />
+      <CollaboratorUpdateForm id={id} initialData={collaborator} />
     </div>
   )
 }

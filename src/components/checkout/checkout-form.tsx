@@ -71,7 +71,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       for (const product of cartProducts) {
         const productData = await getProductById(product._id);
         if (!productData || productData?.quantity < product.quantity) {
-          toast.error(`Sản phẩm "${productData?.name}" không đủ hàng.`);
+          toast.error(`Sản phẩm "${productData?.name}" chỉ còn ${productData?.quantity}.`);
           setIsSubmitting(false);
           return;
         }

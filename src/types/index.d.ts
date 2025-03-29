@@ -76,7 +76,7 @@ export type ICollaboratorDetails = {
         isBanned: boolean;
     };
     referralCode: string;
-    comissionRate: number;
+    commissionRate: number;
     balance: number;
     totalReferrals: number;
     commissionHistory: CommissionHistoryType[];

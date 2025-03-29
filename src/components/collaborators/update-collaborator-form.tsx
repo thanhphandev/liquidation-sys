@@ -24,7 +24,7 @@ export default function CollaboratorUpdateForm({ id, initialData }: { id: string
       email: initialData.userId.email,
       phone: initialData.userId.phone,
       referralCode: initialData.referralCode,
-      comissionRate: initialData.comissionRate
+      commissionRate: initialData.commissionRate
     }
   });
 
@@ -144,7 +144,7 @@ export default function CollaboratorUpdateForm({ id, initialData }: { id: string
 
                 <FormField
                   control={form.control}
-                  name="comissionRate"
+                  name="commissionRate"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Phần trăm hoa hồng</FormLabel>

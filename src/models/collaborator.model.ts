@@ -15,7 +15,7 @@ const CollaboratorSchema = new Schema(
     {
         userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
         referralCode: { type: String, required: true, unique: true },
-        comissionRate: { type: Number },
+        commissionRate: { type: Number },
         balance: { type: Number, default: 0 },
         totalReferrals: { type: Number, default: 0 },
         commissionHistory: [CommissionHistorySchema]

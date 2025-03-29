@@ -32,6 +32,7 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
               <TableHead>Giá trị đơn</TableHead>
               <TableHead>Hoa hồng</TableHead>
               <TableHead>Tỉ lệ</TableHead>
+              <TableHead>Trạng thái</TableHead>
               <TableHead>Ngày</TableHead>
             </TableRow>
           </TableHeader>
@@ -44,6 +45,7 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
                   <TableCell>{formatMoney(record.orderTotal)}</TableCell>
                   <TableCell>{formatMoney(record.commissionAmount)}</TableCell>
                   <TableCell>{record.commissionRate}%</TableCell>
+                  <TableCell>{record.status}</TableCell>
                   <TableCell>{formatDate(record.createdAt)}</TableCell>
                 </TableRow>
               ))

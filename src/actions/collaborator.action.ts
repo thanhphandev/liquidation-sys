@@ -74,7 +74,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         await Collaborator.create({
             userId: user.id,
             referralCode: collaborator.referralCode,
-            comissionRate: collaborator.comissionRate,
+            commissionRate: collaborator.commissionRate,
             commissionHistory: []
         });
 
@@ -131,7 +131,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
             }, { new: true }),
             Collaborator.findOneAndUpdate({ userId: _id }, {
                 referralCode: updatedData.referralCode,
-                comissionRate: updatedData.comissionRate
+                commissionRate: updatedData.commissionRate
             })
         ]);
 
@@ -164,7 +164,7 @@ export const getAllCollaborators = async () => {
 export const getCollaboratorById = async (id: string) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return { success: false, message: "Invalid product ID." };
+            return null;
         }
 
         await connectDb();
@@ -174,17 +174,14 @@ export const getCollaboratorById = async (id: string) => {
             .lean();
 
         if (!collaborator) {
-            return { success: false, message: "Collaborator not found." };
+            return null;
         }
 
-        return {
-            success: true,
-            data: JSON.parse(JSON.stringify(collaborator)) as ICollaboratorDetails
-        };
-
+        const transformObject = JSON.parse(JSON.stringify(collaborator));
+        return transformObject as ICollaboratorDetails;
     } catch (error) {
         console.log(error);
-        return { success: false, message: "Failed to fetch collaborator by ID." };
+        return null
     }
 }
 
@@ -224,7 +221,7 @@ export const processAffiliateCommission = async (order: IOrderDetails) => {
 
         if (!collaborator) return;
 
-        const commissionRate = collaborator.comissionRate || 0;
+        const commissionRate = collaborator.commissionRate || 0;
         const commissionAmount = (order.totalPrice * commissionRate) / 100;
 
         const commissionHistory: CommissionHistoryType = {

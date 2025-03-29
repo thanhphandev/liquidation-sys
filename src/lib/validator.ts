@@ -78,7 +78,7 @@ export const UserUpdateSchema = UserInputSchema.omit({ password: true });
 export const CollaboratorInputSchema = UserInputSchema.extend({
     referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
         .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
-    comissionRate: z.number()
+    commissionRate: z.number()
         .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
         .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' })
 }).omit({ role: true });
@@ -86,7 +86,7 @@ export const CollaboratorInputSchema = UserInputSchema.extend({
 export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
     referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
         .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
-    comissionRate: z.number()
+    commissionRate: z.number()
         .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
         .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' }),
 }).omit({ role: true });

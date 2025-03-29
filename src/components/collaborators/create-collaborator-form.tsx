@@ -26,7 +26,7 @@ export default function CollaboratorCreateForm() {
       phone: "",
       password: "",
       referralCode: "",
-      comissionRate: 10,
+      commissionRate: 10,
     }
   });
 
@@ -164,7 +164,7 @@ export default function CollaboratorCreateForm() {
 
                 <FormField
                   control={form.control}
-                  name="comissionRate"
+                  name="commissionRate"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Phần trăm hoa hồng</FormLabel>
