@@ -11,7 +11,6 @@ import { useState } from 'react'
 
 interface ProductCardProps {
   product: IProductDetails
-  isCollaborator?: boolean
 }
 
 export default function ProductCard({ product, isCollaborator = true }: ProductCardProps) {
