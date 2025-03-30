@@ -48,7 +48,7 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }).optional(), 
+    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }).optional(),
     confirmPassword: z.string(),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Nhập lại mật khẩu chưa chính xác",
@@ -75,18 +75,19 @@ export const UserInputSchema = z.object({
 
 export const UserUpdateSchema = UserInputSchema.omit({ password: true });
 
+export const ReferralCodeSchema = z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+    .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
+
 export const CollaboratorInputSchema = UserInputSchema.extend({
-    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
-    comissionRate: z.number()
+    referralCode: ReferralCodeSchema,
+    commissionRate: z.number()
         .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
         .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' })
 }).omit({ role: true });
 
 export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
-    referralCode: z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
-        .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' }),
-    comissionRate: z.number()
+    referralCode: ReferralCodeSchema,
+    commissionRate: z.number()
         .min(0, { message: 'Tỷ lệ hoa hồng phải lớn hơn hoặc bằng 0' })
         .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' }),
 }).omit({ role: true });
@@ -101,11 +102,11 @@ export const OrderInputSchema = z.object({
     note: z.string().optional(),
     referralCode: z.string()
         .optional()
-    .refine(async (code) => {
-        if (!code) return true;
-        const validCodes = await getAvailableReferralCodes();
-        return validCodes.includes(code);
-    }, { message: "Mã giới thiệu không hợp lệ." }),
+        .refine(async (code) => {
+            if (!code) return true;
+            const validCodes = await getAvailableReferralCodes();
+            return validCodes.includes(code);
+        }, { message: "Mã giới thiệu không hợp lệ." }),
 });
 
 export const SettingInputSchema = z.object({
@@ -128,4 +129,11 @@ export const BlacklistSchema = z.object({
             return ipRegex.test(value);
         }, { message: "Địa chỉ IP không hợp lệ" }),
     fingerprint: z.string().optional(),
+});
+
+// Bank Info Schema
+export const BankInfoSchema = z.object({
+    accountNumber: z.string().min(5, "Yêu cầu nhập số tài khoản"),
+    bankName: z.string().min(2, "Yêu cầu nhập tên ngân hàng"),
+    accountHolder: z.string().min(2, "Yêu cầu nhập tên chủ tài khoản"),
 });

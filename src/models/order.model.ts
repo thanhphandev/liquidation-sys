@@ -1,5 +1,5 @@
 import type { IOrderDetails } from '@/types';
-import { Schema, model, Model, models, Types, Document } from 'mongoose';
+import { Schema, model, Model, models, Document } from 'mongoose';
 
 export interface OrderType extends Document, IOrderDetails {
     _id: string;

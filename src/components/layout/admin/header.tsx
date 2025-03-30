@@ -34,6 +34,7 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
         toast.error(result.message || 'Có lỗi xảy ra, vui lòng thử lại!');
       }
     } catch (error) {
+      console.log(error)
       toast.dismiss();
       toast.error('Lỗi hệ thống, vui lòng thử lại!');
     } finally {

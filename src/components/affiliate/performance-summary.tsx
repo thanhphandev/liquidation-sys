@@ -16,7 +16,7 @@ const PerformanceSummary = ({
   balance,
   totalReferrals,
   commissionRate,
-  lastMonthEarnings = 0
+  // lastMonthEarnings = 0
 }: PerformanceSummaryProps) => {
 
   const performanceCards = [
@@ -31,7 +31,7 @@ const PerformanceSummary = ({
       title: "Số người giới thiệu",
       value: totalReferrals.toString(),
       icon: <Users className="h-4 w-4 text-green-500" />,
-      description: "Số người đã đăng ký qua link của bạn",
+      description: "Số người đã sử dụng mã của bạn",
       trend: 0 
     },
     {

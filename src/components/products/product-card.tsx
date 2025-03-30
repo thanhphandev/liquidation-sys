@@ -1,6 +1,6 @@
 'use client'
 
-import { ShoppingCart, Tag, Share2 } from 'lucide-react'
+import { ShoppingCart, Share2 } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
 import { IProductDetails } from '@/types'
@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useCartStore } from '@/stores/cart-store'
 import { toast } from 'react-hot-toast'
 import { useSessionStore } from '@/stores/session-store'
+import { generateShareUrl } from '@/lib/utils'
 
 interface ProductCardProps {
   product: IProductDetails;
@@ -16,7 +17,10 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCartStore();
   const { user } = useSessionStore();
+
+  const referralCode = user?.referralCode || '';
   const isCollaborator = user?.role === 'collaborator';
+
   const handleAddToCart = () => {
     const cartProduct = {
       _id: product._id,
@@ -24,7 +28,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       slug: product.slug,
       quantity: 1,
       price: product.price,
-      image: product.media[0] ?? "",
+      image: product.media?.[0] || '',
     }
 
     addToCart(cartProduct);
@@ -32,112 +36,79 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   const handleShareProduct = () => {
-    const shareLink = `${process.env.NEXT_PUBLIC_APP_URL}/product/${product.slug}?ref`;
-
+    const shareLink = generateShareUrl(referralCode, `/product/${product.slug}`);
     navigator.clipboard.writeText(shareLink).then(() => {
-      toast.success('Liên kết chia sẻ đã được sao chép')
-    })
+      toast.success('Liên kết chia sẻ đã được sao chép');
+    });
   }
 
-  const calculateDiscount = () => {
-    if (!product.original_price || product.original_price <= product.price) return 0
-    const diff = product.original_price - product.price
-    return Math.round((diff / product.original_price) * 100)
+  const calcDiscount = () => {
+    if (!product.original_price || product.original_price <= product.price) return 0;
+    return Math.round(((product.original_price - product.price) / product.original_price) * 100);
   }
 
-  const discount = calculateDiscount()
+  const discount = calcDiscount();
+  const productImage = product.media?.[0] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e';
 
   return (
-    <div
-      className="group relative bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
-    >
-      {/* Badge Hàng Mới */}
-      {product.priority && (
-        <div className="absolute top-3 left-3 z-10 bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 shadow-sm">
-          <Tag size={12} />
-          Hàng mới nhập
-        </div>
-      )}
-
-      {/* Hình ảnh sản phẩm */}
-      <Link href={`/product/${product.slug}`} className="block overflow-hidden relative">
-        <div className="w-full h-50 bg-gray-50">
+    <div className="group bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col">
+      {/* Product image with hover zoom effect */}
+      <Link href={`/product/${product.slug}`} className="block relative overflow-hidden">
+        <div className="aspect-square bg-gray-50">
           <Image
-            width={500}
-            height={500}
-            src={product.media?.[0] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e'}
+            src={productImage}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
+            width={200}
+            height={200}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
       </Link>
 
-      {/* Nội dung sản phẩm */}
-      <div className="p-4 relative">
-        <Link href={`/product/${product.slug}`} className="block h-[2em]">
-          <h3 className="text-sm font-semibold text-gray-800 line-clamp-2 group-hover:text-gray-900 transition-colors duration-200">
+      {/* Product info */}
+      <div className="p-2 flex flex-col flex-grow">
+        {/* Product name */}
+        <Link href={`/product/${product.slug}`} className="block mb-1">
+          <h3 className="text-xs sm:text-sm text-gray-800 font-medium line-clamp-2 min-h-8 hover:text-blue-600 transition-colors">
             {product.name}
           </h3>
         </Link>
 
-        <div className="flex items-center gap-1 my-2 h-[30px] w-[100%] overflow-hidden">
-          {product.category &&
-            product.category.map(e => (
-              <Link key={e._id} href={`/category/${e.slug}`}>
-                <span className="text-[0.6rem] text-ellipsis font-medium text-black bg-gray-100 px-2 py-1 rounded-full overflow-hidden truncate w-[50px]">
-                  {e.name}
-                </span>
-              </Link>
-            ))
-          }
+        {/* Price section */}
+        <div className="mt-auto">
+          <p className={`text-sm sm:text-base font-bold ${discount > 0 ? 'text-red-600' : 'text-gray-900'}`}>
+            {product.price === 0 ? 'Miễn Phí' : formatMoney(product.price)}
+          </p>
+
+          {discount > 0 && (
+            <div className="flex items-center gap-2 mt-1">
+              <p className="text-xs text-gray-500 line-through">
+                {formatMoney(product.original_price || 0)}
+              </p>
+              <span className="text-red-600 font-medium rounded-full"> -{discount}%</span>
+            </div>
+
+          )}
+
         </div>
 
-        {/* Giá & Nút Thêm giỏ hàng */}
-        <div className="mt-3 flex items-center justify-between">
-          <div className='flex flex-col'>
-            <p className={`text-lg font-bold ${discount != 0 ? "text-red-600" : "text-gray-900"}`}>
-              {product.price === 0 ? 'Miễn Phí' : formatMoney(product.price)}
-            </p>
-            {
-              discount !== 0 &&
-              <div className='flex items-center justify-center gap-2'>
-                <p className="text-sm text-gray-900 line-through">
-                  {product.original_price === 0 ? 'Miễn Phí' : formatMoney(product.original_price ?? 0)}
-                </p>
-                <span className='bg-red-500 text-white text-sm rounded-xl px-2 py-0.5'>
-                  {'-'}{discount}{'%'}
-                </span>
-              </div>
-            }
-          </div>
+        {/* Action buttons */}
+        <div className="flex justify-between items-center mt-2">
+          <button
+            onClick={handleAddToCart}
+            className="bg-blue-500 hover:bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors"
+            title="Thêm vào giỏ hàng"
+          >
+            <ShoppingCart size={14} />
+          </button>
 
-          {/* Nút Thêm giỏ hàng với hiệu ứng */}
-          <div className="relative">
-            <button
-              onClick={handleAddToCart}
-              className={`
-                group relative flex items-center justify-center 
-                w-10 h-10 rounded-full bg-green-500 text-white
-                hover:bg-green-500 hover:text-white 
-                transition-all duration-300 ease-in-out
-                focus:outline-none
-              `}
-            >
-              <ShoppingCart
-                size={20}
-              />
-
-            </button>
-          </div>
-
-          {/* Nút chia sẻ cho Collaborator */}
           {isCollaborator && (
             <button
               onClick={handleShareProduct}
-              className="text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center gap-1"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-600 transition-colors"
               title="Chia sẻ sản phẩm"
             >
-              <Share2 size={20} />
+              <Share2 size={14} />
             </button>
           )}
         </div>

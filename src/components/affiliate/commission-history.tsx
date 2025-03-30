@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import {
   Table,
@@ -7,11 +7,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, formatMoney } from "@/lib/utils";
-import type { CommissionHistoryType } from "@/types";
-
+} from '@/components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDate, formatMoney, getStatusStyle } from '@/lib/utils';
+import type { CommissionHistoryType } from '@/types';
+import { Badge } from '@/components/ui/badge';
 
 interface CommissionHistoryProps {
   history: CommissionHistoryType[];
@@ -24,7 +24,7 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
         <CardTitle>Lịch sử hoa hồng</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table className="w-full">
           <TableHeader>
             <TableRow>
               <TableHead>Mã đơn hàng</TableHead>
@@ -32,24 +32,31 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
               <TableHead>Giá trị đơn</TableHead>
               <TableHead>Hoa hồng</TableHead>
               <TableHead>Tỉ lệ</TableHead>
+              <TableHead>Trạng thái</TableHead>
               <TableHead>Ngày</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {history.length > 0 ? (
-              history.map((record, idx) => (
-                <TableRow key={idx}>
-                  <TableCell className="font-medium">{record.orderId}</TableCell>
-                  <TableCell>{record.customerName}</TableCell>
-                  <TableCell>{formatMoney(record.orderTotal)}</TableCell>
-                  <TableCell>{formatMoney(record.commissionAmount)}</TableCell>
-                  <TableCell>{record.commissionRate}%</TableCell>
-                  <TableCell>{formatDate(record.createdAt)}</TableCell>
-                </TableRow>
-              ))
+              history.map((record) => {
+                const { color, text } = getStatusStyle(record.status);
+                return (
+                  <TableRow key={record.orderId}>
+                    <TableCell className="font-medium">{record.orderId}</TableCell>
+                    <TableCell>{record.customerName}</TableCell>
+                    <TableCell>{formatMoney(record.orderTotal)}</TableCell>
+                    <TableCell>{formatMoney(record.commissionAmount)}</TableCell>
+                    <TableCell>{record.commissionRate}%</TableCell>
+                    <TableCell>
+                      <Badge className={color}>{text}</Badge>
+                    </TableCell>
+                    <TableCell>{formatDate(record.createdAt)}</TableCell>
+                  </TableRow>
+                );
+              })
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-4 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-4 text-muted-foreground">
                   Chưa có lịch sử hoa hồng
                 </TableCell>
               </TableRow>

@@ -71,7 +71,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       for (const product of cartProducts) {
         const productData = await getProductById(product._id);
         if (!productData || productData?.quantity < product.quantity) {
-          toast.error(`Sản phẩm "${productData?.name}" không đủ hàng.`);
+          toast.error(`Sản phẩm "${productData?.name}" chỉ còn ${productData?.quantity}.`);
           setIsSubmitting(false);
           return;
         }
@@ -83,7 +83,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         email: data.email,
         province: selectedProvince?.name || '',
         district: selectedDistrict?.name || '',
-        referralCode: data.referralCode,
+        referralCode: data.referralCode?.toUpperCase(),
         address: data.address,
         note: data.note,
       };
