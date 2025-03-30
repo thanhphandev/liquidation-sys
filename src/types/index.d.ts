@@ -63,7 +63,6 @@ export interface IBankInfoInput {
 }
 export interface IWithdrawalRequestInput {
     amount: number;
-    note?: string;
 }
 
 export interface BankInfoType {
@@ -80,6 +79,20 @@ export interface WithdrawalRequestType {
     note?: string;
     processedAt?: Date;
     createdAt: Date;
+}
+
+export interface IWithdrawalRequestType {
+    _id: string;
+    amount: number;
+    status: 'pending' | 'completed' | 'rejected';
+    bankInfo: BankInfoType;
+    note?: string;
+    processedAt?: Date;
+    createdAt: Date;
+}
+
+export interface IWithdrawalRequestDetails extends IWithdrawalRequestType{
+    userId: string;
 }
 
 export interface CommissionHistoryType {

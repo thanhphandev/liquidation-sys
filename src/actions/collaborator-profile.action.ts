@@ -1,9 +1,9 @@
 'use server'
 
 import { connectDb } from "@/lib/mongodb";
-import { BankInfoSchema, WithdrawalRequestSchema } from "@/lib/validator";
+import { BankInfoSchema } from "@/lib/validator";
 import { Collaborator } from "@/models/collaborator.model";
-import type { BankInfoType, IWithdrawalRequestInput, ICollaboratorDetails } from "@/types";
+import type { BankInfoType, ICollaboratorDetails } from "@/types";
 import { getSession } from "./auth.action";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -39,49 +39,45 @@ export const updateBankInfo = async (bankInfo: BankInfoType) => {
   }
 };
 
-export const requestWithdrawal = async (withdrawalData: IWithdrawalRequestInput) => {
+export const requestWithdrawal = async (amount: number) => {
   try {
     await connectDb();
 
     const session = await getSession();
     if (!session) {
-      return { success: false, message: "You must be logged in to request a withdrawal." };
-    }
-
-    const validation = WithdrawalRequestSchema.safeParse(withdrawalData);
-    if (!validation.success) {
-      return { success: false, message: "Invalid withdrawal request.", errors: validation.error.format() };
+      return { success: false, message: "Bạn phải đăng nhập khi thao tác hành động này." };
     }
 
     const collaborator = await Collaborator.findOne({ userId: session.user.id });
 
     if (!collaborator) {
-      return { success: false, message: "Collaborator profile not found." };
+      return { success: false, message: "Không tài thấy profile của bạn." };
     }
 
     if (!collaborator.bankInfo?.accountNumber) {
-      return { success: false, message: "Please update your bank information before requesting a withdrawal." };
+      return { success: false, message: "Hãy cập nhật thông tin ngân hàng trước khi gửi yêu cầu" };
     }
 
-    if (collaborator.balance < withdrawalData.amount) {
-      return { success: false, message: "Insufficient balance for withdrawal." };
+    if (collaborator.balance < amount) {
+      return { success: false, message: "Số dư tài khoản của bạn không đủ." };
     }
 
     const withdrawalRequest = {
-      amount: withdrawalData.amount,
+      amount: amount,
       status: 'pending',
       bankInfo: collaborator.bankInfo,
-      note: withdrawalData.note || '',
+      note: '',
       createdAt: new Date()
     };
 
     await Collaborator.findByIdAndUpdate(collaborator._id, {
       $push: { withdrawalHistory: withdrawalRequest },
-      $inc: { balance: -withdrawalData.amount }
+      $inc: { balance: -amount }
     });
 
     revalidatePath('/collaborator/dashboard');
     revalidatePath('/collaborator/withdrawals');
+    revalidatePath('/admin/withdrawals');
 
     return { success: true, message: "Yêu cầu rút tiền đã được gửi đi thành công" };
   } catch (error) {

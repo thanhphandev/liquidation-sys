@@ -8,7 +8,8 @@ import type {
     ICollaboratorInput,
     ICollaboratorUpdate,
     IOrderDetails,
-    CommissionHistoryType
+    CommissionHistoryType,
+    IWithdrawalRequestDetails
 } from "@/types";
 import { checkBreachedPassword, getSession } from "./auth.action";
 import { ZodError } from "zod";
@@ -274,7 +275,8 @@ async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
 export const processWithdrawalRequest = async (
     userId: string,
     withdrawalId: string,
-    status: 'completed' | 'rejected'
+    status: 'completed' | 'rejected',
+    note?: string
 ) => {
     try {
         await connectDb();
@@ -288,34 +290,65 @@ export const processWithdrawalRequest = async (
             return { success: false, message: 'Invalid ID format.' };
         }
 
-        const collaborator = await Collaborator.findOne(
-            { userId, 'withdrawalHistory._id': withdrawalId, 'withdrawalHistory.status': 'pending' },
-            { 'withdrawalHistory.$': 1, balance: 1 }
-        );
+        // Tạo điều kiện lọc
+        const filter = { userId, 'withdrawalHistory._id': withdrawalId, 'withdrawalHistory.status': 'pending' };
 
-        if (!collaborator) {
+        // Xác định giá trị cập nhật
+        const update: any = {
+            $set: {
+                'withdrawalHistory.$.status': status,
+                'withdrawalHistory.$.processedAt': new Date(),
+            },
+        };
+
+        if (note) {
+            update.$set['withdrawalHistory.$.note'] = note;
+        }
+
+        // Nếu từ chối thì hoàn tiền vào balance
+        if (status === 'rejected') {
+            const collaborator = await Collaborator.findOne(filter, { balance: 1, 'withdrawalHistory.$': 1 });
+            if (collaborator) {
+                update.$inc = { balance: collaborator.withdrawalHistory[0].amount };
+            }
+        }
+
+        const result = await Collaborator.updateOne(filter, update);
+
+        if (result.matchedCount === 0) {
             return { success: false, message: 'Không tìm thấy đối tác hoặc giao dịch không hợp lệ.' };
         }
 
-        const withdrawal = collaborator.withdrawalHistory[0];
-        if (!withdrawal) {
-            return { success: false, message: 'Không có yêu cầu giao dịch nào được tìm thấy.' };
-        }
-
-        if (status === 'rejected') {
-            collaborator.balance += withdrawal.amount;
-        }
-
-        withdrawal.status = status;
-        withdrawal.processedAt = new Date();
-        await collaborator.save();
-
         revalidatePath('/admin/collaborators');
-        return { success: true, message: `Withdrawal request ${status} successfully.` };
+        return { success: true, message: `Đã xử lý yêu cầu thành công` };
     } catch (error) {
         console.error('❌ Failed to process withdrawal request:', error);
         return { success: false, message: 'Failed to process withdrawal request.' };
     }
 };
 
+export const getAllWithdrawalRequests = async () => {
+    try {
+        const withdrawals = await Collaborator.aggregate([
+            { $unwind: '$withdrawalHistory' },
+            { $sort: { 'withdrawalHistory.createdAt': -1 } },
+            {
+                $project: {
+                    _id: '$withdrawalHistory._id',
+                    amount: '$withdrawalHistory.amount',
+                    status: '$withdrawalHistory.status',
+                    bankInfo: '$withdrawalHistory.bankInfo',
+                    note: '$withdrawalHistory.note',
+                    processedAt: '$withdrawalHistory.processedAt',
+                    createdAt: '$withdrawalHistory.createdAt',
+                    userId: '$userId'
+                }
+            }
+        ]);
 
+        return JSON.parse(JSON.stringify(withdrawals)) as IWithdrawalRequestDetails[] || [];
+    } catch (error) {
+        console.error('❌ Lỗi khi lấy danh sách rút tiền:', error);
+        return [];
+    }
+};

@@ -137,9 +137,3 @@ export const BankInfoSchema = z.object({
     bankName: z.string().min(2, "Yêu cầu nhập tên ngân hàng"),
     accountHolder: z.string().min(2, "Yêu cầu nhập tên chủ tài khoản"),
 });
-
-// Withdrawal Request Schema
-export const WithdrawalRequestSchema = z.object({
-    amount: z.number().min(50000, "Số tiền rút tối thiểu là 50.000đ"),
-    note: z.string().optional()
-});

@@ -1,8 +1,5 @@
 'use client'
 
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { WithdrawalRequestSchema } from '@/lib/validator'
 import { IWithdrawalRequestInput } from '@/types'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,13 +11,14 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { requestWithdrawal } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
 import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { formatMoney } from '@/lib/utils'
 import { AlertCircle } from 'lucide-react'
+import useSettingsStore from '@/stores/settings-store'
+import { useForm } from 'react-hook-form'
 
 interface WithdrawalFormProps {
   balance: number
@@ -29,13 +27,13 @@ interface WithdrawalFormProps {
 
 export function WithdrawalForm({ balance, bankInfoComplete }: WithdrawalFormProps) {
   const [isLoading, setIsLoading] = useState(false)
-
+  const { settings } = useSettingsStore()
+  const minWithdrawalAmount = settings?.minPaymentAmount || 0
+  
   const form = useForm<IWithdrawalRequestInput>({
-    resolver: zodResolver(WithdrawalRequestSchema),
     defaultValues: {
-      amount: 0,
-      note: '',
-    },
+      amount: 0
+    }
   })
 
   async function onSubmit(data: IWithdrawalRequestInput) {
@@ -43,9 +41,13 @@ export function WithdrawalForm({ balance, bankInfoComplete }: WithdrawalFormProp
       return toast.error('Số dư không đủ để thực hiện yêu cầu')
     }
 
+    if (data.amount < minWithdrawalAmount) {
+      return toast.error(`Số tiền rút tối thiểu là ${formatMoney(minWithdrawalAmount)}`)
+    }
+
     setIsLoading(true)
     try {
-      const result = await requestWithdrawal(data)
+      const result = await requestWithdrawal(data.amount)
       if (result.success) {
         toast.success(result.message)
         form.reset()
@@ -107,27 +109,19 @@ export function WithdrawalForm({ balance, bankInfoComplete }: WithdrawalFormProp
                     />
                   </FormControl>
                   <FormMessage />
+                  {minWithdrawalAmount > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      Số tiền rút tối thiểu: {formatMoney(minWithdrawalAmount)}
+                    </p>
+                  )}
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name="note"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ghi chú (không bắt buộc)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Nhập ghi chú cho yêu cầu rút tiền"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={isLoading || balance <= 0}>
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={isLoading || balance <= 0 || form.watch('amount') < minWithdrawalAmount}
+            >
               {isLoading ? 'Đang xử lý...' : 'Gửi yêu cầu rút tiền'}
             </Button>
           </form>
