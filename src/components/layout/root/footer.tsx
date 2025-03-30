@@ -42,16 +42,16 @@ const Footer = () => {
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Thông Tin</h3>
                         <ul className="space-y-2">
-                            <FooterLink href="/about">Về Chúng Tôi</FooterLink>
-                            <FooterLink href="/contact">Liên Hệ</FooterLink>
+                            <FooterLink href="#">Về Chúng Tôi</FooterLink>
+                            <FooterLink href="#">Liên Hệ</FooterLink>
                         </ul>
                     </div>
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Chính sách hoạt động</h3>
                         <ul className="space-y-2">
-                            <FooterLink href="/terms">Điều Khoản Sử Dụng</FooterLink>
-                            <FooterLink href="/privacy">Chính Sách Bảo Mật</FooterLink>
-                            <FooterLink href="/faq">Câu Hỏi Thường Gặp</FooterLink>
+                            <FooterLink href="#">Điều Khoản Sử Dụng</FooterLink>
+                            <FooterLink href="#">Chính Sách Bảo Mật</FooterLink>
+                            <FooterLink href="#">Câu Hỏi Thường Gặp</FooterLink>
                         </ul>
                     </div>
                 </div>
