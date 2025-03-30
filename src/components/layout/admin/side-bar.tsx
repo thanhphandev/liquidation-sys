@@ -15,7 +15,8 @@ import {
   Layers,
   type LucideIcon,
   PlusSquare,
-  ChevronLeft
+  ChevronLeft,
+  CreditCard
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { logOutAction } from '@/actions/auth.action';
@@ -67,6 +68,12 @@ const menuItems: MenuItemType[] = [
     title: 'Giao dịch',
     icon: ListOrdered,
     link: '/admin/transactions',
+  },
+  {
+    id: 'withdrawals',
+    title: 'Quản lý rút tiền',
+    icon: CreditCard,
+    link: '/admin/withdrawals',
   },
   {
     id: 'users',

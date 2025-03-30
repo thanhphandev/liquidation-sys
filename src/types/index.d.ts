@@ -73,7 +73,7 @@ export interface BankInfoType {
 }
 
 export interface WithdrawalRequestType {
-    _id?: string;
+    _id: string;
     amount: number;
     status: 'pending' | 'completed' | 'rejected';
     bankInfo: BankInfoType;

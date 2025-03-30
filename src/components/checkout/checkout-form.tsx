@@ -83,7 +83,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         email: data.email,
         province: selectedProvince?.name || '',
         district: selectedDistrict?.name || '',
-        referralCode: data.referralCode,
+        referralCode: data.referralCode?.toUpperCase(),
         address: data.address,
         note: data.note,
       };

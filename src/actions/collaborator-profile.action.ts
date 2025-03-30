@@ -182,69 +182,25 @@ export const changeReferralCode = async (newReferralCode: string) => {
 
     const collaborator = await Collaborator.findOne({ userId: session.user.id });
     if (!collaborator) {
-      return { success: false, message: "Collaborator profile not found." };
+      return { success: false, message: "Không tìm thấy cộng tác viên." };
     }
 
     if (collaborator.referralCode === newReferralCode) {
-      return { success: false, message: "New referral code cannot be the same as the current one." };
+      return { success: false, message: "Mã mới nhập không được giống mã cũ" };
     }
 
     const existingReferralCode = await Collaborator.findOne({ referralCode: newReferralCode });
     if (existingReferralCode) {
-      return { success: false, message: "This referral code is already in use." };
+      return { success: false, message: "Mã này đã được sử dụng! Hãy chọn mã khác." };
     }
 
     collaborator.referralCode = newReferralCode;
     await collaborator.save();
 
     revalidatePath('/collaborator/profile');
-    return { success: true, message: "Referral code updated successfully" };
+    return { success: true, message: "Cập nhật mã giới thiệu thành công" };
   } catch (error) {
     console.error(`❌ Failed to update referral code:`, error);
     return { success: false, message: "Failed to update referral code." };
   }
 }
-
-// export const processWithdrawalRequest = async (collaboratorId: string, withdrawalId: string, status: 'completed' | 'rejected') => {
-//   try {
-//     await connectDb();
-    
-//     const session = await getSession();
-//     if (!session) {
-//       return { success: false, message: "You must be logged in." };
-//     }
-
-//     if (!mongoose.Types.ObjectId.isValid(collaboratorId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
-//       return { success: false, message: "Invalid ID format." };
-//     }
-
-//     const collaborator = await Collaborator.findById(collaboratorId);
-//     if (!collaborator) {
-//       return { success: false, message: "Collaborator not found." };
-//     }
-
-//     const withdrawal = collaborator.withdrawalHistory.id(withdrawalId);
-//     if (!withdrawal) {
-//       return { success: false, message: "Withdrawal request not found." };
-//     }
-
-//     if (withdrawal.status !== 'pending') {
-//       return { success: false, message: "This withdrawal request has already been processed." };
-//     }
-
-//     // If rejected, add the amount back to balance
-//     if (status === 'rejected') {
-//       collaborator.balance += withdrawal.amount;
-//     }
-
-//     withdrawal.status = status;
-//     withdrawal.processedAt = new Date();
-//     await collaborator.save();
-
-//     revalidatePath('/admin/collaborators');
-//     return { success: true, message: `Withdrawal request ${status} successfully.` };
-//   } catch (error) {
-//     console.error(`❌ Failed to process withdrawal request:`, error);
-//     return { success: false, message: "Failed to process withdrawal request." };
-//   }
-// };

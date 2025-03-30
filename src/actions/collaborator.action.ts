@@ -259,47 +259,6 @@ export async function getAvailableReferralCodes() {
     }
 }
 
-// export async function getCurrentAffiliateStats() {
-//   try {
-//     await connectDb();
-//     const session = await getSession();
-
-//     if (!session) {
-//       return { success: false, message: "Bạn chưa đăng nhập." };
-//     }
-
-//     const affiliate = await Affiliate.findOne({ userId: session.userId }).lean();
-//     if (!affiliate) {
-//       return { success: false, message: "Bạn không phải là cộng tác viên." };
-//     }
-
-//     // Tính toán thêm một số thống kê
-//     const thisMonth = new Date();
-//     thisMonth.setDate(1);
-//     thisMonth.setHours(0, 0, 0, 0);
-
-//     const monthlyEarnings = affiliate.commissionHistory
-//       .filter(h => new Date(h.createdAt) >= thisMonth)
-//       .reduce((sum, item) => sum + item.commissionAmount, 0);
-
-//     const monthlyReferrals = affiliate.commissionHistory
-//       .filter(h => new Date(h.createdAt) >= thisMonth)
-//       .length;
-
-//     return {
-//       success: true,
-//       data: {
-//         ...JSON.parse(JSON.stringify(affiliate)),
-//         monthlyEarnings,
-//         monthlyReferrals
-//       }
-//     };
-//   } catch (error) {
-//     console.error("❌ Failed to get affiliate stats:", error);
-//     return { success: false, message: "Không thể lấy thông tin thống kê." };
-//   }
-// }
-
 async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
     const { success } = await auth.api.userHasPermission({
         headers: await headers(),
@@ -312,5 +271,51 @@ async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
     return success;
 }
 
+export const processWithdrawalRequest = async (
+    userId: string,
+    withdrawalId: string,
+    status: 'completed' | 'rejected'
+) => {
+    try {
+        await connectDb();
+
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: 'You must be logged in.' };
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
+            return { success: false, message: 'Invalid ID format.' };
+        }
+
+        const collaborator = await Collaborator.findOne(
+            { userId, 'withdrawalHistory._id': withdrawalId, 'withdrawalHistory.status': 'pending' },
+            { 'withdrawalHistory.$': 1, balance: 1 }
+        );
+
+        if (!collaborator) {
+            return { success: false, message: 'Không tìm thấy đối tác hoặc giao dịch không hợp lệ.' };
+        }
+
+        const withdrawal = collaborator.withdrawalHistory[0];
+        if (!withdrawal) {
+            return { success: false, message: 'Không có yêu cầu giao dịch nào được tìm thấy.' };
+        }
+
+        if (status === 'rejected') {
+            collaborator.balance += withdrawal.amount;
+        }
+
+        withdrawal.status = status;
+        withdrawal.processedAt = new Date();
+        await collaborator.save();
+
+        revalidatePath('/admin/collaborators');
+        return { success: true, message: `Withdrawal request ${status} successfully.` };
+    } catch (error) {
+        console.error('❌ Failed to process withdrawal request:', error);
+        return { success: false, message: 'Failed to process withdrawal request.' };
+    }
+};
 
 
