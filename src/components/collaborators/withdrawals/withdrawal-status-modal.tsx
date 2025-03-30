@@ -10,7 +10,6 @@ interface WithdrawalStatusModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: (status: StatusType, note: string) => Promise<void>
-  withdrawalId: string
   currentStatus: 'pending' | 'completed' | 'rejected'
   statusType: StatusType
 }
@@ -19,7 +18,6 @@ export function WithdrawalStatusModal({
   isOpen,
   onClose,
   onConfirm,
-  withdrawalId,
   currentStatus,
   statusType
 }: WithdrawalStatusModalProps) {

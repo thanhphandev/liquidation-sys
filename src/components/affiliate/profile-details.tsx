@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { formatDate } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { User, Mail, Phone, Calendar, Link, Check, X, Edit2, Copy, AlertCircle } from 'lucide-react'
+import { User, Mail, Phone, Calendar, Link, Check, Edit2, Copy, AlertCircle } from 'lucide-react'
 import { changeReferralCode } from '@/actions/collaborator-profile.action'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,36 +34,47 @@ export function ProfileDetails({ name, email, phone, memberSince, referralCode: 
 
     // Initialize form with react-hook-form and zod validation
     const form = useForm<ReferralFormData>({
-        resolver: zodResolver(z.object({ referralCode: ReferralCodeSchema })),
+        resolver: zodResolver(z.object({
+            referralCode: ReferralCodeSchema.transform((val) => val.trim().replace(/\s+/g, ''))
+        })),
         defaultValues: {
             referralCode: initialReferralCode
         }
-    })
+    });
+    
 
-    // Handle form submission
+
     const onSubmit = async (data: ReferralFormData) => {
-        const referralCodeUpper = data.referralCode.toUpperCase()
-        if (referralCodeUpper === referralCode) {
-            setIsEditing(false)
-            return
+        let cleanedReferralCode = data.referralCode.trim().replace(/\s+/g, '').toUpperCase();
+    
+        if (!cleanedReferralCode) {
+            toast.error('Mã giới thiệu không được để trống');
+            return;
         }
-
-        setIsLoading(true)
+    
+        if (cleanedReferralCode === referralCode) {
+            setIsEditing(false);
+            return;
+        }
+    
+        setIsLoading(true);
         try {
-            const result = await changeReferralCode(referralCodeUpper)
+            const result = await changeReferralCode(cleanedReferralCode);
             if (result.success) {
-                setReferralCode(referralCodeUpper)
-                toast.success('Cập nhật mã giới thiệu thành công')
-                setIsEditing(false)
+                setReferralCode(cleanedReferralCode);
+                toast.success('Cập nhật mã giới thiệu thành công');
+                setIsEditing(false);
             } else {
-                toast.error(result.message || 'Có lỗi xảy ra khi cập nhật mã giới thiệu')
+                toast.error(result.message || 'Có lỗi xảy ra khi cập nhật mã giới thiệu');
             }
         } catch (error) {
-            toast.error('Có lỗi xảy ra khi cập nhật mã giới thiệu')
+            console.error(error);
+            toast.error('Có lỗi xảy ra khi cập nhật mã giới thiệu');
         } finally {
-            setIsLoading(false)
+            setIsLoading(false);
         }
-    }
+    };
+    
 
     // Handle copy to clipboard
     const copyToClipboard = () => {

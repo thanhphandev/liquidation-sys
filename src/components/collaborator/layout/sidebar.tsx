@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, 
   CreditCard, 
-  BarChart,
   ChevronLeft, 
   ChevronRight,
   User

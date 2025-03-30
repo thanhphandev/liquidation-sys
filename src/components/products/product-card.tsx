@@ -1,6 +1,6 @@
 'use client'
 
-import { ShoppingCart, Tag, Share2 } from 'lucide-react'
+import { ShoppingCart, Share2 } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import Link from 'next/link'
 import { IProductDetails } from '@/types'

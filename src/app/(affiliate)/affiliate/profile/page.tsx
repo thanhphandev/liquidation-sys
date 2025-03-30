@@ -19,10 +19,6 @@ export default async function CollaboratorProfilePage() {
     redirect('/login')
   }
 
-  const hasBankInfo = profile.bankInfo?.accountNumber && 
-                     profile.bankInfo?.bankName && 
-                     profile.bankInfo?.accountHolder
-
   const user = profile.userId as ICollaboratorDetails['userId']
   
   return (

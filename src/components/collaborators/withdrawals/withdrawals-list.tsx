@@ -56,7 +56,6 @@ export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDeta
                 onConfirm={async (status, note) => {
                     await handleProcessRequest(selectedWithdrawal.userId, selectedWithdrawal._id, status, note);
                 }}
-                withdrawalId={selectedWithdrawal._id}
                 currentStatus={selectedWithdrawal.status}
                 statusType={statusStyle}
             />}

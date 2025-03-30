@@ -8,7 +8,6 @@ import {
   Menu, 
   Search, 
   User,
-  Settings,
   X,
   Home
 } from 'lucide-react'
@@ -21,7 +20,7 @@ import {
   DropdownMenuLabel
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { logOutAction } from '@/actions/auth.action'

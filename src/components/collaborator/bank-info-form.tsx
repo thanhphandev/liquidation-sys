@@ -1,5 +1,7 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -93,6 +95,7 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
         toast.error(result.message)
       }
     } catch (error) {
+      console.log(`Error updating bank info: ${error}`)
       toast.error('Có lỗi xảy ra khi cập nhật thông tin ngân hàng')
     } finally {
       setIsLoading(false)

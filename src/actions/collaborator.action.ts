@@ -277,24 +277,42 @@ export const processWithdrawalRequest = async (
     withdrawalId: string,
     status: 'completed' | 'rejected',
     note?: string
-) => {
+): Promise<{ success: boolean; message: string }> => {
     try {
         await connectDb();
 
         const session = await getSession();
         if (!session) {
-            return { success: false, message: 'You must be logged in.' };
+            return { success: false, message: 'Bạn phải đăng nhập.' };
         }
 
         if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
-            return { success: false, message: 'Invalid ID format.' };
+            return { success: false, message: 'ID không hợp lệ.' };
         }
 
-        // Tạo điều kiện lọc
-        const filter = { userId, 'withdrawalHistory._id': withdrawalId, 'withdrawalHistory.status': 'pending' };
+        // Lấy thông tin đối tác & giao dịch
+        const collaborator = await Collaborator.findOne(
+            {
+                _id: userId,
+                'withdrawalHistory._id': withdrawalId,
+                'withdrawalHistory.status': 'pending',
+            },
+            { balance: 1, 'withdrawalHistory.$': 1 }
+        ).lean();
 
-        // Xác định giá trị cập nhật
-        const update: any = {
+        if (!collaborator || !collaborator.withdrawalHistory.length) {
+            return { success: false, message: 'Không tìm thấy giao dịch hoặc giao dịch không hợp lệ.' };
+        }
+
+        // Chuẩn bị dữ liệu cập nhật
+        const update: {
+            $set: {
+                'withdrawalHistory.$.status': string;
+                'withdrawalHistory.$.processedAt': Date;
+                'withdrawalHistory.$.note'?: string;
+            };
+            $inc?: { balance: number };
+        } = {
             $set: {
                 'withdrawalHistory.$.status': status,
                 'withdrawalHistory.$.processedAt': new Date(),
@@ -305,27 +323,26 @@ export const processWithdrawalRequest = async (
             update.$set['withdrawalHistory.$.note'] = note;
         }
 
-        // Nếu từ chối thì hoàn tiền vào balance
+        // Nếu từ chối, hoàn tiền lại vào balance
         if (status === 'rejected') {
-            const collaborator = await Collaborator.findOne(filter, { balance: 1, 'withdrawalHistory.$': 1 });
-            if (collaborator) {
-                update.$inc = { balance: collaborator.withdrawalHistory[0].amount };
-            }
+            update.$inc = { balance: collaborator.withdrawalHistory[0].amount };
         }
 
-        const result = await Collaborator.updateOne(filter, update);
+        // Cập nhật trạng thái giao dịch
+        const result = await Collaborator.updateOne({ _id: userId, 'withdrawalHistory._id': withdrawalId }, update);
 
         if (result.matchedCount === 0) {
-            return { success: false, message: 'Không tìm thấy đối tác hoặc giao dịch không hợp lệ.' };
+            return { success: false, message: 'Không tìm thấy giao dịch hoặc không thể cập nhật.' };
         }
 
         revalidatePath('/admin/collaborators');
-        return { success: true, message: `Đã xử lý yêu cầu thành công` };
+        return { success: true, message: 'Đã xử lý yêu cầu thành công.' };
     } catch (error) {
-        console.error('❌ Failed to process withdrawal request:', error);
-        return { success: false, message: 'Failed to process withdrawal request.' };
+        console.error('❌ Lỗi xử lý yêu cầu rút tiền:', error);
+        return { success: false, message: 'Có lỗi xảy ra khi xử lý yêu cầu.' };
     }
 };
+
 
 export const getAllWithdrawalRequests = async () => {
     try {

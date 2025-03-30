@@ -55,6 +55,7 @@ export function WithdrawalForm({ balance, bankInfoComplete }: WithdrawalFormProp
         toast.error(result.message)
       }
     } catch (error) {
+      console.log(`Error requesting withdrawal: ${error}`)
       toast.error('Có lỗi xảy ra khi gửi yêu cầu rút tiền')
     } finally {
       setIsLoading(false)
