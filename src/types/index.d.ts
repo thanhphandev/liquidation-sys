@@ -56,6 +56,32 @@ export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
 
+export interface IBankInfoInput {
+    accountNumber: string;
+    bankName: string;
+    accountHolder: string;
+}
+export interface IWithdrawalRequestInput {
+    amount: number;
+    note?: string;
+}
+
+export interface BankInfoType {
+    accountNumber: string;
+    bankName: string;
+    accountHolder: string;
+}
+
+export interface WithdrawalRequestType {
+    _id?: string;
+    amount: number;
+    status: 'pending' | 'completed' | 'rejected';
+    bankInfo: BankInfoType;
+    note?: string;
+    processedAt?: Date;
+    createdAt: Date;
+}
+
 export interface CommissionHistoryType {
     orderId: string;
     orderTotal: number;
@@ -80,6 +106,8 @@ export type ICollaboratorDetails = {
     balance: number;
     totalReferrals: number;
     commissionHistory: CommissionHistoryType[];
+    withdrawalHistory: WithdrawalRequestType[];
+    bankInfo: BankInfoType;
     createdAt: Date;
 }
 
@@ -166,6 +194,6 @@ export type SessionPayload = {
         ipAddress?: string | null | undefined | undefined;
         userAgent?: string | null | undefined | undefined;
     },
-    user: IUserWithRole 
+    user: IUserWithRole
 }
 
