@@ -10,7 +10,7 @@ export const addToBlacklist = async (ipAddress: string, fingerprint?: string) =>
     try {
         const isSuccess = await canDoBlacklistAction("create");
         if (!isSuccess) {
-            return { success: false, message: "not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
         await connectDb();
         await Blacklists.create({ ipAddress, ...(fingerprint ? { fingerprint } : {}) });
@@ -26,7 +26,7 @@ export const removeFromBlacklist = async (ipAddress: string) => {
     try {
         const isSuccess = await canDoBlacklistAction("delete");
         if (!isSuccess) {
-            return { success: false, message: "not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
         await connectDb();
         await Blacklists.deleteOne({ ipAddress });

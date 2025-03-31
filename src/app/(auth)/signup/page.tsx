@@ -1,10 +1,10 @@
 import SignUpForm from '@/components/auth/signup-form'
 import React from 'react'
 
-const Signup = () => {
+const Signup = async () => {
   return (
     <div className='flex justify-center items-center pt-10'>
-        <SignUpForm />
+      <SignUpForm />
     </div>
   )
 }

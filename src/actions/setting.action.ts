@@ -32,7 +32,7 @@ export async function createOrUpdateSettings(settingsData: ISetting) {
             const isSuccess = await canUpdateSetting();
 
             if (!isSuccess) {
-                return { success: false, message: "not have permission" };
+                return { success: false, message: "Không đủ quyền hạn" };
             }
             await Settings.findOneAndUpdate(
                 {},

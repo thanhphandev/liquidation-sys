@@ -14,6 +14,7 @@ interface SessionState {
     isLoading: boolean;
     fetchSession: () => Promise<void>;
     signOut: () => Promise<void>;
+    reset: () => void;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -67,4 +68,8 @@ export const useSessionStore = create<SessionState>((set) => ({
             console.error("❌ Lỗi đăng xuất:", error);
         }
     },
+
+    reset: () => {
+        set({ user: null, isLoading: false });
+    }
 }));
