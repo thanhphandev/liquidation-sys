@@ -45,7 +45,7 @@ export function ProfileDetails({ name, email, phone, memberSince, referralCode: 
 
 
     const onSubmit = async (data: ReferralFormData) => {
-        let cleanedReferralCode = data.referralCode.trim().replace(/\s+/g, '').toUpperCase();
+        const cleanedReferralCode = data.referralCode.trim().replace(/\s+/g, '').toUpperCase();
     
         if (!cleanedReferralCode) {
             toast.error('Mã giới thiệu không được để trống');

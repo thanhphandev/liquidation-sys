@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, Play, X, Maximize } from 'lucide-react'
 import Image from 'next/image'
 
@@ -33,13 +33,13 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
     }
   }, [currentIndex, currentIsVideo, lightboxOpen])
 
-  const handlePrevious = () => {
+  const handlePrevious = useCallback(() => {
     setCurrentIndex((prev) => (prev === 0 ? media.length - 1 : prev - 1))
-  }
+  },[media])
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev === media.length - 1 ? 0 : prev + 1))
-  }
+  },[media])
   
   // Scroll the active thumbnail into view when thumbnail changes
   useEffect(() => {
@@ -88,7 +88,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
     }
-  }, [lightboxOpen])
+  }, [lightboxOpen, handleNext, handlePrevious])
 
 
   const openLightbox = () => {

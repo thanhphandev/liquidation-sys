@@ -32,7 +32,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         const isSuccess = await canDoCollaboratorAction("create");
 
         if (!isSuccess) {
-            return { success: false, message: "not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         const validation = CollaboratorInputSchema.safeParse(collaborator);
@@ -103,7 +103,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
         const isSuccess = await canDoCollaboratorAction("update");
 
         if (!isSuccess) {
-            return { success: false, message: "not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         const validation = CollaboratorUpdateSchema.safeParse(updatedData);
@@ -196,7 +196,7 @@ export const deleteCollaborator = async (_id: string) => {
         const isSuccess = await canDoCollaboratorAction("delete");
 
         if (!isSuccess) {
-            return { success: false, message: "not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         await connectDb();

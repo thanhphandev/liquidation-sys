@@ -6,6 +6,7 @@ import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
 import { auth } from "@/lib/auth";
 import { headers } from 'next/headers';
+import { APIError } from "better-call";
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -79,6 +80,11 @@ export const loginAction = async (data: ISignIn) => {
             message: "Login successful.",
         };
     } catch (error) {
+        if (error instanceof APIError) {
+            if (error.body?.code === "INVALID_EMAIL_OR_PASSWORD") {
+                return { success: false, message: "Email hoặc mật khẩu chưa đúng" };
+            }
+        }
         console.error(`❌ Failed to login:`, error);
         return { success: false, message: "Failed to login." };
     }
