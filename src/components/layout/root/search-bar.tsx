@@ -21,6 +21,7 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
     const router = useRouter()
 
     // Sử dụng useCallback để tạo hàm debounce chỉ một lần
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const debouncedSearch = useCallback(
         debounce(async (searchQuery: string) => {
             if (searchQuery.trim().length > 2) {
