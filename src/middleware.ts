@@ -17,7 +17,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-    // runtime: "nodejs",
     matcher: [
         '/((?!api|_next/static|_next/image|.*\\.png$).*)'
     ],
