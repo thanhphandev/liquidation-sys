@@ -1,8 +1,49 @@
+import { getAllParentCategories } from '@/actions/categories.action';
 import { getProductsBySubcategory } from "@/actions/products.action";
 import ProductFilter from "@/components/products/product-filter";
 import Link from "next/link";
 
-export const revalidate = 30
+export const revalidate = 30;
+
+export async function generateStaticParams() {
+    const categories = await getAllParentCategories();
+
+    const staticParams = [];
+
+    for (const category of categories) {
+        if (category.subcategories.length > 0) {
+            for (const subcategory of category.subcategories) {
+                staticParams.push({
+                    category: category.slug,
+                    subcategory: subcategory.slug,
+                });
+            }
+        }
+    }
+
+    return staticParams;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ category: string; subcategory: string }> }) {
+    const paramsData = await params;
+    const categorySlug = paramsData.category;
+    const subcategorySlug = paramsData.subcategory;
+
+    const { subcategory, category } = await getProductsBySubcategory(subcategorySlug, 1, 1);
+    
+    return {
+        title: `${subcategory} - ${category} | Thanh Lý Long Xuyên`,
+        description: `Mua bán thanh lý ${subcategory} thuộc danh mục ${category} giá tốt nhất tại Thanh Lý Long Xuyên.`,
+        keywords: [`${subcategory} thanh lý`, `${category} giá rẻ`, `mua bán ${subcategory}`],
+        openGraph: {
+            title: `${subcategory} - ${category} | Thanh Lý Long Xuyên`,
+            description: `Khám phá các sản phẩm ${subcategory} được thanh lý với giá tốt nhất.`,
+            url: `/category/${categorySlug}/${subcategorySlug}`,
+            siteName: "Thanh Lý Long Xuyên",
+            type: "website",
+        },
+    };
+}
 
 const SubcategoryPage = async ({ params }: { params: Promise<{ category: string, subcategory: string }> }) => {
     const paramsData = await params;

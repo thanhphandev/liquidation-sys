@@ -42,8 +42,8 @@ export function ProfileDetails({ name, email, phone, memberSince, referralCode: 
         }
     });
     
-
-
+    
+    
     const onSubmit = async (data: ReferralFormData) => {
         let cleanedReferralCode = data.referralCode.trim().replace(/\s+/g, '').toUpperCase();
     
