@@ -77,6 +77,7 @@ export interface WithdrawalRequestType {
     status: 'pending' | 'completed' | 'rejected';
     bankInfo: BankInfoType;
     note?: string;
+    processedBy?: string;
     processedAt?: Date;
     createdAt: Date;
 }
