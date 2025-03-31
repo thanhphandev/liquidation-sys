@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
-  const user = await guardRole({
+  await guardRole({
     acceptRoles: ["admin", "staff"],
     redirectToIfFail: '/',
     rules: [
@@ -22,7 +22,7 @@ const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
 
   return (
-    <MainLayout user={user}>
+    <MainLayout >
       {children}
     </MainLayout>
   );

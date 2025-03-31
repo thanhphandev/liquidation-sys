@@ -1,6 +1,6 @@
 "use server"
 import { getCurrentUser } from "./auth.action"
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 type GuardRoleProps = {
     acceptRoles: string[],
@@ -20,21 +20,21 @@ export async function guardRole({
 
     // User not found
     if (!user) {
-        redirect("/login");
+        permanentRedirect("/login");
     }
 
     if(rules) {
         //User have role that prevent
         for(const rule of rules) {
             if(user.role === rule.preventRole) {
-                redirect(rule.redirectTo)
+                permanentRedirect(rule.redirectTo)
             }
         }
     }
 
     //User have no role in accept list
     if (!(acceptRoles.some(role => role === user.role))) {
-            redirect(redirectToIfFail);
+            permanentRedirect(redirectToIfFail);
     }
 
     return user;

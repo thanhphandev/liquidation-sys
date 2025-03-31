@@ -1,4 +1,5 @@
-export default function vietnameseOfRole(role: string): string {
+export default function vietnameseOfRole(role: string| null | undefined): string {
+    if(!role) return "";
     switch(role) {
         case "collaborator":
            return "Cộng tác viên";
