@@ -11,7 +11,6 @@ const Banner = () => {
     const banners = settings?.banners || []
 
     useEffect(() => {
-        // Only start interval if there are multiple banners
         if (banners.length > 1) {
             const interval = setInterval(() => {
                 setCurrentSlide(prev => (prev + 1) % banners.length)
@@ -24,7 +23,7 @@ const Banner = () => {
     if (banners.length === 0) return null;
 
     return (
-        <div className='relative w-full aspect-[820/312] overflow-hidden'>
+        <div className='relative max-w-2xl aspect-[820/312] overflow-hidden'>
             {banners.map((banner, index) => (
                 <div
                     key={index}

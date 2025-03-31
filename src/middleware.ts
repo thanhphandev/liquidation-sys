@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionCookie } from 'better-auth/cookies'
-// import { verifySession } from '@/lib/session';
 
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
