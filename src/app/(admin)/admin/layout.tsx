@@ -1,4 +1,3 @@
-import { guardRole } from '@/actions/guard.action';
 import MainLayout from '@/components/layout/admin/MainLayout';
 
 interface AdminLayoutProps {
@@ -8,18 +7,6 @@ interface AdminLayoutProps {
 export const dynamic = 'force-dynamic';
 
 const AdminLayout = async ({ children }: AdminLayoutProps) => {
-
-  await guardRole({
-    acceptRoles: ["admin", "staff"],
-    redirectToIfFail: '/',
-    rules: [
-      {
-        preventRole: "collaborator",
-        redirectTo: "/affiliate/dashboard"
-      }
-    ]
-  });
-
 
   return (
     <MainLayout >
