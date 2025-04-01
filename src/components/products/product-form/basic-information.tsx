@@ -14,20 +14,6 @@ interface BasicInformationProps {
 
 const BasicInformation = ({ form, categories }: BasicInformationProps) => {
 
-  // const subcategories = () => {
-  //   const category = categories.find(e => e._id === form.watch("category"));
-  //
-  //   if (!category) return [];
-  //   return category.subcategories;
-  // }
-
-  // const handleReset = () => {
-  //   if (form.getValues("subcategory") !== "") {
-  //     form.setValue("subcategory", "");
-  //   } else {
-  //     form.setValue("category", "");
-  //   }
-  // }
   const categoryList = categories.map(e => ({
     label: e.name,
     value: e._id
@@ -81,80 +67,6 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           )}
         />
       </div>
-      {/*
-      <div className="flex flex-row gap-2">
-        <FormField
-          control={form.control}
-          name="category"
-          render={({ field }) => {
-            return (
-              <FormItem>
-                <FormLabel>Danh mục *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Chọn danh mục">
-                      </SelectValue>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {categories.map((category) => {
-                      return (
-                        <SelectItem key={category._id} value={category._id}>
-                          {category.name}
-                        </SelectItem>
-                      )
-                    }
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            );
-          }}
-        />
-        {
-          subcategories().length > 0 &&
-          <>
-            <FormField
-              control={form.control}
-              name="subcategory"
-              render={({ field }) => {
-                return (
-                  <FormItem>
-                    <FormLabel>Danh mục con</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value ?? ""} value={field.value ?? ""}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Chọn danh mục">
-                          </SelectValue>
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {subcategories().map((category) => {
-                          return (
-                            <SelectItem key={category._id} value={category._id}>
-                              {category.name}
-                            </SelectItem>
-                          )
-                        }
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                );
-              }}
-            />
-            <div className="h-1/1 pt-[22px]">
-              <Button type="button" variant={"outline"} onClick={() => handleReset()}>
-                <CircleX size={16} />
-              </Button>
-            </div>
-          </>
-        }
-      </div>
-      */}
       <FormField
         control={form.control}
         name="category"

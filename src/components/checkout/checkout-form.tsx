@@ -17,6 +17,7 @@ import { useCartStore } from '@/stores/cart-store'
 import { getProductById } from '@/actions/products.action'
 import { getFingerprint } from '@/lib/utils'
 import { useReferralCodeStore } from '@/stores/referral-code-store'
+
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
   totalPrice: number

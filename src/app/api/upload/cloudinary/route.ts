@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
     try {
         const data = await req.formData();
         const file = data.get("file") as File | null;
+        const folder = data.get("folder") as string;
 
         if (!file) {
             return NextResponse.json({ error: "No file uploaded." }, { status: 400 });
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
         const stream = Readable.from(fileBuffer);
         const uploadResult = await new Promise<cloudinary.UploadApiResponse>((resolve, reject) => {
             const uploadStream = cloudinary.v2.uploader.upload_stream(
-                { resource_type: isVideo ? "video" : "image", upload_preset: "liquidation" },
+                { resource_type: isVideo ? "video" : "image", upload_preset: "liquidation", folder},
                 (error, result) => (error ? reject(error) : resolve(result as cloudinary.UploadApiResponse))
             );
             stream.pipe(uploadStream);

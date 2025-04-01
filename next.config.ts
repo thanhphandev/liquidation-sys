@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'res.cloudinary.com',
-        pathname: '/pharmacydev/**',
+        // pathname: '/dkvqvzty1/**',
+         pathname: '/pharmacydev/**',
       },
       {
         protocol: 'https',

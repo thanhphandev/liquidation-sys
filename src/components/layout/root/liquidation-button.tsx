@@ -28,14 +28,20 @@ const FloatingActions = () => {
       {showOptions && (
         <div className="flex flex-col items-end space-y-2 animate-fadeIn">
           <button
-            onClick={() => router.push("/thanh-ly-san-pham")}
+            onClick={() => {
+              router.push("/thanh-ly-san-pham")
+              setShowOptions(false)
+            }}
             className="bg-white text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
           >
             <ShoppingBag className="w-5 h-5" />
             <span>Thanh lý sản phẩm</span>
           </button>
           <button
-            onClick={() => router.push("/thanh-ly-tron-goi")}
+            onClick={() => {
+              router.push("/thanh-ly-tron-goi")
+              setShowOptions(false)
+            }}
             className="bg-white text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
           >
             <Package className="w-5 h-5" />

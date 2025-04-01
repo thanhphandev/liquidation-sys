@@ -21,7 +21,7 @@ import { IProductInput } from "@/types";
 import { getAllParentCategories } from "@/actions/categories.action";
 import BasicInformation from "./basic-information";
 import AdditionalDetails from "./additional-details";
-import MediaUploader from "./media-uploader";
+import MediaUploader from "@/components/media-uploader/media-uploader";
 
 
 interface ProductFormProps {
@@ -106,6 +106,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
             <MediaUploader
               form={form}
               initialMedia={initialData?.media}
+              field="media"
             />
 
             <Separator />
