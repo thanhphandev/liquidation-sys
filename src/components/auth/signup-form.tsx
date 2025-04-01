@@ -137,7 +137,7 @@ const SignUpForm = () => {
                 <FormItem>
                   <FormLabel>Mã OTP</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nhập mã OTP từ Google Authenticator" {...field} />
+                    <Input placeholder="Nhập mã xác minh" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

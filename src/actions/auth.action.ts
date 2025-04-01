@@ -7,6 +7,8 @@ import { encodeHexLowerCase } from "@oslojs/encoding";
 import { auth } from "@/lib/auth";
 import { headers } from 'next/headers';
 import { APIError } from "better-call";
+import { verifyOTP } from '../lib/google-2fa';
+import { env } from "@/env";
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -44,6 +46,9 @@ export const signUpAction = async (data: ISignUp) => {
         const passwordStatus = await checkBreachedPassword(data.password);
         if (passwordStatus === "pwned") {
             return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
+        }
+        if (!verifyOTP(data.otp)) {
+            return { success: false, message: "Mã OTP không hợp lệ." };
         }
         await auth.api.signUpEmail({
             body: {

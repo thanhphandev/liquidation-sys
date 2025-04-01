@@ -9,8 +9,7 @@ export const envSchema = z.object({
     CLOUDINARY_CLOUD_NAME: z.string(),
     CLOUDINARY_API_KEY: z.string(),
     CLOUDINARY_API_SECRET: z.string(),
-    NEXT_PUBLIC_GATEWAY_URL: z.string(),
-    PINATA_JWT: z.string(),
+    OTP_SECRET: z.string(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

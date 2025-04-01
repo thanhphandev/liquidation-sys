@@ -1,15 +1,11 @@
+import { env } from "@/env";
 import speakeasy from "speakeasy";
 
-export const generateOTPSecret = () => {
-    const secret = speakeasy.generateSecret({ length: 20 });
-    return { secret: secret.base32};
-};
-
-export const verifyOTP = (secret: string, otp: string) => {
+export const verifyOTP = (secret: string) => {
     return speakeasy.totp.verify({
         secret,
         encoding: "base32",
-        token: otp,
+        token: env.OTP_SECRET,
         window: 1,
     });
 };
