@@ -1,13 +1,13 @@
-import type { ILiquidationInfo } from '@/types';
+import type { ILiquidationDetail } from '@/types';
 import { Schema, model, Model, models, Document } from 'mongoose';
 
-export interface LiquidationType extends Document, ILiquidationInfo {
+export interface LiquidationType extends Document, ILiquidationDetail {
     _id: string;
     createdAt: Date;
     updatedAt: Date;
 }
 
-const LiquidationSchema = new Schema(
+const LiquidationSchema = new Schema<LiquidationType>(
     {
         liquidationId: { type: String, required: true },
         name: { type: String, required: true },
@@ -17,10 +17,10 @@ const LiquidationSchema = new Schema(
         district: { type: String, required: true },
         address: { type: String },
         product: {
-            name: { type: String, required: true },
+            name: { type: String },
             description: { type: String },
-            price: { type: Number, required: true },
-            quantity: { type: Number, required: true },
+            price: { type: Number },
+            quantity: { type: Number },
             media: { type: [String] },
             dimensions: { type: String },
             defects: { type: [String] },
@@ -43,5 +43,5 @@ const LiquidationSchema = new Schema(
     }
 );
 
-export const Liquidations = (models.Liquidations as Model<LiquidationType>) || model<LiquidationType>('liquidationCustomer', LiquidationSchema);
+export const LiquidationCustomer = (models.LiquidationCustomer as Model<LiquidationType>) || model<LiquidationType>('LiquidationCustomer', LiquidationSchema);
 

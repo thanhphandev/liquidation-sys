@@ -26,7 +26,6 @@ export default function LiquidationForm({ type }: Props) {
   const form = useForm<ILiquidationInfo>({
     resolver: zodResolver(LiquidationInputSchema),
     defaultValues: {
-      liquidationId: "",
       name: "",
       email: "",
       phone: "",
@@ -34,7 +33,7 @@ export default function LiquidationForm({ type }: Props) {
       district: "",
       address: "",
       note: "",
-      product: {
+      product: type == "san_pham" ? {
         name: "",
         description: "",
         price: 0,
@@ -45,7 +44,7 @@ export default function LiquidationForm({ type }: Props) {
         color: "",
         material: "",
         origin: "",
-      }
+      } : undefined 
     }
   });
 
@@ -75,7 +74,6 @@ export default function LiquidationForm({ type }: Props) {
 
       toast.success('Gửi thông tin thanh lí thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/order-success`);
-      console.log(newData)
     } catch (error) {
       console.error("Error submitting liquidation order:", error);
       toast.error("Có lỗi xảy ra khi gửi thông tin.");
@@ -83,7 +81,7 @@ export default function LiquidationForm({ type }: Props) {
       setIsSubmitting(false);
     }
   };
-  console.log(type)
+
   return (
     <>
       <Form {...form}>

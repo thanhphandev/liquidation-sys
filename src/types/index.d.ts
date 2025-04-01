@@ -213,6 +213,12 @@ export type SessionPayload = {
 }
 
 
-export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> & {
-    liquidationId?: string,
-};
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> 
+export type ILiquidationDetail = ILiquidationInfo & {
+    _id: string;
+    liquidationId: string,
+    status: 'pending' | 'completed' | 'cancelled';
+    ipAddress: string;
+    fingerprint: string;
+} & IDate;
+

@@ -148,7 +148,6 @@ function MediaUploader<T extends FieldValues>({
         shouldDirty: true,
         shouldTouch: true,
       });
-       console.log(uploadedUrl)
       return uploadedUrl;
     } catch (error) {
       console.error("Upload error:", error);

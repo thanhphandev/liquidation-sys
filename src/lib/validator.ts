@@ -139,13 +139,12 @@ export const BankInfoSchema = z.object({
 });
 
 export const LiquidationProductInputSchema = z.object({
-    name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
+    name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }).optional(),
     description: z.string().optional(),
-    price: z.number(),
-    quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
+    price: z.number().optional(),
+    quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }).optional(),
     media: z.string().array().min(1, { message: 'Vui lòng tải lên ít nhất 1 hình ảnh.' }),
-    dimensions: z.string(),
-    original_price: z.number().optional(),
+    dimensions: z.string().optional(),
     color: z.string().optional(),
     origin: z.string().optional(),
     material: z.string().optional(),
@@ -153,7 +152,6 @@ export const LiquidationProductInputSchema = z.object({
 });
 
 export const LiquidationInputSchema = z.object({
-    liquidationId:  z.string().optional(),
     name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
     email: z.string().email().optional().or(z.literal("")),
     phone: PhoneSchema,

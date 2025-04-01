@@ -5,9 +5,10 @@ import { getFormattedIP } from "@/lib/utils";
 import { LiquidationInputSchema } from "@/lib/validator";
 import { v4 as uuidv4 } from 'uuid';
 import { Blacklists } from "@/models/blacklist.model";
-import { ILiquidationInfo } from "@/types";
+import { ILiquidationDetail, ILiquidationInfo } from "@/types";
 import { headers } from "next/headers";
-import { Liquidations } from "@/models/liquidation.model";
+import { LiquidationCustomer } from "@/models/liquidation.model";
+import { revalidatePath } from "next/cache";
 
 
 
@@ -37,7 +38,7 @@ export const createLiquidation = async (
         }
 
         const liquidationId = uuidv4().replace(/\D/g, "").slice(0, 8);
-        const newOrder = await Liquidations.create({
+        const newOrder = await LiquidationCustomer.create({
             ...liquidationData,
             liquidationId,
             ipAddress,
@@ -55,4 +56,45 @@ export const createLiquidation = async (
         return { success: false, message: "Không thể tạo đơn hàng thanh lí!" };
     }
 };
+
+export const getLiquidations = async () => {
+    try {
+        await connectDb();
+
+        const orders = await LiquidationCustomer.find().sort({ createdAt: -1 }).lean()
+        return JSON.parse(JSON.stringify(orders)) as ILiquidationDetail[]
+    } catch (error) {
+        console.log(`❌ Failed to get orders: `, error)
+        return []
+    }
+}
+
+export const getLiquidationById = async (id: string) => {
+    try {
+        const order = await LiquidationCustomer.findById(id).lean()
+        if(!order){
+            return null
+        }
+        return JSON.parse(JSON.stringify(order)) as ILiquidationDetail 
+    } catch (error) {
+        console.log(`❌ Failed to get orders: `, error)
+        return null
+    }
+}
+
+export const updateLiquidationStatus = async (id: string, updatedStatus: ILiquidationDetail["status"]) => {
+    try {
+        await connectDb();
+        
+        const updatedOrder = await LiquidationCustomer
+            .findByIdAndUpdate(id, { status: updatedStatus }, { new: true }).lean();
+
+        revalidatePath(`/admin/transactions/${id}`);
+        return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as ILiquidationDetail};
+    } catch (error) {
+        console.error(`❌ Failed to update order status:`, error);
+        return { success: false, message: "Failed to update order status." };
+    }
+};
+
 

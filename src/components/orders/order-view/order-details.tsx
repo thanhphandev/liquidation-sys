@@ -165,7 +165,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Info size={18} />
-                                Thông tin tin Order
+                                Thông tin Order
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
