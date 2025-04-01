@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from "react"
 import { WithdrawalRequestType } from "@/types"
 import {
   Table,
@@ -11,6 +12,8 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { formatMoney, formatDate } from "@/lib/utils"
 
 interface WithdrawalHistoryProps {
@@ -24,7 +27,29 @@ const statusConfig = {
 }
 
 export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(5)
+
+  // Sort history by date (newest first)
   const historyOrdered = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  
+  // Calculate pagination values
+  const totalPages = Math.ceil(historyOrdered.length / itemsPerPage)
+  const indexOfLastItem = currentPage * itemsPerPage
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage
+  const currentItems = historyOrdered.slice(indexOfFirstItem, indexOfLastItem)
+  
+  // Navigation functions
+  const goToFirstPage = () => setCurrentPage(1)
+  const goToPreviousPage = () => setCurrentPage((prev) => Math.max(prev - 1, 1))
+  const goToNextPage = () => setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+  const goToLastPage = () => setCurrentPage(totalPages)
+  
+  const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setItemsPerPage(Number(e.target.value))
+    setCurrentPage(1) // Reset to first page when changing items per page
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -44,8 +69,8 @@ export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {history.length > 0 ? (
-              historyOrdered.map((item, idx) => (
+            {currentItems.length > 0 ? (
+              currentItems.map((item, idx) => (
                 <TableRow key={idx}>
                   <TableCell>{formatDate(item.createdAt, true)}</TableCell>
                   <TableCell>{formatMoney(item.amount)}</TableCell>
@@ -67,13 +92,76 @@ export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-6 text-muted-foreground">
                   Chưa có lịch sử rút tiền
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
+        
+        {/* Pagination Controls */}
+        {history.length > 0 && (
+          <div className="flex items-center justify-between mt-4">
+            {/* Page size selector */}
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-gray-700">Hiển thị</span>
+              <select
+                className="border rounded p-1 text-sm"
+                value={itemsPerPage}
+                onChange={handleItemsPerPageChange}
+              >
+                {[5, 10, 20, 50].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+              <span className="text-sm text-gray-700">mục trên mỗi trang</span>
+            </div>
+
+            {/* Page navigation */}
+            <div className="flex items-center space-x-2">
+              <div className="text-sm text-gray-700">
+                Trang <strong>{currentPage}</strong> / {totalPages || 1}
+              </div>
+              <div className="flex space-x-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToFirstPage}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToPreviousPage}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToNextPage}
+                  disabled={currentPage === totalPages || totalPages === 0}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToLastPage}
+                  disabled={currentPage === totalPages || totalPages === 0}
+                >
+                  <ChevronsRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
