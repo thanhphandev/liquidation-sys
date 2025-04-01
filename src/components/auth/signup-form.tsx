@@ -106,9 +106,6 @@ const SignUpForm = () => {
                   <FormControl>
                     <InputPassword placeholder="********" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    Mật khẩu phải có ít nhất 8 ký tự
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

@@ -29,12 +29,12 @@ const LoginForm = () => {
   const onSubmit = async (values: ISignIn) => {
     try {
       const result = await loginAction(values);
-
-      if (!result.success) {
-        return toast.error(result.message);
+      if (result.success) {
+        toast.success("Đăng nhập thành công");
+        router.push("/admin/dashboard");
+      } else {
+        toast.error(result.message);
       }
-
-      toast.success("Đăng nhập thành công!");
 
       router.push("/admin/dashboard");
     } catch (error) {
@@ -108,22 +108,14 @@ const LoginForm = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-4 w-full">
-          <Button variant="outline" className="w-full">
+          <Button onClick={() => toast.success("Chức năng này sẽ được hỗ trợ trong tương lai")} variant="outline" className="w-full">
             Google
           </Button>
-          <Button variant="outline" className="w-full">
+          <Button onClick={() => toast.success("Chức năng này sẽ được hỗ trợ trong tương lai")} variant="outline" className="w-full">
             Facebook
           </Button>
         </div>
-
-        <div className="text-center mt-4">
-          <p className="text-sm text-gray-500">
-            Bạn chưa có tài khoản?
-            <a href="/signup" className="font-semibold text-primary ml-1">
-              Đăng ký
-            </a>
-          </p>
-        </div>
+        
       </CardFooter>
     </Card>
   );
