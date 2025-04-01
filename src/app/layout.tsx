@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
 import { Suspense } from "react";
+import Loading from "@/components/widgets/loading";
 
 
 const geistSans = Geist({
@@ -63,7 +64,7 @@ export default function RootLayout({
       <body
         className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
       >
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<Loading />}>
           <AppProvider>
             {children}
           </AppProvider>

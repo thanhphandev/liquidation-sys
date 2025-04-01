@@ -216,12 +216,12 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
 
               <FormField
                 control={form.control}
-                name="referralCode"
+                name="address"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Mã giới thiệu (Nếu có)</FormLabel>
+                  <FormItem className="col-span-2">
+                    <FormLabel>Địa Chỉ Chi Tiết </FormLabel>
                     <FormControl>
-                      <Input placeholder="Mã giới thiệu" {...field} />
+                      <Input placeholder="Nhập địa chỉ chi tiết" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -230,12 +230,12 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
 
               <FormField
                 control={form.control}
-                name="address"
+                name="referralCode"
                 render={({ field }) => (
-                  <FormItem className="col-span-2">
-                    <FormLabel>Địa Chỉ Chi Tiết </FormLabel>
+                  <FormItem>
+                    <FormLabel>Mã giới thiệu (Nếu có)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nhập địa chỉ chi tiết" {...field} />
+                      <Input placeholder="Mã giới thiệu" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
