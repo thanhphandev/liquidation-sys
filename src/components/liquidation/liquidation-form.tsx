@@ -73,7 +73,7 @@ export default function LiquidationForm({ type }: Props) {
       }
 
       toast.success('Gửi thông tin thanh lí thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
-      router.push(`/order-success`);
+      router.push(`/thanh-ly-thanh-cong`);
     } catch (error) {
       console.error("Error submitting liquidation order:", error);
       toast.error("Có lỗi xảy ra khi gửi thông tin.");
