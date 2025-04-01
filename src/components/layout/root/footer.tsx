@@ -17,8 +17,8 @@ const FooterLink = ({ href, children }: { href: string; children: React.ReactNod
 
 const Footer = () => {
     const { settings } = useSettingsStore();
-    const contactEmail = useMemo(() => settings?.contactEmail || 'default@example.com', [settings]);
-    const contactPhone = useMemo(() => settings?.contactPhone || '+0000000000', [settings]);
+    const contactEmail = useMemo(() => settings?.contactEmail || '', [settings]);
+    const contactPhone = useMemo(() => settings?.contactPhone || '', [settings]);
 
     return (
         <footer className="bg-[#61504C] text-white p-2">
@@ -30,9 +30,9 @@ const Footer = () => {
                             Nơi mang đến cơ hội thứ hai cho những món đồ chất lượng và giúp bạn tìm thấy những món đồ độc đáo với giá hợp lý.
                         </p>
                         <div className="flex space-x-4">
-                            <Link href={`mailto:${contactEmail}`} className="text-gray-300 hover:text-white transition-colors" aria-label="Email">
+                            {contactEmail && <Link href={`mailto:${contactEmail}`} className="text-gray-300 hover:text-white transition-colors" aria-label="Email">
                                 <Mail size={20} />
-                            </Link>
+                            </Link>}
                             <Link href={`tel:${contactPhone}`} className="text-gray-300 hover:text-white transition-colors" aria-label="Phone">
                                 <Phone size={20} />
                             </Link>
@@ -42,16 +42,15 @@ const Footer = () => {
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Thông Tin</h3>
                         <ul className="space-y-2">
-                            <FooterLink href="#">Về Chúng Tôi</FooterLink>
-                            <FooterLink href="#">Liên Hệ</FooterLink>
+                            <FooterLink href="/gioi-thieu">Về Chúng Tôi</FooterLink>
+                            <FooterLink href="/cau-hoi-thuong-gap">Câu Hỏi Thường Gặp</FooterLink>
                         </ul>
                     </div>
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Chính sách hoạt động</h3>
                         <ul className="space-y-2">
-                            <FooterLink href="#">Điều Khoản Sử Dụng</FooterLink>
-                            <FooterLink href="#">Chính Sách Bảo Mật</FooterLink>
-                            <FooterLink href="#">Câu Hỏi Thường Gặp</FooterLink>
+                            <FooterLink href="/dieu-khoan-su-dung">Điều Khoản Sử Dụng</FooterLink>
+                            <FooterLink href="/chinh-sach-bao-mat">Chính Sách Bảo Mật</FooterLink>
                         </ul>
                     </div>
                 </div>

@@ -17,12 +17,40 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mua Bán Đồ Thanh Lý Tại Long Xuyên – Giá Tốt, Uy Tín",
-  description: "Chuyên mua bán đồ thanh lý tại Long Xuyên – Nội thất, điện máy, đồ gia dụng, văn phòng. Hàng chất lượng, giá rẻ, giao nhanh, hỗ trợ tư vấn tận tình.",
+  title: {
+    default: "Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Giá Rẻ",
+    template: "%s | Thanh Lý Long Xuyên",
+  },
+  description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
   icons: {
     icon: "/logo.png",
   },
+  openGraph: {
+    title: "%s | Nội Thất, Điện Máy Giá Rẻ",
+    description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
+    url: "https://thanhlylongxuyen.com",
+    siteName: "Mua Bán Đồ Thanh Lý",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Mua Bán Đồ Thanh Lý Long Xuyên",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy Giá Rẻ",
+    description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
+    images: ["/og-image.jpg"],
+  },
+  alternates: {
+    canonical: "https://thanhlylongxuyen.com",
+  },
 };
+
 
 
 export default function RootLayout({
