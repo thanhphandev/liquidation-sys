@@ -10,7 +10,6 @@ import { getStatusStyle } from '@/lib/utils';
 export const LiquidationColumn = (
     handleViewDetails: (order: ILiquidationDetail) => void,
     handleDelete: (order: ILiquidationDetail) => void,
-    handleEdit: (order: ILiquidationDetail) => void,
 ): ColumnDef<ILiquidationDetail>[] => [
         {
             accessorKey: "liquidationId",
@@ -53,9 +52,6 @@ export const LiquidationColumn = (
                     <DropdownMenuContent>
                         <DropdownMenuItem onClick={() => handleViewDetails(row.original)}>
                             Xem chi tiết
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleEdit(row.original)}>
-                            Chỉnh sửa
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
                             Xóa

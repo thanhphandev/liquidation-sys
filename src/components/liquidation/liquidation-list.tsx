@@ -30,10 +30,6 @@ const LiquidationList = ({ orders }: LiquidationListProps) => {
     })
   }
 
-  const handleEdit = (order: ILiquidationDetail) => {
-    alert(order._id)
-  }
-
   const handleViewDetails = (order: ILiquidationDetail) => {
     router.push(`/admin/liquidations/${order._id}`)
   }
@@ -69,7 +65,7 @@ const LiquidationList = ({ orders }: LiquidationListProps) => {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn thanh lí</h1>
-      <LiquidationTable data={orders} columns={LiquidationColumn(handleViewDetails, handleDelete, handleEdit)} />
+      <LiquidationTable data={orders} columns={LiquidationColumn(handleViewDetails, handleDelete)} />
       <ConfirmAction
         isOpen={modal.isOpen}
         setIsOpen={setIsOpen}

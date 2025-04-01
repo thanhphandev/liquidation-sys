@@ -29,7 +29,7 @@ interface OrderProductTableProps {
     referralCode?: string
 }
 
-const OrderProductTable = ({ items, totalPrice, orderId, orderStatus, referralCode }: OrderProductTableProps) => {
+const OrderProductTable = ({ items, totalPrice, orderStatus }: OrderProductTableProps) => {
     const [editMode, setEditMode] = useState(false)
     const [editedItems, setEditedItems] = useState<IOrderDetails["items"]>(items)
     const [changeNote, setChangeNote] = useState('')
