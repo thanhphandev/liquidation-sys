@@ -30,8 +30,6 @@ export const createProduct = async (product: IProductInput) => {
             return { success: false, message: "Slug bị trùng lập" };
         }
 
-        console.log(product)
-
         const newProduct = await Product.create(product);
         revalidatePath('/admin/products/list');
         return { success: true, message: 'Product created successfully', data: JSON.parse(JSON.stringify(newProduct)) as ProductType };
