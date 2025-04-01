@@ -5,6 +5,7 @@ import { useRouter, useParams, notFound } from "next/navigation";
 import { getProductById } from "@/actions/products.action";
 import ProductForm from "@/components/products/product-form/product-form";
 import type { ProductType } from "@/models/product.model";
+import Loading from "@/components/widgets/loading";
 
 const Page = () => {
   const { id } = useParams();
@@ -29,7 +30,7 @@ const Page = () => {
     fetcher();
   }, [id, router]);
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <Loading />;
 
   return (
     <div>

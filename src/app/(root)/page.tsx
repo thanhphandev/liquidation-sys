@@ -1,7 +1,6 @@
 import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
-import FloatingActions from '@/components/layout/root/liquidation-button'
 import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
@@ -23,7 +22,6 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      <FloatingActions />
       <Banner />
 
       {priorityProducts.length > 0 && (

@@ -90,6 +90,7 @@ export interface IWithdrawalRequestType {
     bankInfo: BankInfoType;
     note?: string;
     processedAt?: Date;
+    processedBy?: string;
     createdAt: Date;
 }
 

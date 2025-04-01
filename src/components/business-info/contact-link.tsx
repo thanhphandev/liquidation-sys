@@ -17,7 +17,7 @@ export const ContactButtons = ({ className = '' }) => {
       {settings.contactPhone && (
         <Link
           href={`tel:${settings.contactPhone}`}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md transition-colors flex items-center gap-2"
+          className="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-md transition-colors flex items-center gap-2"
         >
           <Phone size={18} />
           <span>Hotline: {formatPhoneNumber(settings.contactPhone)}</span>

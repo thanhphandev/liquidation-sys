@@ -254,7 +254,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                     </Card>
 
                     {/* Order Items */}
-                    <OrderProductTable items={order.items} totalPrice={order.totalPrice} />
+                    <OrderProductTable items={order.items} totalPrice={order.totalPrice} orderId={''} orderStatus={'completed'} />
                 </div>
             </div>
             <ConfirmAction
