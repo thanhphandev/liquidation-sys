@@ -10,6 +10,13 @@ export async function middleware(req: NextRequest) {
     const protectedPaths = ['/admin', '/affiliate', '/login', '/signup'];
     const authPaths = ['/login', '/signup'];
 
+    if(pathname === "/admin") {
+        return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+    }
+
+    if(pathname === "/affiliate") {
+        return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
+    }
 
     if (protectedPaths.some((path) => pathname.startsWith(path))) {
         const { data: session } = await betterFetch<Session>("/api/auth/get-session", {

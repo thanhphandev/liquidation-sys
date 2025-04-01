@@ -3,8 +3,7 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { ImagePlus, Trash2, AlertCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { UseFormReturn } from "react-hook-form";
-import { IProductInput } from "@/types";
+import { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import Image from "next/image";
 import { useWatch } from "react-hook-form";
 
@@ -17,22 +16,26 @@ interface FileWithPreview extends File {
   id: string;
 }
 
-interface MediaUploaderProps {
-  form: UseFormReturn<IProductInput>;
-  initialMedia?: string[];
+interface MediaUploaderProps<T extends FieldValues> {
+  form: UseFormReturn<T>;
+  initialMedia: PathValue<T, Path<T>>;
   uploadEndpoint?: string;
+  folder?: string,
+  field: Path<T>,
 }
 
-const MediaUploader = ({
+function MediaUploader<T extends FieldValues>({
   form,
-  initialMedia = [],
-  uploadEndpoint = '/api/upload/cloudinary'
-}: MediaUploaderProps) => {
+  initialMedia,
+  uploadEndpoint = '/api/upload/cloudinary',
+  folder = "",
+  field
+}: MediaUploaderProps<T>) {
   const [files, setFiles] = useState<FileWithPreview[]>([]);
   const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  const mediaValues = useWatch({ control: form.control, name: "media" });
+  const mediaValues = useWatch({ control: form.control, name: field });
 
   useEffect(() => {
     if (mediaValues?.length === 0) {
@@ -44,13 +47,13 @@ const MediaUploader = ({
 
   useEffect(() => {
     try {
-      const mediaFromForm = form.getValues("media") || [];
+      const mediaFromForm = form.getValues(field) || [];
 
       if (mediaFromForm.length > 0) {
         setUploadedUrls(mediaFromForm);
       } else if (initialMedia && initialMedia.length > 0) {
         setUploadedUrls(initialMedia);
-        form.setValue("media", initialMedia, {
+        form.setValue(field, initialMedia, {
           shouldValidate: true,
           shouldDirty: false
         });
@@ -58,7 +61,7 @@ const MediaUploader = ({
     } catch (error) {
       console.error("Error initializing media from form:", error);
     }
-  }, [form, initialMedia]);
+  }, [form, initialMedia, field]);
 
   // Clean up previews when component unmounts
   useEffect(() => {
@@ -74,6 +77,7 @@ const MediaUploader = ({
   const uploadFile = useCallback(async (file: FileWithPreview) => {
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("folder", folder);
     setIsUploading(true);
 
     try {
@@ -139,12 +143,12 @@ const MediaUploader = ({
 
       const uploadedUrl = await uploadPromise;
 
-      form.setValue("media", [...form.getValues("media") || [], uploadedUrl], {
+      form.setValue(field, [...form.getValues(field) || [], uploadedUrl] as PathValue<T, Path<T>>, {
         shouldValidate: true,
         shouldDirty: true,
         shouldTouch: true,
       });
-
+       console.log(uploadedUrl)
       return uploadedUrl;
     } catch (error) {
       console.error("Upload error:", error);
@@ -152,7 +156,7 @@ const MediaUploader = ({
     } finally {
       setIsUploading(false);
     }
-  }, [form, uploadEndpoint]);
+  }, [form, uploadEndpoint, field, folder]);
 
   // Improved drop handling
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -197,7 +201,7 @@ const MediaUploader = ({
 
     const newUploadedUrls = uploadedUrls.filter(item => item !== url);
     setUploadedUrls(newUploadedUrls);
-    form.setValue("media", newUploadedUrls, {
+    form.setValue(field, newUploadedUrls as PathValue<T, Path<T>>, {
       shouldValidate: true,
       shouldDirty: true,
       shouldTouch: true
@@ -294,7 +298,7 @@ const MediaUploader = ({
 
       {/* Display form errors if any */}
       {form.formState.errors.media && (
-        <p className="text-sm text-red-500 mt-1">{form.formState.errors.media.message}</p>
+        <p className="text-sm text-red-500 mt-1">{form.formState.errors.media.message as string}</p>
       )}
 
       {/* Display uploaded media */}

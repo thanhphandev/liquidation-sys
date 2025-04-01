@@ -11,7 +11,8 @@ import {
     UserUpdateSchema,
     OrderInputSchema,
     SettingInputSchema,
-    BlacklistSchema
+    BlacklistSchema,
+    LiquidationInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -91,7 +92,7 @@ export interface IWithdrawalRequestType {
     createdAt: Date;
 }
 
-export interface IWithdrawalRequestDetails extends IWithdrawalRequestType{
+export interface IWithdrawalRequestDetails extends IWithdrawalRequestType {
     userId: string;
 }
 
@@ -210,3 +211,7 @@ export type SessionPayload = {
     user: IUserWithRole
 }
 
+
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> & {
+    liquidationId?: string,
+};

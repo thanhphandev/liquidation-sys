@@ -1,16 +1,12 @@
 import { Controller, UseFormReturn } from "react-hook-form";
-// import { Button } from '@/components/ui/button'
 import { IProductInput } from "@/types";
 import { CategoryType } from "@/models/category.model";
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-// import RichTextEditor from "@/components/editor/RichTextEditor";
 import Editor from "@/components/editor/Editor";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { useEffect } from "react";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-// import { CircleX } from "lucide-react";
 
 interface BasicInformationProps {
   form: UseFormReturn<IProductInput>;
@@ -19,20 +15,6 @@ interface BasicInformationProps {
 
 const BasicInformation = ({ form, categories }: BasicInformationProps) => {
 
-  // const subcategories = () => {
-  //   const category = categories.find(e => e._id === form.watch("category"));
-  //
-  //   if (!category) return [];
-  //   return category.subcategories;
-  // }
-
-  // const handleReset = () => {
-  //   if (form.getValues("subcategory") !== "") {
-  //     form.setValue("subcategory", "");
-  //   } else {
-  //     form.setValue("category", "");
-  //   }
-  // }
   const categoryList = categories.map(e => ({
     label: e.name,
     value: e._id
@@ -86,80 +68,6 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
           )}
         />
       </div>
-      {/*
-      <div className="flex flex-row gap-2">
-        <FormField
-          control={form.control}
-          name="category"
-          render={({ field }) => {
-            return (
-              <FormItem>
-                <FormLabel>Danh mục *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Chọn danh mục">
-                      </SelectValue>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {categories.map((category) => {
-                      return (
-                        <SelectItem key={category._id} value={category._id}>
-                          {category.name}
-                        </SelectItem>
-                      )
-                    }
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            );
-          }}
-        />
-        {
-          subcategories().length > 0 &&
-          <>
-            <FormField
-              control={form.control}
-              name="subcategory"
-              render={({ field }) => {
-                return (
-                  <FormItem>
-                    <FormLabel>Danh mục con</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value ?? ""} value={field.value ?? ""}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Chọn danh mục">
-                          </SelectValue>
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {subcategories().map((category) => {
-                          return (
-                            <SelectItem key={category._id} value={category._id}>
-                              {category.name}
-                            </SelectItem>
-                          )
-                        }
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                );
-              }}
-            />
-            <div className="h-1/1 pt-[22px]">
-              <Button type="button" variant={"outline"} onClick={() => handleReset()}>
-                <CircleX size={16} />
-              </Button>
-            </div>
-          </>
-        }
-      </div>
-      */}
       <FormField
         control={form.control}
         name="category"
