@@ -11,7 +11,6 @@ const Banner = () => {
     const banners = settings?.banners || []
 
     useEffect(() => {
-        // Only start interval if there are multiple banners
         if (banners.length > 1) {
             const interval = setInterval(() => {
                 setCurrentSlide(prev => (prev + 1) % banners.length)

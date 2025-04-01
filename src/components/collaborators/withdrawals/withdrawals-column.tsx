@@ -58,8 +58,13 @@ const WithdrawalsColumn = (
             cell: ({ row }) => <span>{row.original.note || '-'}</span>,
         },
         {
+            accessorKey: "processedBy",
+            header: "Người xử lý",
+            cell: ({ row }) => <span>{row.original.processedBy ? row.original.processedBy : '-'}</span>,
+        },
+        {
             accessorKey: "createdAt",
-            header: "Ngày xử lý",
+            header: "Thời gian tạo",
             cell: ({ row }) => <span>{row.original.createdAt ? formatDate(row.original.createdAt, true) : '-'}</span>,
         },
         {

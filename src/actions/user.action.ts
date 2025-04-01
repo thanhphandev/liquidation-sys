@@ -69,7 +69,7 @@ export const updateUser = async (_id: string, updatedData: IUserUpdate) => {
         }
 
         if (user.role !== "admin" && user.id !== _id) {
-            return { success: false, message: "Not have permission" };
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         const validation = UserUpdateSchema.safeParse(updatedData);

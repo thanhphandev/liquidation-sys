@@ -6,10 +6,7 @@ import { redirect } from 'next/navigation'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
 import type { ICollaboratorDetails } from '@/types'
 
-export const metadata = {
-  title: 'Thông tin cá nhân | Cộng tác viên',
-  description: 'Quản lý thông tin cá nhân và ngân hàng của cộng tác viên',
-}
+export const dynamic = 'force-dynamic'
 
 export default async function CollaboratorProfilePage() {
   

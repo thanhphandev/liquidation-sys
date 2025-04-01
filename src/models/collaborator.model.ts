@@ -21,6 +21,7 @@ const WithdrawalRequestSchema = new Schema<WithdrawalRequestType>({
     },
     note: { type: String },
     processedAt: { type: Date },
+    processedBy: { type: String },
     createdAt: { type: Date, default: Date.now }
 });
 

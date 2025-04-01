@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import type { IProductDetails } from '@/types'
 import { searchProducts } from '@/actions/products.action'
 import { formatMoney } from '@/lib/utils'
+import { debounce } from 'lodash'
 
 interface SearchBarProps {
     onClose: () => void
@@ -15,33 +16,69 @@ interface SearchBarProps {
 const SearchBar = ({ onClose }: SearchBarProps) => {
     const [query, setQuery] = useState('')
     const [suggestions, setSuggestions] = useState<IProductDetails[]>([])
+    const [isLoading, setIsLoading] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
     const router = useRouter()
+
+    // Sử dụng useCallback để tạo hàm debounce chỉ một lần
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const debouncedSearch = useCallback(
+        debounce(async (searchQuery: string) => {
+            if (searchQuery.trim().length > 2) {
+                setIsLoading(true)
+                try {
+                    const results = await searchProducts(searchQuery)
+                    setSuggestions(results)
+                } catch (error) {
+                    console.error('Lỗi khi tìm kiếm:', error)
+                    setSuggestions([])
+                } finally {
+                    setIsLoading(false)
+                }
+            } else {
+                setSuggestions([])
+            }
+        }, 300),
+        []
+    )
+
+    useEffect(() => {
+        // Dọn dẹp debounce khi component unmount
+        return () => {
+            debouncedSearch.cancel()
+        }
+    }, [debouncedSearch])
 
     useEffect(() => {
         inputRef.current?.focus()
     }, [])
 
     useEffect(() => {
-        if (query.trim().length > 2) {
-            const fetchSuggestions = async () => {
-                const results = await searchProducts(query)
-                setSuggestions(results)
-            }
-            fetchSuggestions()
-        } else {
-            setSuggestions([])
-        }
-    }, [query])
+        debouncedSearch(query)
+    }, [query, debouncedSearch])
 
     const handleSuggestionClick = (slug: string) => {
         router.push(`/product/${slug}`)
         onClose()
     }
 
+    const handleClearSearch = () => {
+        setQuery('')
+        setSuggestions([])
+        inputRef.current?.focus()
+    }
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (query.trim().length > 0) {
+            router.push(`/search?q=${encodeURIComponent(query)}`)
+            onClose()
+        }
+    }
+
     return (
         <div className="relative w-full max-w-lg mx-auto">
-            <form className="relative">
+            <form className="relative" onSubmit={handleSubmit}>
                 <input
                     ref={inputRef}
                     type="text"
@@ -55,7 +92,7 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
                     {query && (
                         <button
                             type="button"
-                            onClick={() => setQuery('')}
+                            onClick={handleClearSearch}
                             className="p-1 text-gray-400 hover:text-primary"
                             aria-label="Xóa tìm kiếm"
                         >
@@ -74,20 +111,25 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
 
             {query.trim().length > 1 && (
                 <div className="absolute z-10 mt-2 w-full bg-white rounded-md shadow-lg max-h-60 overflow-auto border border-gray-200">
-                    {suggestions.length > 0 ? (
+                    {isLoading ? (
+                        <p className="p-4 text-gray-500 text-center">Đang tìm kiếm...</p>
+                    ) : suggestions.length > 0 ? (
                         suggestions.map(product => (
                             <div
                                 key={product.slug}
                                 className="flex items-center p-3 hover:bg-gray-100 cursor-pointer transition-all"
                                 onClick={() => handleSuggestionClick(product.slug)}
                             >
-                                <Image
-                                    src={product.media[0]}
-                                    alt={product.name}
-                                    width={48}
-                                    height={48}
-                                    className="w-12 h-12 object-cover rounded-md mr-3"
-                                />
+                                <div className="relative w-12 h-12 mr-3">
+                                    <Image
+                                        src={product.media[0]}
+                                        alt={product.name}
+                                        fill
+                                        sizes="48px"
+                                        className="object-cover rounded-md"
+                                        loading="lazy"
+                                    />
+                                </div>
                                 <div>
                                     <p className="font-medium text-gray-900">{product.name}</p>
                                     <p className="text-sm text-gray-600">{formatMoney(product.price)}</p>

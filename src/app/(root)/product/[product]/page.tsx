@@ -4,29 +4,50 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import React from "react";
 
-
 export async function generateMetadata({ params }: { params: Promise<{ product: string }> }): Promise<Metadata> {
     const productSlug = (await params).product;
     const product = await getProductBySlug(productSlug);
-    if (!product) return {};
 
-    const defaultImage = "/default-image.jpg";
-    
+    if (!product) {
+        return {
+            title: "Không tìm thấy sản phẩm",
+            description: "Sản phẩm mà bạn tìm không tồn tại!",
+        };
+    }
+
+    const imageUrl = product.media?.[0] || "/default-image.jpg";
+    const pageUrl = `/product/${productSlug}`;
+
     return {
-        title: `${product.name} - Thanh Lý Long Xuyên.`,
+        title: `${product.name} | Thanh Lý Long Xuyên`,
         description: product.description || "Mua sản phẩm chất lượng với giá tốt nhất.",
+        keywords: [
+            `${product.name} thanh lý`,
+            `${product.name} giá rẻ`,
+            `mua bán ${product.name}`,
+            "thanh lý sản phẩm",
+            "sản phẩm giá rẻ",
+        ],
         openGraph: {
-            title: product.name,
+            title: `${product.name} | Thanh Lý Long Xuyên`,
             description: product.description || "Mua sản phẩm chất lượng với giá tốt nhất.",
-            images: [{ url: product.media?.[0] || defaultImage }],
+            url: pageUrl,
+            siteName: "Thanh Lý Long Xuyên",
+            images: [{ url: imageUrl }],
             type: "article",
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: `${product.name} | Thanh Lý Long Xuyên`,
+            description: product.description || "Mua sản phẩm chất lượng với giá tốt nhất.",
+            images: [imageUrl],
         },
     };
 }
 
 
 export async function generateStaticParams() {
-    const products = await getAllProducts(10);
+    const products = await getAllProducts(20);
     return products.map((product) => ({ product: product.slug }));
 }
 

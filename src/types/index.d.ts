@@ -12,7 +12,8 @@ import {
     OrderInputSchema,
     SettingInputSchema,
     BlacklistSchema,
-    ForgotPasswordSchema
+    ForgotPasswordSchema,
+    LiquidationInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -79,6 +80,7 @@ export interface WithdrawalRequestType {
     status: 'pending' | 'completed' | 'rejected';
     bankInfo: BankInfoType;
     note?: string;
+    processedBy?: string;
     processedAt?: Date;
     createdAt: Date;
 }
@@ -90,10 +92,11 @@ export interface IWithdrawalRequestType {
     bankInfo: BankInfoType;
     note?: string;
     processedAt?: Date;
+    processedBy?: string;
     createdAt: Date;
 }
 
-export interface IWithdrawalRequestDetails extends IWithdrawalRequestType{
+export interface IWithdrawalRequestDetails extends IWithdrawalRequestType {
     userId: string;
 }
 
@@ -211,4 +214,14 @@ export type SessionPayload = {
     },
     user: IUserWithRole
 }
+
+
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> 
+export type ILiquidationDetail = ILiquidationInfo & {
+    _id: string;
+    liquidationId: string,
+    status: 'pending' | 'completed' | 'cancelled';
+    ipAddress: string;
+    fingerprint: string;
+} & IDate;
 

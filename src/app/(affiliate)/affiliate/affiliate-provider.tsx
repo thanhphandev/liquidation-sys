@@ -4,12 +4,10 @@ import { useState, useEffect } from 'react'
 import { CollaboratorHeader } from '@/components/collaborator/layout/header'
 import { CollaboratorSidebar } from '@/components/collaborator/layout/sidebar'
 import { cn } from '@/lib/utils'
-import { useSessionStore } from '@/stores/session-store'
 
 export default function AffiliateLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
-  const { user } = useSessionStore();
   
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen)
   const closeSidebar = () => setSidebarOpen(false)
@@ -67,7 +65,6 @@ export default function AffiliateLayout({ children }: { children: React.ReactNod
       {/* Main content container */}
       <div className="flex flex-col flex-1 w-full overflow-hidden">
         <CollaboratorHeader 
-          name={user?.name || 'Cộng tác viên'} 
           toggleMobileSidebar={toggleSidebar} 
         />
         

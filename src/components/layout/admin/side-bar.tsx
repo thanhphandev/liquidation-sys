@@ -70,6 +70,12 @@ const menuItems: MenuItemType[] = [
     link: '/admin/transactions',
   },
   {
+    id: 'liquidations',
+    title: 'Khách thanh lí',
+    icon: ListOrdered,
+    link: '/admin/liquidations',
+  },
+  {
     id: 'withdrawals',
     title: 'Quản lý rút tiền',
     icon: CreditCard,
@@ -169,7 +175,7 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
         ref={sidebarRef}
         className={`fixed left-0 top-0 h-screen bg-gradient-to-br from-[#6a11cb] to-[#2575fc]
  z-50 transition-all duration-300 shadow-xl
-                    ${isExpandMenu ? 'w-55' : 'w-20'} 
+                    ${isExpandMenu ? 'w-56' : 'w-20'} 
                     ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
                     pt-5 flex flex-col`}
       >

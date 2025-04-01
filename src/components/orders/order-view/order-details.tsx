@@ -165,7 +165,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Info size={18} />
-                                Thông tin tin Order
+                                Thông tin Order
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -254,7 +254,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                     </Card>
 
                     {/* Order Items */}
-                    <OrderProductTable items={order.items} totalPrice={order.totalPrice} />
+                    <OrderProductTable items={order.items} totalPrice={order.totalPrice} orderId={''} orderStatus={'completed'} />
                 </div>
             </div>
             <ConfirmAction

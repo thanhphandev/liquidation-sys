@@ -1,15 +1,11 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { 
   Bell, 
-  LogOut, 
   Menu, 
   Search, 
-  User,
   X,
-  Home
 } from 'lucide-react'
 import { 
   DropdownMenu, 
@@ -20,29 +16,19 @@ import {
   DropdownMenuLabel
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { logOutAction } from '@/actions/auth.action'
-import { useSessionStore } from '@/stores/session-store'
+import HeaderAvatar from '@/components/dashboard/HeaderAvatar'
 
 interface HeaderProps {
-  name: string;
   toggleMobileSidebar?: () => void;
 }
 
-export function CollaboratorHeader({ name, toggleMobileSidebar }: HeaderProps) {
-  const router = useRouter()
+export function CollaboratorHeader({ toggleMobileSidebar }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchActive, setIsSearchActive] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
-  const { signOut } = useSessionStore()
   
-  const handleSignOut = async () => {
-    await logOutAction();
-    signOut();
-    router.push('/login');
-  }
 
   const toggleSearch = () => {
     setIsSearchActive(prev => !prev)
@@ -62,12 +48,6 @@ export function CollaboratorHeader({ name, toggleMobileSidebar }: HeaderProps) {
     }
   }, [])
 
-  const initials = name
-    .split(' ')
-    .map(name => name[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
 
   return (
     <header className="w-full border-b flex items-center bg-white p-4 shadow-sm sticky top-0 z-30">
@@ -157,48 +137,7 @@ export function CollaboratorHeader({ name, toggleMobileSidebar }: HeaderProps) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        
-        {/* User menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="rounded-full h-8 w-8 p-0 hover:bg-gray-100">
-              <Avatar className="h-8 w-8 border">
-                <AvatarFallback className="bg-blue-100 text-blue-600 text-xs">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <div className="flex items-center gap-3 p-3">
-              <Avatar className="h-10 w-10 border">
-                <AvatarFallback className="bg-blue-100 text-blue-600">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col space-y-1 leading-none">
-                <p className="font-medium text-sm">{name}</p>
-                <p className="w-[200px] truncate text-xs text-muted-foreground">
-                  Cộng tác viên
-                </p>
-              </div>
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push('/')} className="py-2">
-              <Home className="mr-2 h-4 w-4" />
-              <span>Trang chủ</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push('/affiliate/profile')} className="py-2">
-              <User className="mr-2 h-4 w-4" />
-              <span>Hồ sơ cá nhân</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleSignOut} className="py-2 text-red-500 focus:text-red-500">
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Đăng xuất</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <HeaderAvatar />
       </div>
     </header>
   )

@@ -57,7 +57,7 @@ export const ProductColumn = (
         if (!row.original.category) return false;
         const category = row.getValue("category") as ICategoryInput[];
         // return row.original.category.name == filterValue
-        return !!(category.find(e  => e.name == filterValue));
+        return !!(category.find(e => e.name == filterValue));
       },
     },
     // {
@@ -121,9 +121,13 @@ export const ProductColumn = (
               }}>
                 Copy ID
               </DropdownMenuItem>
-              {/* <DropdownMenuItem onClick={() => console.log("View product", product._id)}>
-              Xem chi tiết
-            </DropdownMenuItem> */}
+              {/*
+              <DropdownMenuItem>
+                <Link href={`/admin/products/${product._id}/detail`}>
+                  Xem chi tiết
+                </Link>
+              </DropdownMenuItem>
+              */}
               <DropdownMenuItem>
                 <Link href={`/admin/products/${product._id}/edit`}>
                   Chỉnh sửa
