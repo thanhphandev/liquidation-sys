@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     const { subcategory, category } = await getProductsBySubcategory(subcategorySlug, 1, 1);
     
     return {
-        title: `${subcategory} - ${category} | Thanh Lý Long Xuyên`,
+        title: `${subcategory} - ${category}`,
         description: `Mua bán thanh lý ${subcategory} thuộc danh mục ${category} giá tốt nhất tại Thanh Lý Long Xuyên.`,
         keywords: [`${subcategory} thanh lý`, `${category} giá rẻ`, `mua bán ${subcategory}`],
         openGraph: {

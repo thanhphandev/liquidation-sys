@@ -1,21 +1,9 @@
+import { getAllParentCategories } from "@/actions/categories.action";
+import { getAllProducts } from "@/actions/products.action";
 import { MetadataRoute } from "next";
 
-async function fetchProducts() {
-  return [
-    { slug: "iphone-14-pro-max", updatedAt: "2024-03-28" },
-    { slug: "macbook-pro-m2", updatedAt: "2024-03-20" },
-  ];
-}
-
-async function fetchCategories() {
-  return [
-    { slug: "dien-thoai", subcategories: ["iphone", "samsung"] },
-    { slug: "laptop", subcategories: ["macbook", "asus"] },
-  ];
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://thanhlylongxuyen.com";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
   // Static routes
   const staticRoutes = [
@@ -25,18 +13,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/dieu-khoan-dich-vu",
     "/dieu-khoan-su-dung",
     "/cau-hoi-thuong-gap",
+    "/thanh-ly-san-pham",
+    "/thanh-ly-tron-goi",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: "daily" as const,
+    changeFrequency: "monthly" as const,
     priority: route === "" ? 1 : 0.8,
   }));
 
-  // Fetch dynamic data
-  const products = await fetchProducts();
-  const categories = await fetchCategories();
+  const products = await getAllProducts();
+  const categories = await getAllParentCategories();
 
-  // Product URLs
   const productRoutes = products.map((product) => ({
     url: `${baseUrl}/product/${product.slug}`,
     lastModified: new Date(product.updatedAt),
@@ -54,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
     
     const subcategoryRoutes = category.subcategories.map((sub) => ({
-      url: `${baseUrl}/category/${category.slug}/${sub}`,
+      url: `${baseUrl}/category/${category.slug}/${sub.slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.6,

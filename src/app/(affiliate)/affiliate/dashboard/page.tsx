@@ -4,6 +4,12 @@ import { redirect } from 'next/navigation'
 import CommissionHistory from '@/components/affiliate/commission-history'
 import PerformanceSummary from '@/components/affiliate/performance-summary'
 import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Thông tin tổng quan',
+  description: 'Tổng quan về hệ thống cộng tác viên',
+}
 
 export const dynamic = "force-dynamic"
 

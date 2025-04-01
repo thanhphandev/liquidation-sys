@@ -5,8 +5,22 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
+import type { Metadata } from 'next';
 
 export const revalidate = 30
+
+export const metadata: Metadata = {
+  title: 'Trang chủ',
+  description: 'Mua bán đồ thanh lý Long Xuyên | Nội thất, điện máy, quần áo giá rẻ',
+  keywords: [
+    'thanh lý đồ nội thất',
+    'thanh lý đồ điện máy',
+    'thanh lý quần áo',
+    'mua bán đồ thanh lý',
+    'thanh lý đồ cũ',
+    'đồ thanh lý giá rẻ',
+  ],
+}
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();

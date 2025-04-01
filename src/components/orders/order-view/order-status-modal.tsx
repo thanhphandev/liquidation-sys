@@ -42,7 +42,7 @@ export function OrderStatusModal({
       iconColor: "text-emerald-600",
       buttonColor: "bg-emerald-600 hover:bg-emerald-700",
       icon: CheckCircle2,
-      noteExample: "Ví dụ: Giao hàng thành công ngày 25/10/2023, đã xác nhận với khách hàng",
+      noteExample: "Ví dụ: Đã bớt tiền cho khách hàng vì lý do nào đó",
       alertText: "Đơn hàng sẽ được đánh dấu là hoàn thành và không thể thay đổi trạng thái sau đó."
     },
     cancelled: {

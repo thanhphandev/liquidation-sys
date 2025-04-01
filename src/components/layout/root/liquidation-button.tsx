@@ -32,7 +32,7 @@ const FloatingActions = () => {
               router.push("/thanh-ly-san-pham")
               setShowOptions(false)
             }}
-            className="bg-white text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
+            className="bg-amber-200 text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
           >
             <ShoppingBag className="w-5 h-5" />
             <span>Thanh lý sản phẩm</span>
@@ -42,7 +42,7 @@ const FloatingActions = () => {
               router.push("/thanh-ly-tron-goi")
               setShowOptions(false)
             }}
-            className="bg-white text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
+            className="bg-amber-200 text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
           >
             <Package className="w-5 h-5" />
             <span>Thanh lý trọn gói</span>

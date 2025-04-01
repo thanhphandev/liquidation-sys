@@ -15,11 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ product: 
         };
     }
 
-    const imageUrl = product.media?.[0] || "/default-image.jpg";
+    const imageUrl = product.media?.[0] || "/default-product-image.png";
     const pageUrl = `/product/${productSlug}`;
 
     return {
-        title: `${product.name} | Thanh Lý Long Xuyên`,
+        title: `${product.name}`,
         description: product.description || "Mua sản phẩm chất lượng với giá tốt nhất.",
         keywords: [
             `${product.name} thanh lý`,
