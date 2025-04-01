@@ -13,7 +13,7 @@ export default async function CollaboratorProfilePage() {
   const profile = await getCollaboratorProfile()
 
   if (!profile) {
-    redirect('/login')
+    redirect('/auth/sign-in')
   }
 
   const user = profile.userId as ICollaboratorDetails['userId']

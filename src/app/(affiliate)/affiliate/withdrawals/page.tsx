@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
 import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
-import { getSession } from '@/actions/auth.action'
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
 import { Suspense } from 'react'
@@ -11,16 +10,10 @@ export const metadata = {
 }
 
 export default async function AffiliateWithdrawalsPage() {
-  const session = await getSession()
-  
-  if (!session) {
-    redirect('/login')
-  }
-
   const profile = await getCollaboratorProfile()
   
   if (!profile) {
-    redirect('/login')
+    redirect('/auth/sign-in')
   }
 
   const hasBankInfo = profile.bankInfo?.accountNumber && 

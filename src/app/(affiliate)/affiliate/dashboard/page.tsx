@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"
 const Page = async () => {
   const collaborator = await getCollaboratorProfile();
   if (!collaborator) {
-    redirect('/login')
+    redirect('/auth/sign-in')
   }
   const totalEarnings =
     collaborator.commissionHistory?.reduce((acc, commission) => acc + commission.commissionAmount, 0) ?? 0;

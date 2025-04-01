@@ -7,8 +7,8 @@ type Session = typeof auth.$Infer.Session;
 
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
-    const protectedPaths = ['/admin', '/affiliate', '/login', '/signup'];
-    const authPaths = ['/login', '/signup'];
+    const protectedPaths = ['/admin', '/affiliate', '/auth'];
+    const authPaths = ['/auth'];
 
 
     if (protectedPaths.some((path) => pathname.startsWith(path))) {
@@ -33,7 +33,7 @@ export async function middleware(req: NextRequest) {
             }
         } else {
             if(!authPaths.some(path => pathname.startsWith(path))) {
-                return NextResponse.redirect(new URL('/login', req.url));
+                return NextResponse.redirect(new URL('/auth/sign-in', req.url));
             }
         }
 

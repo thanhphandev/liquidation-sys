@@ -13,6 +13,7 @@ import { signUpAction } from '@/actions/auth.action';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { InputPassword } from '../ui/input-password';
+import Link from 'next/link';
 
 
 const SignUpForm = () => {
@@ -34,7 +35,7 @@ const SignUpForm = () => {
       const result = await signUpAction(values);
       if (result.success) {
         toast.success("Đăng ký tài khoản thành công");
-        router.push("/login");
+        router.push("/auth/sign-in");
       } else {
         toast.error(result.message);
       }
@@ -150,9 +151,9 @@ const SignUpForm = () => {
             <div className="text-center mt-4">
               <p className="text-sm text-gray-500">
                 Bạn đã có tài khoản?
-                <a href="/login" className="font-semibold text-primary ml-1">
+                <Link href="/auth/sign-in" className="font-semibold text-primary ml-1">
                   Đăng nhập
-                </a>
+                </Link>
               </p>
             </div>
           </form>

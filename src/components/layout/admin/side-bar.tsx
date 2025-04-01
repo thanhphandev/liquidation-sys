@@ -111,7 +111,8 @@ const SideBar = ({ isExpandMenu, setExpandMenu, isMobileMenuOpen, setIsMobileMen
   const handleLogout = async () => {
     const result = await logOutAction();
     if (result.success) {
-      router.push('/login');
+      router.push('/auth/sign-in');
+      toast.success('Đăng xuất thành công!');
     } else {
       toast.error(result.message);
     }

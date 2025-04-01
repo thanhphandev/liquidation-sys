@@ -28,7 +28,7 @@ export default function HeaderAvatar() {
       if (result.success) {
         toast.success('Đăng xuất thành công!');
         reset();
-        router.push('/login');
+        router.push('/auth/sign-in');
       } else {
         toast.error(result.message || 'Có lỗi xảy ra, vui lòng thử lại!');
       }
