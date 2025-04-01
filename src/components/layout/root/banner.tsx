@@ -23,7 +23,7 @@ const Banner = () => {
     if (banners.length === 0) return null;
 
     return (
-        <div className='relative max-w-2xl aspect-[820/312] overflow-hidden'>
+        <div className='relative w-full aspect-[820/312] overflow-hidden'>
             {banners.map((banner, index) => (
                 <div
                     key={index}

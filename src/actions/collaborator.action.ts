@@ -272,137 +272,122 @@ async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
     return success;
 }
 
-/**
- * Xử lý yêu cầu rút tiền của cộng tác viên
- * @param userId - ID của cộng tác viên
- * @param withdrawalId - ID của giao dịch rút tiền
- * @param status - Trạng thái mới: completed (đã thanh toán) hoặc rejected (từ chối)
- * @param note - Ghi chú (không bắt buộc)
- * @returns Kết quả xử lý
- */
+
 export const processWithdrawalRequest = async (
-  userId: string,
-  withdrawalId: string,
-  status: 'completed' | 'rejected',
-  note?: string
+    userId: string,
+    withdrawalId: string,
+    status: 'completed' | 'rejected',
+    note?: string
 ) => {
-  try {
-    // Kết nối database
-    await connectDb();
+    try {
+        // Kết nối database
+        await connectDb();
 
-    // Kiểm tra phiên đăng nhập
-    const session = await getSession();
-    if (!session) {
-      return {
-        success: false,
-        message: 'Bạn phải đăng nhập để thực hiện hành động này.'
-      };
+        // Kiểm tra phiên đăng nhập
+        const session = await getSession();
+        if (!session) {
+            return {
+                success: false,
+                message: 'Bạn phải đăng nhập để thực hiện hành động này.'
+            };
+        }
+
+        // Validate IDs
+        if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
+            return {
+                success: false,
+                message: 'ID không hợp lệ. Vui lòng kiểm tra lại thông tin.'
+            };
+        }
+
+        const collaborator = await Collaborator.findOne(
+            {
+                userId: userId,
+                'withdrawalHistory._id': withdrawalId,
+                'withdrawalHistory.status': 'pending',
+            },
+            {
+                balance: 1,
+                'withdrawalHistory.$': 1
+            }
+        ).lean();
+
+        if (!collaborator || !collaborator.withdrawalHistory?.length) {
+            return {
+                success: false,
+                message: 'Không tìm thấy giao dịch hoặc giao dịch đã được xử lý trước đó.'
+            };
+        }
+
+        const withdrawal = collaborator.withdrawalHistory[0];
+
+        const updateData: {
+            $set: {
+                'withdrawalHistory.$.status': 'completed' | 'rejected';
+                'withdrawalHistory.$.processedAt': Date;
+                'withdrawalHistory.$.note'?: string;
+                'withdrawalHistory.$.processedBy': string;
+            };
+            $inc?: { balance: number };
+        } = {
+            $set: {
+                'withdrawalHistory.$.status': status,
+                'withdrawalHistory.$.processedAt': new Date(),
+                'withdrawalHistory.$.processedBy': session.user.name || 'Admin',
+            },
+        };
+
+        if (note?.trim()) {
+            updateData.$set['withdrawalHistory.$.note'] = note.trim();
+        }
+
+        if (status === 'rejected') {
+            updateData.$inc = { balance: withdrawal.amount };
+
+            console.log(`Hoàn tiền ${withdrawal.amount} vào tài khoản của cộng tác viên`);
+        }
+
+        const result = await Collaborator.updateOne(
+            {
+                userId: userId,
+                'withdrawalHistory._id': withdrawalId,
+                'withdrawalHistory.status': 'pending'
+            },
+            updateData
+        );
+
+        if (result.matchedCount === 0) {
+            return {
+                success: false,
+                message: 'Không thể cập nhật giao dịch. Giao dịch có thể đã được xử lý trước đó.'
+            };
+        }
+
+        if (result.modifiedCount === 0) {
+            return {
+                success: false,
+                message: 'Không có thay đổi nào được áp dụng cho giao dịch này.'
+            };
+        }
+
+        // Revalidate data để cập nhật UI
+        revalidatePath('/admin/withdrawals');
+
+        const actionText = status === 'completed' ? 'thanh toán' : 'từ chối';
+        return {
+            success: true,
+            message: `Đã ${actionText} yêu cầu rút tiền thành công.`,
+        };
+    } catch (error) {
+        console.log('Lỗi xử lý yêu cầu rút tiền', error);
+
+        return {
+            success: false,
+            message: 'Có lỗi xảy ra khi xử lý yêu cầu. Vui lòng thử lại sau.'
+        };
     }
-
-    // Validate IDs
-    if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
-      return {
-        success: false,
-        message: 'ID không hợp lệ. Vui lòng kiểm tra lại thông tin.'
-      };
-    }
-
-    // Tìm thông tin cộng tác viên và giao dịch cần xử lý
-    const collaborator = await Collaborator.findOne(
-      {
-        _id: userId,
-        'withdrawalHistory._id': withdrawalId,
-        'withdrawalHistory.status': 'pending',
-      },
-      {
-        balance: 1,
-        'withdrawalHistory.$': 1,
-        name: 1,
-        email: 1,
-      }
-    ).lean();
-
-
-    // Kiểm tra kết quả tìm kiếm
-    if (!collaborator || !collaborator.withdrawalHistory?.length) {
-      return {
-        success: false,
-        message: 'Không tìm thấy giao dịch hoặc giao dịch đã được xử lý trước đó.'
-      };
-    }
-
-    const withdrawal = collaborator.withdrawalHistory[0];
-    
-    const updateData: {
-      $set: {
-        'withdrawalHistory.$.status': 'completed' | 'rejected';
-        'withdrawalHistory.$.processedAt': Date;
-        'withdrawalHistory.$.note'?: string;
-      };
-      $inc?: { balance: number };
-    } = {
-      $set: {
-        'withdrawalHistory.$.status': status,
-        'withdrawalHistory.$.processedAt': new Date(),
-      },
-    };
-
-    if (note?.trim()) {
-      updateData.$set['withdrawalHistory.$.note'] = note.trim();
-    }
-
-    if (status === 'rejected') {
-      updateData.$inc = { balance: withdrawal.amount };
-      
-      console.log(`Hoàn tiền ${withdrawal.amount} vào tài khoản của cộng tác viên`);
-    }
-
-    const result = await Collaborator.updateOne(
-      { 
-        _id: userId, 
-        'withdrawalHistory._id': withdrawalId,
-        'withdrawalHistory.status': 'pending' // Đảm bảo chỉ cập nhật các giao dịch đang chờ xử lý
-      }, 
-      updateData
-    );
-
-    if (result.matchedCount === 0) {
-      return {
-        success: false,
-        message: 'Không thể cập nhật giao dịch. Giao dịch có thể đã được xử lý trước đó.'
-      };
-    }
-
-    if (result.modifiedCount === 0) {
-      return {
-        success: false,
-        message: 'Không có thay đổi nào được áp dụng cho giao dịch này.'
-      };
-    }
-
-    // Revalidate data để cập nhật UI
-    revalidatePath('/admin/collaborators');
-    
-    const actionText = status === 'completed' ? 'thanh toán' : 'từ chối';
-    return {
-      success: true,
-      message: `Đã ${actionText} yêu cầu rút tiền thành công.`,
-      data: {
-        collaboratorId: userId,
-        withdrawalId,
-        amount: withdrawal.amount,
-        status
-      }
-    };
-  } catch (error) {
-    console.log('Lỗi xử lý yêu cầu rút tiền', error);
-    
-    return {
-      success: false,
-      message: 'Có lỗi xảy ra khi xử lý yêu cầu. Vui lòng thử lại sau.'
-    };
-  }
 };
+
 export const getAllWithdrawalRequests = async () => {
     try {
         const withdrawals = await Collaborator.aggregate([
@@ -416,6 +401,7 @@ export const getAllWithdrawalRequests = async () => {
                     bankInfo: '$withdrawalHistory.bankInfo',
                     note: '$withdrawalHistory.note',
                     processedAt: '$withdrawalHistory.processedAt',
+                    processedBy: '$withdrawalHistory.processedBy',
                     createdAt: '$withdrawalHistory.createdAt',
                     userId: '$userId'
                 }
