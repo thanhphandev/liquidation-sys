@@ -83,8 +83,7 @@ const LoginForm = () => {
             />
 
             <div className="flex items-center justify-between">
-
-              <Link href="/forgot-password" className="text-sm font-medium text-primary">
+              <Link href="/auth/forgot-password" className="text-sm font-medium text-primary hover:underline">
                 Quên mật khẩu?
               </Link>
             </div>
