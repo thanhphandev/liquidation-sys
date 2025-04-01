@@ -39,9 +39,9 @@ const LiquidationSchema = new Schema<LiquidationType>(
     },
     {
         timestamps: true,
-        collection: 'liquidationCustomer'
+        collection: 'liquidationCustomers'
     }
 );
 
-export const LiquidationCustomer = (models.LiquidationCustomer as Model<LiquidationType>) || model<LiquidationType>('LiquidationCustomer', LiquidationSchema);
+export const LiquidationCustomers = (models.LiquidationCustomers as Model<LiquidationType>) || model<LiquidationType>('LiquidationCustomers', LiquidationSchema);
 

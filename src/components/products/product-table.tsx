@@ -83,12 +83,12 @@ export function ProductTable({ data, categories }: ProductTableProps) {
       if (!result.success) {
         toast.error(result.message || "Đã xảy ra lỗi");
       }
-      toast.success("Danh mục đã được xóa thành công");
+      toast.success("Sản phẩm đã được xóa thành công");
 
       setIsOpen(false);
 
     } catch (error) {
-      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      toast.error("Đã xảy ra lỗi khi xóa sản phẩm");
       console.error(error);
     }
   };
