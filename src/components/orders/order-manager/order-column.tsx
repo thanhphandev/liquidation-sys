@@ -9,8 +9,8 @@ import { formatMoney, getStatusStyle } from '@/lib/utils';
 
 export const OrderColumn = (
     handleViewDetails: (order: IOrderDetails) => void,
-    handleDelete: (order: IOrderDetails) => void,
-    handleEdit: (order: IOrderDetails) => void,
+    handleCopy: (orderId: string) => void,
+    handleBanOrder: (ipAddress: string, fingerprint: string) => void
 ): ColumnDef<IOrderDetails>[] => [
         {
             accessorKey: "orderId",
@@ -61,14 +61,14 @@ export const OrderColumn = (
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => handleCopy(row.original.orderId)}>
+                            Copy ID
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleViewDetails(row.original)}>
                             Xem chi tiết
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleEdit(row.original)}>
-                            Chỉnh sửa
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
-                            Xóa
+                        <DropdownMenuItem className="text-red-500" onClick={() => handleBanOrder(row.original.ipAddress, row.original.fingerprint)}>
+                            Thêm vào danh sách đen
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

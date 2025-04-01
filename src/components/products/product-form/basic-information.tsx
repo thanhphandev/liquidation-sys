@@ -1,7 +1,6 @@
 import { Controller, UseFormReturn } from "react-hook-form";
 import { IProductInput } from "@/types";
 import { CategoryType } from "@/models/category.model";
-
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import Editor from "@/components/editor/Editor";
@@ -23,7 +22,7 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === "category" && !value.category) {
-        form.setValue("category", []); // Reset giá trị category về mảng rỗng
+        form.setValue("category", []);
       }
     });
     return () => subscription.unsubscribe();

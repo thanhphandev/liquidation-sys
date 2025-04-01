@@ -18,6 +18,7 @@ interface CommissionHistoryProps {
 }
 
 const CommissionHistory = ({ history }: CommissionHistoryProps) => {
+  const sortedHistory = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   return (
     <Card>
       <CardHeader>
@@ -33,12 +34,13 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
               <TableHead>Hoa hồng</TableHead>
               <TableHead>Tỉ lệ</TableHead>
               <TableHead>Trạng thái</TableHead>
+              <TableHead>Ghi chú</TableHead>
               <TableHead>Ngày</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {history.length > 0 ? (
-              history.map((record) => {
+              sortedHistory.map((record) => {
                 const { color, text } = getStatusStyle(record.status);
                 return (
                   <TableRow key={record.orderId}>
@@ -50,6 +52,7 @@ const CommissionHistory = ({ history }: CommissionHistoryProps) => {
                     <TableCell>
                       <Badge className={color}>{text}</Badge>
                     </TableCell>
+                    <TableCell>{record.note || '-'}</TableCell>
                     <TableCell>{formatDate(record.createdAt)}</TableCell>
                   </TableRow>
                 );

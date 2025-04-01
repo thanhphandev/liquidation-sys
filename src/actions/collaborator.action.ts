@@ -213,13 +213,13 @@ export const deleteCollaborator = async (_id: string) => {
     }
 }
 
-export const processAffiliateCommission = async (order: IOrderDetails) => {
+export const processAffiliateCommission = async (order: IOrderDetails, note?: string) => {
     try {
         if (order.status === 'pending' || !order.referralCode) {
             return;
         }
-        const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
 
+        const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
         if (!collaborator) return;
 
         const commissionRate = collaborator.commissionRate || 0;
@@ -232,6 +232,7 @@ export const processAffiliateCommission = async (order: IOrderDetails) => {
             commissionAmount,
             commissionRate,
             customerName: order.name,
+            note: note || "",
             createdAt: new Date()
         };
 

@@ -20,7 +20,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
     useEffect(() => {
         fetchSettings();
         fetchSession();
-        const refCode = searchParams.get('ref');
+        const refCode = searchParams.get('ref')?.toUpperCase().trim();
         if (refCode) {
             setReferralCode(refCode);
         }

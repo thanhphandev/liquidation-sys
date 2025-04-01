@@ -105,6 +105,7 @@ export interface CommissionHistoryType {
     commissionAmount: number;
     commissionRate: number;
     customerName: string;
+    note?: string;
     createdAt: Date;
 }
 
