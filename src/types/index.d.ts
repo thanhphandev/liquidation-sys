@@ -11,7 +11,8 @@ import {
     UserUpdateSchema,
     OrderInputSchema,
     SettingInputSchema,
-    BlacklistSchema
+    BlacklistSchema,
+    ForgotPasswordSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -39,6 +40,7 @@ export type IProductDetails = Omit<IProductInput, "category"> & {
 
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;
+export type IForgotPassworForm = z.infer<typeof ForgotPasswordSchema>;
 export type IBannerInput = z.infer<typeof BannerInputSchema>;
 
 export type IUserInput = z.infer<typeof UserInputSchema>;

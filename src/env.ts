@@ -11,6 +11,8 @@ export const envSchema = z.object({
     CLOUDINARY_API_SECRET: z.string(),
     NEXT_PUBLIC_GATEWAY_URL: z.string(),
     PINATA_JWT: z.string(),
+    RESEND_KEY: z.string(),
+    SENDER_EMAIL: z.string(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

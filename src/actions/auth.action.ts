@@ -1,6 +1,6 @@
 'use server';
 
-import { ISignIn, ISignUp } from "@/types";
+import { IForgotPassworForm, ISignIn, ISignUp } from "@/types";
 import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
@@ -73,7 +73,6 @@ export const loginAction = async (data: ISignIn) => {
                 password
             },
         });
-
         return {
             success: true,
             message: "Login successful.",
@@ -89,6 +88,16 @@ export const loginAction = async (data: ISignIn) => {
 export const logOutAction = async () => {
     try {
         await auth.api.signOut({ headers: await headers() });
+        return { success: true, message: "Logout successful." };
+
+    } catch (error) {
+        console.error(`❌ Failed to logout:`, error);
+        return { success: false, message: "Failed to logout." };
+    }
+}
+
+export const forgotPasswordAction = async (data: IForgotPassworForm) => {
+    try {
         return { success: true, message: "Logout successful." };
 
     } catch (error) {
