@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
 import type { ICollaboratorDetails } from '@/types'
 import type { Metadata } from 'next'
+// import { PasswordChange } from '@/components/auth/password-change'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,6 +49,8 @@ export default async function CollaboratorProfilePage() {
           <BankInfoForm initialData={profile.bankInfo} />
         </div>
       </div>
+
+      {/* <PasswordChange /> */}
 
       <div className="mt-6">
         <ReferralCard 
