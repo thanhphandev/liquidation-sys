@@ -1,23 +1,28 @@
 "use client"
 
 import { Card, CardContent, CardTitle } from "../ui/card";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Button } from "../ui/button";
 import { ChevronLeft } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { analyzeOrdersByAddress } from "@/actions/analytic.actions";
+import toast from "react-hot-toast";
 
+type DistrictData = {
+  name: string,
+  districtsName: string[],
+  districtsCount: number[],
+}
 
-type Props = {
-  data: {
-    provinceName: string[],
-    provinceCount: number[],
-    province: {
-      name: string,
-      districtsName: string[]
-      districtsCount: number[],
-    }[]
-  }
+type ProvincesData = {
+  provinceName: string[],
+  provinceCount: number[],
+  province: {
+    name: string,
+    districtsName: string[]
+    districtsCount: number[],
+  }[]
 }
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
@@ -25,24 +30,35 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 const RADIAN = Math.PI / 180;
 
 
-export default function OrderAddressPieChart({ data }: Props) {
+export default function OrderAddressPieChart() {
 
-  const [district, setDistrict] = useState<
-    {
-      name: string,
-      districtsName: string[],
-      districtsCount: number[],
-    } | null>(null);
+  const [district, setDistrict] = useState<DistrictData | null>(null);
+  const [provincesData, setProvincesData] = useState<ProvincesData | null>(null)
 
   const isMobile = useMediaQuery('(max-width: 400px)');
-  const chartData = data.provinceName.map((e, i) => ({ name: e, count: data.provinceCount[i] }));
+  const chartData = provincesData ? 
+                    provincesData.provinceName.map((e, i) => ({ name: e, count: provincesData.provinceCount[i] }))
+                    : [];
   const chartDistrictData = district ? district.districtsName.map((e, i) => ({ name: e, count: district.districtsCount[i] })) : []
 
   function handleClick(value: string, index: number): void {
-    const provinceObj = data.province[index];
+    if(!provincesData) return;
+    const provinceObj = provincesData.province[index];
     setDistrict(provinceObj);
   }
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await analyzeOrdersByAddress()
+        setProvincesData(data.province)
+      } catch {
+        toast.error("Lỗi khi lấy dữ liệu")
+      }
+    }
+
+    fetchData()
+  },[]);
 
   const renderCustomizedLabel = useCallback(({ cx, cy, midAngle, innerRadius, outerRadius, value, name }: {
     cx: number,
@@ -96,7 +112,7 @@ export default function OrderAddressPieChart({ data }: Props) {
                   <Tooltip formatter={(value, name) => [value, name]} />
                 </PieChart>
               </ResponsiveContainer>
-            </div> 
+            </div>
             :
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

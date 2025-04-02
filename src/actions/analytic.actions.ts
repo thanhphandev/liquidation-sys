@@ -76,15 +76,16 @@ export async function totalRevenue(status: 'pending' | 'completed' | 'cancelled'
 }
 
 export async function countOrderEachMonth(numOfMonth: number) {
-    const data = await Promise.all(generateLabelMonth(numOfMonth).map((e) => {
+    const months = generateLabelMonth(numOfMonth);
+    const data = await Promise.all(months.map((e) => {
         const month = parseInt(e.split("/")[0]);
         const year = parseInt(e.split("/")[1]);
         return countOrdersInMonthYear({ year, month });
     }));
-    return {
-        labels: generateLabelMonth(numOfMonth),
-        data
-    }
+    return months.map((e, i) => ({
+        month: e,
+        order: data[i]
+    }))
 }
 
 export async function analyzeOrdersByAddress() {
