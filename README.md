@@ -30,8 +30,6 @@ cd liquidation-sys
 ### 2️⃣ Cài Đặt Dependencies
 ```bash
 npm install
-# hoặc
-yarn install
 ```
 
 ### 3️⃣ Cấu Hình Biến Môi Trường
