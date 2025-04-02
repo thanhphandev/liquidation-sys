@@ -100,8 +100,6 @@ export const loginAction = async (data: ISignIn) => {
 };
 
 
-
-
 export const logOutAction = async () => {
     try {
         await auth.api.signOut({ headers: await headers() });

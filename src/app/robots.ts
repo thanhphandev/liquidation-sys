@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/_next/",
         ],
-        crawlDelay: 10, // Tránh bị crawl quá tải
+        crawlDelay: 10,
       },
     ],
     sitemap: `${process.env.NEXT_PUBLIC_APP_URL}/sitemap.xml`,

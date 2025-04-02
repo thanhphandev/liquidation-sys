@@ -10,6 +10,7 @@ import Link from "next/link";
 
 const UserColumn = (
   handleDelete: (user: IUserWithRole) => void,
+  handleBan: (user: IUserWithRole) => void,
 ): ColumnDef<IUserWithRole>[] => [
     {
       accessorKey: "name",
@@ -51,6 +52,9 @@ const UserColumn = (
               <Link href={`/admin/users/${row.original.id}/edit`}>
                 Chỉnh sửa
               </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleBan(row.original)}>
+              Cấm tài khoản
             </DropdownMenuItem>
             <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
               Xóa
