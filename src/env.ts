@@ -3,13 +3,13 @@ import { z } from "zod";
 export const envSchema = z.object({
     MONGO_URI: z.string().nonempty(),
     NODE_ENV: z.enum(["development", "production", "test"]),
-    NEXT_PUBLIC_APP_URL: z.string(),
-    AUTH_JWT: z.string().nonempty(),
+    NEXT_PUBLIC_APP_URL: z.string().url(),
+    BETTER_AUTH_SECRET: z.string(),
+    BETTER_AUTH_URL: z.string().url(),
     CLOUDINARY_CLOUD_NAME: z.string(),
     CLOUDINARY_API_KEY: z.string(),
     CLOUDINARY_API_SECRET: z.string(),
-    NEXT_PUBLIC_GATEWAY_URL: z.string(),
-    PINATA_JWT: z.string(),
+    OTP_SECRET: z.string(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

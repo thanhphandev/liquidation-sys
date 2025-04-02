@@ -1,15 +1,26 @@
 import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
-import FloatingActions from '@/components/layout/root/liquidation-button'
 import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
-import { ArrowRight } from 'lucide-react';
-import ProductCard from '@/components/products/product-card';
-import imageUrlOrDefault from '@/helpers/imageUrlOrDeafault';
-
+import { ArrowRight, Package } from 'lucide-react';
+import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
+import type { Metadata } from 'next';
 
 export const revalidate = 30
+
+export const metadata: Metadata = {
+  title: 'Trang chủ',
+  description: 'Mua bán đồ thanh lý Long Xuyên | Nội thất, điện máy, quần áo giá rẻ',
+  keywords: [
+    'thanh lý đồ nội thất',
+    'thanh lý đồ điện máy',
+    'thanh lý quần áo',
+    'mua bán đồ thanh lý',
+    'thanh lý đồ cũ',
+    'đồ thanh lý giá rẻ',
+  ],
+}
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();
@@ -25,68 +36,40 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      <FloatingActions />
       <Banner />
-      {priorityProducts.length > 0 && <section className="mt-6 p-4">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold">Sản phẩm mới</h2>
-          <Link href={`/category/new`} className="flex items-center text-primary hover:text-primary-dark">
-            <span className="font-bold">Xem tất cả</span>
-            <ArrowRight className="ml-2" size={16} />
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {priorityProducts.map(product => (
-            product.quantity > 0 && <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
-      </section>}
 
+      {priorityProducts.length > 0 && (
+        <PriorityProductsSlider products={priorityProducts} />
+      )}
+
+      {/* Categories Products Sections */}
       {categoryData.map(({ category, products, total }) => (
-        products.length > 0 && <section key={category._id} className="space-y-6 p-3">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold">{category.name}</h2>
-            <Link href={`/category/${category.slug}`} className="flex items-center text-primary hover:text-primary-dark">
-              <span className="font-bold">Xem tất cả</span>
-              <ArrowRight className="ml-2" size={16} />
-            </Link>
-          </div>
-          <CategoryProductList
-            categorySlug={category.slug ? category.slug : ""}
-            initialProducts={products}
-            total={total}
-          />
-        </section>
+        products.length > 0 ? (
+          <section key={category._id} className="space-y-6 p-3">
+            <div className="flex justify-between items-center mb-8">
+              <h2 className="text-2xl md:text-3xl font-bold">{category.name}</h2>
+              <Link href={`/category/${category.slug}`} className="flex items-center text-primary hover:text-primary-dark">
+                <span className="font-bold">Xem tất cả</span>
+                <ArrowRight className="ml-2" size={16} />
+              </Link>
+            </div>
+            <CategoryProductList
+              categorySlug={category.slug || ""}
+              initialProducts={products}
+              total={total}
+            />
+          </section>
+        ) : null
       ))}
 
-      <section className="py-10 md:py-16 p-3">
-        <div className="container">
-          <h2 className="text-2xl md:text-3xl font-bold mb-8">Danh Mục Phổ Biến</h2>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {categories.length > 0 && categories.map(category => (
-              <Link
-                key={category._id}
-                href={`/category/${category.slug}`}
-                className="group relative overflow-hidden rounded-lg aspect-square"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrlOrDefault(category.image_url)}
-                  alt={category.name}
-                  width={500}
-                  height={500}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-6">
-                  <h3 className="text-xl font-bold text-white mb-1">{category.name}</h3>
-                </div>
-              </Link>
-            ))}
-          </div>
+      {/* No Categories with Products */}
+      {categoryData.every(({ products }) => products.length === 0) && (
+        <div className="flex flex-col items-center justify-center p-10 text-center">
+          <Package size={64} className="text-gray-400 mb-4" />
+          <h2 className="text-2xl font-bold text-gray-600 mb-2">Chưa có sản phẩm</h2>
+          <p className="text-gray-500">Hiện tại không có sản phẩm trong bất kỳ danh mục nào</p>
         </div>
-      </section>
-
+      )}
     </div>
   );
 }

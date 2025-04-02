@@ -133,6 +133,7 @@ export default function UserUpdateForm({ id, initialData }: { id: string, initia
                     <Input
                       {...field}
                       placeholder={`Nhập số điện thoại`}
+                      value={field.value ?? ""}
                     />
                   </FormControl>
                   <FormMessage />

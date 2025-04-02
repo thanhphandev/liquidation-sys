@@ -85,12 +85,11 @@ export const getOrderById = async (id: string) => {
     }
 }
 
-export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], order: IOrderDetails) => {
+export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], order: IOrderDetails, note: string) => {
     try {
         await connectDb();
         
-        const previousOrder = await Order.findById(id).lean();
-        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true });
+        const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true }).lean() as IOrderDetails;
 
         if (updatedStatus === "completed") {
             for (const item of order.items) {
@@ -98,17 +97,34 @@ export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails
                     $inc: { quantity: -item.quantity }
                 });
             }
-
-            if (previousOrder?.status !== "completed" && updatedOrder?.referralCode) {
-                await processAffiliateCommission(updatedOrder);
-            }
         }
+
+        await processAffiliateCommission(updatedOrder, note);
 
         revalidatePath(`/admin/transactions/${id}`);
         return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as IOrderDetails };
     } catch (error) {
         console.error(`❌ Failed to update order status:`, error);
         return { success: false, message: "Failed to update order status." };
+    }
+};
+
+export const updateOrderItems = async (id: string, items: IOrderDetails["items"]) => {
+    try {
+        const totalPrice = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+        await Order.findByIdAndUpdate(
+            id,
+            { items, totalPrice },
+            { new: true }
+        ).lean() as IOrderDetails;
+
+        revalidatePath(`/admin/transactions/${id}`);
+
+        return { success: true, message: "Cập nhật đơn hàng thành công!" };
+    } catch (error) {
+        console.log(`❌ Failed to update order items: `, error);
+        return { success: false, message: "Cập nhật đơn hàng thất bại!" };
     }
 };
 

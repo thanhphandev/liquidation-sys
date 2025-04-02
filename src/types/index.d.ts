@@ -11,7 +11,8 @@ import {
     UserUpdateSchema,
     OrderInputSchema,
     SettingInputSchema,
-    BlacklistSchema
+    BlacklistSchema,
+    LiquidationInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -23,13 +24,13 @@ export type IDate = {
 export type ICategoryInput = z.infer<typeof CategoryInputSchema>;
 export type IProductInput = z.infer<typeof ProductInputSchema>;
 export type IOrderInput = z.infer<typeof OrderInputSchema>;
-export type IProductDetails = IProductInput & {
+export type IProductDetails = Omit<IProductInput, "category"> & {
     _id: string;
     category: {
         _id: string;
         name: string;
         slug: string;
-    };
+    }[];
     subcategory: {
         _id: string;
         name: string;
@@ -45,7 +46,6 @@ export type IUserInput = z.infer<typeof UserInputSchema>;
 
 export type IUser = IUserInput & {
     _id: string;
-    isBanned: boolean;
 };
 
 export type IUserUpdate = z.infer<typeof UserUpdateSchema>;
@@ -56,12 +56,55 @@ export type ICollaborator = ICollaboratorInput & {
     _id: string;
 };
 
+export interface IBankInfoInput {
+    accountNumber: string;
+    bankName: string;
+    accountHolder: string;
+}
+export interface IWithdrawalRequestInput {
+    amount: number;
+}
+
+export interface BankInfoType {
+    accountNumber: string;
+    bankName: string;
+    accountHolder: string;
+}
+
+export interface WithdrawalRequestType {
+    _id: string;
+    amount: number;
+    status: 'pending' | 'completed' | 'rejected';
+    bankInfo: BankInfoType;
+    note?: string;
+    processedBy?: string;
+    processedAt?: Date;
+    createdAt: Date;
+}
+
+export interface IWithdrawalRequestType {
+    _id: string;
+    amount: number;
+    status: 'pending' | 'completed' | 'rejected';
+    bankInfo: BankInfoType;
+    note?: string;
+    processedAt?: Date;
+    processedBy?: string;
+    createdAt: Date;
+}
+
+export interface IWithdrawalRequestDetails extends IWithdrawalRequestType {
+    userId: string;
+}
+
 export interface CommissionHistoryType {
     orderId: string;
     orderTotal: number;
+    status: 'completed' | 'cancelled';
     commissionAmount: number;
     commissionRate: number;
     customerName: string;
+    note?: string;
     createdAt: Date;
 }
 
@@ -72,13 +115,14 @@ export type ICollaboratorDetails = {
         email: string;
         name: string;
         phone: string;
-        isBanned: boolean;
     };
     referralCode: string;
-    comissionRate: number;
-    totalEarnings: number;
+    commissionRate: number;
+    balance: number;
     totalReferrals: number;
     commissionHistory: CommissionHistoryType[];
+    withdrawalHistory: WithdrawalRequestType[];
+    bankInfo: BankInfoType;
     createdAt: Date;
 }
 
@@ -114,14 +158,14 @@ export type ICartProduct = {
 }
 
 export type Province = {
-  code: string
-  name: string
+    code: string
+    name: string
 }
 
 export type District = {
-  code: string
-  name: string
-  province_code: string
+    code: string
+    name: string
+    province_code: string
 }
 
 export type JwtPayload = {
@@ -135,4 +179,46 @@ export type JwtPayload = {
 export type ISetting = z.infer<typeof SettingInputSchema>;
 
 export type IBlacklistInput = z.infer<typeof BlacklistSchema>;
+
+export type UserAuth = {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    image?: string | null | undefined;
+    phone?: string | null;
+}
+
+export type IUserWithRole = UserAuth & {
+    role?: string | null;
+    banned?: boolean | null;
+    banReason?: string | null;
+    banExpires?: Date | null;
+}
+
+export type SessionPayload = {
+    session: {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        expiresAt: Date;
+        token: string;
+        ipAddress?: string | null | undefined | undefined;
+        userAgent?: string | null | undefined | undefined;
+    },
+    user: IUserWithRole
+}
+
+
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> 
+export type ILiquidationDetail = ILiquidationInfo & {
+    _id: string;
+    liquidationId: string,
+    status: 'pending' | 'completed' | 'cancelled';
+    ipAddress: string;
+    fingerprint: string;
+} & IDate;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { buttonVariants } from '@/components/ui/button';
-import { IUser } from '@/types';
+import { IUserWithRole } from '@/types';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import UserColumn from './UserColumn';
@@ -11,16 +11,24 @@ import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
 
 
-export default function UserList({ data }: { data: IUser[] }) {
+export default function UserList({ data }: { data: IUserWithRole[] }) {
   const [modal, setModal] = useState<{
     isOpen: boolean,
-    selectedUser: IUser | null
+    selectedUser: IUserWithRole | null
   }>({
     isOpen: false,
     selectedUser: null
   });
 
-  const handleDelete = async (user: IUser) => {
+  const [verifyBanModal, setVerifyBanModal] = useState<{
+    isOpen: boolean,
+    selectedUser: IUserWithRole | null
+  }>({
+    isOpen: false,
+    selectedUser: null
+  });
+
+  const handleDelete = async (user: IUserWithRole) => {
     setModal({
       isOpen: true,
       selectedUser: user
@@ -34,23 +42,52 @@ export default function UserList({ data }: { data: IUser[] }) {
     }))
   }
 
+  const setVerifyBanModalOpen = (isOpen: boolean) => {
+    setVerifyBanModal((modal) => ({
+      ...modal,
+      isOpen: isOpen
+    }))
+  }
+
   const confirmDelete = async () => {
     try {
       const { selectedUser } = modal;
 
       if (!selectedUser) return;
 
-      const result = await deleteUser(selectedUser._id);
+      const result = await deleteUser(selectedUser.id);
 
       if (!result.success) {
         toast.error(result.message || "Đã xảy ra lỗi");
+      } else {
+        toast.success("Người dùng đã được xóa thành công");
       }
-      toast.success("Danh mục đã được xóa thành công");
 
       setIsOpen(false);
 
     } catch (error) {
-      toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      toast.error("Đã xảy ra lỗi khi xóa người dùng");
+      console.error(error);
+    }
+  };
+
+  const handleBan = async (user: IUserWithRole) => {
+    setVerifyBanModal({
+      isOpen: true,
+      selectedUser: user
+    });
+  }
+
+  const confirmBanUser = async () => {
+    try {
+      const { selectedUser } = verifyBanModal;
+
+      if (!selectedUser) return;
+
+      toast.success(`Chức năng này đang được phát triển!`);
+      setVerifyBanModalOpen(false);
+    } catch (error) {
+      toast.error("Đã xảy ra lỗi khi cấm người dùng");
       console.error(error);
     }
   };
@@ -64,7 +101,7 @@ export default function UserList({ data }: { data: IUser[] }) {
         </Link>
       </div>
 
-      <UserTable columns={UserColumn(handleDelete)} data={data} />
+      <UserTable columns={UserColumn(handleDelete, handleBan)} data={data} />
 
       <ConfirmAction
         isOpen={modal.isOpen}
@@ -74,6 +111,16 @@ export default function UserList({ data }: { data: IUser[] }) {
         itemName={modal.selectedUser?.name}
         actionType="delete"
         handleAction={confirmDelete}
+      />
+
+      <ConfirmAction
+        isOpen={verifyBanModal.isOpen}
+        setIsOpen={setVerifyBanModalOpen}
+        title="Xác nhận cấm người dùng {itemName}"
+        description="Bạn có chắc muốn cấm người dùng {itemName} không?"
+        itemName={modal.selectedUser?.name}
+        actionType="warning"
+        handleAction={confirmBanUser}
       />
     </>
   );

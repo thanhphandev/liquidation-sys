@@ -31,14 +31,14 @@ const CollaboratorColumn = (
       cell: ({ row }) => <span>{row.original.referralCode}</span>,
     },
     {
-      accessorKey: "comissionRate",
+      accessorKey: "commissionRate",
       header: "Tỷ lệ hoa hồng",
-      cell: ({ row }) => <span>{row.original.comissionRate}%</span>,
+      cell: ({ row }) => <span>{row.original.commissionRate}%</span>,
     },
     {
-      accessorKey: "totalEarnings",
-      header: "Tổng thu nhập",
-      cell: ({ row }) => <span>{row.original.totalEarnings}</span>,
+      accessorKey: "balance",
+      header: "Số dư",
+      cell: ({ row }) => <span>{row.original.balance}</span>,
     },
     {
       accessorKey: "totalReferrals",
@@ -64,7 +64,7 @@ const CollaboratorColumn = (
               Xem lịch sử hoa hồng
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <Link href={`/admin/collaborators/${row.original._id}/edit`}>
+              <Link href={`/admin/collaborators/${row.original.userId?._id}/edit`}>
                 Chỉnh sửa
               </Link>
             </DropdownMenuItem>

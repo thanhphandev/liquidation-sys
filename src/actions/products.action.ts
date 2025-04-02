@@ -111,16 +111,38 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         if (!category) return { products: [], total: 0, category: categoryName };
 
         const [products, total] = await Promise.all([
-            Product.find({ category: category._id })
+            Product.find({ category: category._id, quantity:{ $gt: 0 } })
                 .populate("category")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Product.countDocuments({ category: category._id }),
+            Product.countDocuments({ category: category._id, quantity:{ $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: categoryName };
+
+        return response;
+    } catch (error) {
+        console.error(error);
+        return { products: [], total: 0, category: "Danh mục không tồn tại" };
+    }
+};
+export const getProductsByCategories = async (slug: string[], page: number = 1, limit: number = 20) => {
+    try {
+        await connectDb();
+
+        const [products, total] = await Promise.all([
+            Product.find({ category: { $in: slug }, quantity:{ $gt: 0 }})
+                .populate("category")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean(),
+            Product.countDocuments({ category: {$in: slug }, quantity:{ $gt: 0 }}),
+        ]);
+
+        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined"};
 
         return response;
     } catch (error) {
@@ -141,14 +163,14 @@ export const getProductsBySubcategory = async (slug: string, page: number = 1, l
         if (!category) return { products: [], total: 0, subcategory: subcategoryName, category: categoryName};
 
         const [products, total] = await Promise.all([
-            Product.find({ subcategory: subcategory._id })
+            Product.find({ subcategory: subcategory._id, quantity:{ $gt: 0 }})
                 .populate("category")
                 .populate("subcategory")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Product.countDocuments({ subcategory: subcategory._id }),
+            Product.countDocuments({ subcategory: subcategory._id, quantity:{ $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, subcategory: subcategoryName, category: categoryName };
@@ -164,7 +186,7 @@ export const getProductBySlug = async (slug: string) => {
     try {
         await connectDb();
 
-        const product = await Product.findOne({ slug })
+        const product = await Product.findOne({ slug, quantity:{ $gt: 0 } })
             .populate('category')
             .lean()
             .exec();
@@ -181,7 +203,7 @@ export const getAllProducts = async (limit?: number) => {
     try {
         await connectDb();
 
-        let query = Product.find()
+        let query = Product.find({quantity:{ $gt: 0 }})
             .populate('category')
             .populate('subcategory')
             .sort({ createdAt: -1 })
@@ -202,14 +224,13 @@ export const getAllProducts = async (limit?: number) => {
 };
 
 
-export const getPriorityProducts = async (limit: number = 6) => {
+export const getPriorityProducts = async () => {
     try {
         await connectDb();
 
-        const products = await Product.find({ priority: true })
+        const products = await Product.find({ priority: true, quantity:{ $gt: 0 } })
             .populate('category')
             .sort({ createdAt: -1 })
-            .limit(limit)
             .lean()
             .exec();
 
@@ -268,12 +289,16 @@ export const searchProducts = async (query: string) => {
     await connectDb()
 
     const products = await Product.find(
-        { $text: { $search: query } },
+        { 
+            $text: { $search: query }, 
+            quantity: { $gt: 0 }
+        },
         { score: { $meta: "textScore" } }
     )
         .sort({ score: { $meta: "textScore" } })
         .limit(10)
         .lean();
+    
 
     return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
 }

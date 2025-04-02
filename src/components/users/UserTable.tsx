@@ -19,11 +19,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useState } from "react";
-import { IUser } from "@/types";
+import { IUserWithRole } from "@/types";
 
 interface UserTableProps {
-  columns: ColumnDef<IUser>[];
-  data: IUser[];
+  columns: ColumnDef<IUserWithRole>[];
+  data: IUserWithRole[];
 }
 
 export default function UserTable({ columns, data }: UserTableProps) {

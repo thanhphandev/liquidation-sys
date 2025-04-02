@@ -5,6 +5,8 @@ import React from 'react'
 import { OrderTable } from './order-table'
 import { OrderColumn } from './order-column'
 import { useRouter } from 'next/navigation'
+import { toast } from 'react-hot-toast'
+import { addToBlacklist } from '@/actions/blacklist.action'
 
 interface OrderListProps {
   orders: IOrderDetails[]
@@ -13,23 +15,34 @@ interface OrderListProps {
 const OrderList = ({ orders }: OrderListProps) => {
   const router = useRouter();
 
-  const handleDelete = (order: IOrderDetails) => {
-    console.log(order)
-    alert(order._id)
-  }
-
-  const handleEdit = (order: IOrderDetails) => {
-    alert(order._id)
-  }
+  const handleCopy = (orderId: string) => {
+    navigator.clipboard.writeText(orderId)
+      .then(() => toast.success("Đã copy mã đơn hàng!"))
+      .catch(() => toast.error("Lỗi khi copy"));
+  };
 
   const handleViewDetails = (order: IOrderDetails) => {
     router.push(`/admin/transactions/${order._id}`)
   }
 
+  const handleBanOrder = async (ipAddress: string, fingerprint: string) => {
+    try {
+      const result = await addToBlacklist(ipAddress, fingerprint)
+      if (result.success) {
+        toast.success("Đã cấm người tạo đơn hàng này đặt hàng.")
+      } else {
+        toast.error(result.message || "Có lỗi xảy ra khi cấm đơn hàng này.")
+      }
+    } catch (error) {
+      console.log(`❌ Failed to ban order: `, error)
+      toast.error("Có lỗi xảy ra khi cấm đơn hàng này.")
+    }
+  }
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn hàng</h1>
-      <OrderTable data={orders} columns={OrderColumn(handleViewDetails, handleDelete, handleEdit)} />
+      <OrderTable data={orders} columns={OrderColumn(handleViewDetails, handleCopy, handleBanOrder)} />
     </div>
   )
 }

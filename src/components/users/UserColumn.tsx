@@ -4,16 +4,17 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { IUser } from "@/types";
+import { IUserWithRole } from "@/types";
 import vietnameseOfRole from "@/helpers/vietnameseOfRole";
 import Link from "next/link";
 
 const UserColumn = (
-  handleDelete: (user: IUser) => void,
-): ColumnDef<IUser>[] => [
+  handleDelete: (user: IUserWithRole) => void,
+  handleBan: (user: IUserWithRole) => void,
+): ColumnDef<IUserWithRole>[] => [
     {
       accessorKey: "name",
-      header: "Tên cộng tác viên",
+      header: "Tên người dùng",
       cell: ({ row }) => <span>{row.getValue("name")}</span>,
     },
     {
@@ -32,9 +33,9 @@ const UserColumn = (
       cell: ({ row }) => <span>{vietnameseOfRole(row.getValue("role"))}</span>,
     },
     {
-      accessorKey: "isBanned",
+      accessorKey: "banned",
       header: "Trạng thái",
-      cell: ({ row }) => <span>{row.getValue("isBanned") ? "Bị cấm" : "Đang hoạt động"}</span>,
+      cell: ({ row }) => <span>{row.getValue("banned") ? "Bị cấm" : "Đang hoạt động"}</span>,
     },
     {
       id: "actions",
@@ -48,9 +49,12 @@ const UserColumn = (
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem>
-              <Link href={`/admin/users/${row.original._id}/edit`}>
+              <Link href={`/admin/users/${row.original.id}/edit`}>
                 Chỉnh sửa
               </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleBan(row.original)}>
+              Cấm tài khoản
             </DropdownMenuItem>
             <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
               Xóa

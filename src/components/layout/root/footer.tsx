@@ -1,25 +1,39 @@
+'use client'
+
 import Link from 'next/link'
-import { FacebookIcon, Mail, Phone } from 'lucide-react'
-import React from 'react'
+import { Mail, Phone } from 'lucide-react'
+import React, { useMemo } from 'react'
+import useSettingsStore from '@/stores/settings-store'
+
+const currentYear = new Date().getFullYear();
+
+const FooterLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <li>
+        <Link href={href} className="text-gray-300 hover:text-white transition-colors">
+            {children}
+        </Link>
+    </li>
+);
 
 const Footer = () => {
+    const { settings } = useSettingsStore();
+    const contactEmail = useMemo(() => settings?.contactEmail || '', [settings]);
+    const contactPhone = useMemo(() => settings?.contactPhone || '', [settings]);
+
     return (
         <footer className="bg-[#61504C] text-white p-2">
             <div className="container-custom py-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Thanh Lý Long Xuyên</h3>
-                        <p className="text-background-light mb-4">
+                        <p className="text-gray-300 mb-4">
                             Nơi mang đến cơ hội thứ hai cho những món đồ chất lượng và giúp bạn tìm thấy những món đồ độc đáo với giá hợp lý.
                         </p>
                         <div className="flex space-x-4">
-                            <Link href="#" className="text-background-light hover:text-white transition-colors" aria-label="Facebook">
-                                <FacebookIcon size={20} />
-                            </Link>
-                            <Link href="mailto:contact@secondlife.com" className="text-background-light hover:text-white transition-colors" aria-label="Email">
+                            {contactEmail && <Link href={`mailto:${contactEmail}`} className="text-gray-300 hover:text-white transition-colors" aria-label="Email">
                                 <Mail size={20} />
-                            </Link>
-                            <Link href="tel:+84123456789" className="text-background-light hover:text-white transition-colors" aria-label="Phone">
+                            </Link>}
+                            <Link href={`tel:${contactPhone}`} className="text-gray-300 hover:text-white transition-colors" aria-label="Phone">
                                 <Phone size={20} />
                             </Link>
                         </div>
@@ -28,48 +42,25 @@ const Footer = () => {
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Thông Tin</h3>
                         <ul className="space-y-2">
-                            <li>
-                                <Link href="/about" className="text-background-light hover:text-white transition-colors">
-                                    Về Chúng Tôi
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/contact" className="text-background-light hover:text-white transition-colors">
-                                    Liên Hệ
-                                </Link>
-                            </li>
+                            <FooterLink href="/gioi-thieu">Về Chúng Tôi</FooterLink>
+                            <FooterLink href="/cau-hoi-thuong-gap">Câu Hỏi Thường Gặp</FooterLink>
                         </ul>
                     </div>
                     <div>
                         <h3 className="text-xl font-semibold mb-4">Chính sách hoạt động</h3>
                         <ul className="space-y-2">
-                            <li>
-                                <Link href="/terms" className="text-background-light hover:text-white transition-colors">
-                                    Điều Khoản Sử Dụng
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link href="/privacy" className="text-background-light hover:text-white transition-colors">
-                                    Chính Sách Bảo Mật
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/faq" className="text-background-light hover:text-white transition-colors">
-                                    Câu Hỏi Thường Gặp
-                                </Link>
-                            </li>
-
+                            <FooterLink href="/dieu-khoan-su-dung">Điều Khoản Sử Dụng</FooterLink>
+                            <FooterLink href="/chinh-sach-bao-mat">Chính Sách Bảo Mật</FooterLink>
                         </ul>
                     </div>
                 </div>
 
-                <div className="border-t border-background-dark mt-8 pt-8 text-center text-background-light">
-                    <p>&copy; {new Date().getFullYear()} Thanh Lý Long Xuyên. Tất cả quyền được bảo lưu.</p>
+                <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                    <p>&copy; {currentYear} Thanh Lý Long Xuyên - Song Vi Miền Tây. Tất cả quyền được bảo lưu.</p>
                 </div>
             </div>
         </footer>
-    )
+    );
 }
 
-export default Footer
+export default Footer;

@@ -1,25 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Menu, User, LogOut, Bell, Settings } from 'lucide-react';
-import { logOutAction } from '@/actions/auth.action';
-import toast from 'react-hot-toast';
-import { IUser } from '@/types';
+import React from 'react';
+import { Menu, Bell } from 'lucide-react';
+import HeaderAvatar from '@/components/dashboard/HeaderAvatar';
 
 interface HeaderProps {
   toggleSidebar: () => void;
-  user: IUser
 }
 
-const Header = ({ toggleSidebar, user }: HeaderProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const handleLogout = async () => {
-    const result = await logOutAction();
-    if (!result.success) {
-      toast.error(result.message);
-    }
-  }
+const Header = ({ toggleSidebar }: HeaderProps) => {
 
   return (
     <header className="top-0 w-full bg-white shadow-md z-40 px-6 py-3 flex items-center justify-between lg:pl-64 transition-all">
@@ -61,37 +50,7 @@ const Header = ({ toggleSidebar, user }: HeaderProps) => {
             3
           </span>
         </button>
-
-        {/* Profile Dropdown */}
-        <div className="relative">
-          <button
-            className="flex items-center cursor-pointer space-x-2 p-1 rounded-full text-gray-700 hover:bg-gray-100"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center text-white">
-              <User size={16} />
-            </div>
-          </button>
-
-          {/* Dropdown Menu */}
-          {isMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg overflow-hidden border border-gray-100 z-10">
-              <div className="px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-emerald-50 to-teal-50">
-                <p className="text-sm font-medium text-gray-800">{user.name}</p>
-                <p className="text-xs text-gray-500">{user.email}</p>
-              </div>
-              <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center">
-                <User size={16} className="mr-2 text-emerald-600" /> Hồ sơ
-              </button>
-              <button className="cursor-pointer w-full px-4 py-2 text-left hover:bg-gray-50 text-sm flex items-center" onClick={() => { }}>
-                <Settings size={16} className="mr-2 text-emerald-600" /> Cài đặt
-              </button>
-              <button className="cursor-pointer w-full px-4 py-2 text-left text-red-600 hover:bg-gray-50 text-sm flex items-center border-t border-gray-100" onClick={() => handleLogout()}>
-                <LogOut size={16} className="mr-2" /> Đăng xuất
-              </button>
-            </div>
-          )}
-        </div>
+        <HeaderAvatar />
       </div>
     </header>
   );

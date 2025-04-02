@@ -3,18 +3,21 @@
 import { connectDb } from "@/lib/mongodb";
 import { CollaboratorInputSchema, CollaboratorUpdateSchema } from "@/lib/validator";
 import { User } from "@/models/user.model";
-import type { 
+import type {
     ICollaboratorDetails,
-     ICollaboratorInput,
-      ICollaboratorUpdate,
-       IOrderDetails,
-        CommissionHistoryType
-     } from "@/types";
-import { checkBreachedPassword, getSession, hashPassword } from "./auth.action";
+    ICollaboratorInput,
+    ICollaboratorUpdate,
+    IOrderDetails,
+    CommissionHistoryType,
+    IWithdrawalRequestDetails
+} from "@/types";
+import { checkBreachedPassword, getSession } from "./auth.action";
 import { ZodError } from "zod";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
 import { Collaborator } from "@/models/collaborator.model";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 
 
 export const createCollaborator = async (collaborator: ICollaboratorInput) => {
@@ -24,6 +27,12 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         const session = await getSession();
         if (!session) {
             return { success: false, message: "You must be logged in to create a collaborator." };
+        }
+
+        const isSuccess = await canDoCollaboratorAction("create");
+
+        if (!isSuccess) {
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         const validation = CollaboratorInputSchema.safeParse(collaborator);
@@ -48,21 +57,29 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
         }
 
-        const hashedPassword = await hashPassword(collaborator.password);
-        const newUser = await User.create({
-            email: collaborator.email,
-            phone: collaborator.phone,
+        const userData = {
             name: collaborator.name,
+            email: collaborator.email,
+            password: collaborator.password,
             role: "collaborator",
-            password: hashedPassword,
-        });
+            data: {
+                phone: collaborator.phone
+            }
+        }
+
+        const { user } = await auth.api.createUser({
+            headers: await headers(),
+            body: userData
+        })
 
         await Collaborator.create({
-            userId: newUser._id,
+            userId: user.id,
             referralCode: collaborator.referralCode,
-            comissionRate: collaborator.comissionRate,
+            commissionRate: collaborator.commissionRate,
             commissionHistory: []
         });
+
+        revalidatePath('/admin/collaborators');
 
         return { success: true, message: 'Tạo cộng tác viên thành công', data: null };
     } catch (error) {
@@ -70,7 +87,6 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
         if (error instanceof ZodError) {
             return { success: false, message: "Validation error.", errors: error.format() };
         }
-        revalidatePath('/admin/collaborators');
         return { success: false, message: "Failed to create collaborator." };
     }
 };
@@ -82,6 +98,12 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
         const session = await getSession();
         if (!session) {
             return { success: false, message: "You must be logged in to update a collaborator." };
+        }
+
+        const isSuccess = await canDoCollaboratorAction("update");
+
+        if (!isSuccess) {
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         const validation = CollaboratorUpdateSchema.safeParse(updatedData);
@@ -110,7 +132,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
             }, { new: true }),
             Collaborator.findOneAndUpdate({ userId: _id }, {
                 referralCode: updatedData.referralCode,
-                comissionRate: updatedData.comissionRate
+                commissionRate: updatedData.commissionRate
             })
         ]);
 
@@ -143,7 +165,7 @@ export const getAllCollaborators = async () => {
 export const getCollaboratorById = async (id: string) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return { success: false, message: "Invalid product ID." };
+            return null;
         }
 
         await connectDb();
@@ -153,17 +175,14 @@ export const getCollaboratorById = async (id: string) => {
             .lean();
 
         if (!collaborator) {
-            return { success: false, message: "Collaborator not found." };
+            return null;
         }
 
-        return {
-            success: true,
-            data: JSON.parse(JSON.stringify(collaborator)) as ICollaboratorDetails
-        };
-
+        const transformObject = JSON.parse(JSON.stringify(collaborator));
+        return transformObject as ICollaboratorDetails;
     } catch (error) {
         console.log(error);
-        return { success: false, message: "Failed to fetch collaborator by ID." };
+        return null
     }
 }
 
@@ -172,6 +191,12 @@ export const deleteCollaborator = async (_id: string) => {
         const session = await getSession();
         if (!session) {
             return { success: false, message: "You must be logged in to delete collaborator." };
+        }
+
+        const isSuccess = await canDoCollaboratorAction("delete");
+
+        if (!isSuccess) {
+            return { success: false, message: "Không đủ quyền hạn" };
         }
 
         await connectDb();
@@ -188,30 +213,32 @@ export const deleteCollaborator = async (_id: string) => {
     }
 }
 
-export const processAffiliateCommission = async (order: IOrderDetails) => {
+export const processAffiliateCommission = async (order: IOrderDetails, note?: string) => {
     try {
-        if (order.status !== 'completed' || !order.referralCode) {
+        if (order.status === 'pending' || !order.referralCode) {
             return;
         }
-        const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
 
+        const collaborator = await Collaborator.findOne({ referralCode: order.referralCode });
         if (!collaborator) return;
 
-        const commissionRate = collaborator.comissionRate || 0;
+        const commissionRate = collaborator.commissionRate || 0;
         const commissionAmount = (order.totalPrice * commissionRate) / 100;
 
         const commissionHistory: CommissionHistoryType = {
             orderId: order.orderId,
+            status: order.status,
             orderTotal: order.totalPrice,
             commissionAmount,
             commissionRate,
             customerName: order.name,
+            note: note || "",
             createdAt: new Date()
         };
 
         await Collaborator.findByIdAndUpdate(collaborator._id, {
             $inc: {
-                totalEarnings: commissionAmount,
+                balance: commissionAmount,
                 totalReferrals: 1
             },
             $push: { commissionHistory }
@@ -234,47 +261,157 @@ export async function getAvailableReferralCodes() {
     }
 }
 
-// export async function getCurrentAffiliateStats() {
-//   try {
-//     await connectDb();
-//     const session = await getSession();
-    
-//     if (!session) {
-//       return { success: false, message: "Bạn chưa đăng nhập." };
-//     }
-    
-//     const affiliate = await Affiliate.findOne({ userId: session.userId }).lean();
-//     if (!affiliate) {
-//       return { success: false, message: "Bạn không phải là cộng tác viên." };
-//     }
-    
-//     // Tính toán thêm một số thống kê
-//     const thisMonth = new Date();
-//     thisMonth.setDate(1);
-//     thisMonth.setHours(0, 0, 0, 0);
-    
-//     const monthlyEarnings = affiliate.commissionHistory
-//       .filter(h => new Date(h.createdAt) >= thisMonth)
-//       .reduce((sum, item) => sum + item.commissionAmount, 0);
-    
-//     const monthlyReferrals = affiliate.commissionHistory
-//       .filter(h => new Date(h.createdAt) >= thisMonth)
-//       .length;
-    
-//     return {
-//       success: true,
-//       data: {
-//         ...JSON.parse(JSON.stringify(affiliate)),
-//         monthlyEarnings,
-//         monthlyReferrals
-//       }
-//     };
-//   } catch (error) {
-//     console.error("❌ Failed to get affiliate stats:", error);
-//     return { success: false, message: "Không thể lấy thông tin thống kê." };
-//   }
-// }
+async function canDoCollaboratorAction(action: "create" | "update" | "delete") {
+    const { success } = await auth.api.userHasPermission({
+        headers: await headers(),
+        body: {
+            permission: {
+                collaborator: [action]
+            }
+        }
+    })
+    return success;
+}
 
 
+export const processWithdrawalRequest = async (
+    userId: string,
+    withdrawalId: string,
+    status: 'completed' | 'rejected',
+    note?: string
+) => {
+    try {
+        // Kết nối database
+        await connectDb();
 
+        // Kiểm tra phiên đăng nhập
+        const session = await getSession();
+        if (!session) {
+            return {
+                success: false,
+                message: 'Bạn phải đăng nhập để thực hiện hành động này.'
+            };
+        }
 
+        // Validate IDs
+        if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(withdrawalId)) {
+            return {
+                success: false,
+                message: 'ID không hợp lệ. Vui lòng kiểm tra lại thông tin.'
+            };
+        }
+
+        const collaborator = await Collaborator.findOne(
+            {
+                userId: userId,
+                'withdrawalHistory._id': withdrawalId,
+                'withdrawalHistory.status': 'pending',
+            },
+            {
+                balance: 1,
+                'withdrawalHistory.$': 1
+            }
+        ).lean();
+
+        if (!collaborator || !collaborator.withdrawalHistory?.length) {
+            return {
+                success: false,
+                message: 'Không tìm thấy giao dịch hoặc giao dịch đã được xử lý trước đó.'
+            };
+        }
+
+        const withdrawal = collaborator.withdrawalHistory[0];
+
+        const updateData: {
+            $set: {
+                'withdrawalHistory.$.status': 'completed' | 'rejected';
+                'withdrawalHistory.$.processedAt': Date;
+                'withdrawalHistory.$.note'?: string;
+                'withdrawalHistory.$.processedBy': string;
+            };
+            $inc?: { balance: number };
+        } = {
+            $set: {
+                'withdrawalHistory.$.status': status,
+                'withdrawalHistory.$.processedAt': new Date(),
+                'withdrawalHistory.$.processedBy': session.user.name || 'Admin',
+            },
+        };
+
+        if (note?.trim()) {
+            updateData.$set['withdrawalHistory.$.note'] = note.trim();
+        }
+
+        if (status === 'rejected') {
+            updateData.$inc = { balance: withdrawal.amount };
+
+            console.log(`Hoàn tiền ${withdrawal.amount} vào tài khoản của cộng tác viên`);
+        }
+
+        const result = await Collaborator.updateOne(
+            {
+                userId: userId,
+                'withdrawalHistory._id': withdrawalId,
+                'withdrawalHistory.status': 'pending'
+            },
+            updateData
+        );
+
+        if (result.matchedCount === 0) {
+            return {
+                success: false,
+                message: 'Không thể cập nhật giao dịch. Giao dịch có thể đã được xử lý trước đó.'
+            };
+        }
+
+        if (result.modifiedCount === 0) {
+            return {
+                success: false,
+                message: 'Không có thay đổi nào được áp dụng cho giao dịch này.'
+            };
+        }
+
+        // Revalidate data để cập nhật UI
+        revalidatePath('/admin/withdrawals');
+
+        const actionText = status === 'completed' ? 'thanh toán' : 'từ chối';
+        return {
+            success: true,
+            message: `Đã ${actionText} yêu cầu rút tiền thành công.`,
+        };
+    } catch (error) {
+        console.log('Lỗi xử lý yêu cầu rút tiền', error);
+
+        return {
+            success: false,
+            message: 'Có lỗi xảy ra khi xử lý yêu cầu. Vui lòng thử lại sau.'
+        };
+    }
+};
+
+export const getAllWithdrawalRequests = async () => {
+    try {
+        const withdrawals = await Collaborator.aggregate([
+            { $unwind: '$withdrawalHistory' },
+            { $sort: { 'withdrawalHistory.createdAt': -1 } },
+            {
+                $project: {
+                    _id: '$withdrawalHistory._id',
+                    amount: '$withdrawalHistory.amount',
+                    status: '$withdrawalHistory.status',
+                    bankInfo: '$withdrawalHistory.bankInfo',
+                    note: '$withdrawalHistory.note',
+                    processedAt: '$withdrawalHistory.processedAt',
+                    processedBy: '$withdrawalHistory.processedBy',
+                    createdAt: '$withdrawalHistory.createdAt',
+                    userId: '$userId'
+                }
+            }
+        ]);
+
+        return JSON.parse(JSON.stringify(withdrawals)) as IWithdrawalRequestDetails[] || [];
+    } catch (error) {
+        console.error('❌ Lỗi khi lấy danh sách rút tiền:', error);
+        return [];
+    }
+};
