@@ -58,23 +58,23 @@ export const signUpAction = async (data: ISignUp) => {
             phone: data.phone
         },
     })
-    .then(() => ({
-        success: true,
-        message: "User created successfully."
-    }))
-    .catch((err) => {
-        if (err.statusCode === 422) {
-            return { success: false, error: "USER_EXISTS", message: "Email này đã được đăng ký." };
-        }
-        return { success: false, error: "UNKNOWN_ERROR", message: "Không thể tạo tài khoản, hãy thử lại sau." };
-    });
+        .then(() => ({
+            success: true,
+            message: "User created successfully."
+        }))
+        .catch((err) => {
+            if (err.statusCode === 422) {
+                return { success: false, error: "USER_EXISTS", message: "Email này đã được đăng ký." };
+            }
+            return { success: false, error: "UNKNOWN_ERROR", message: "Không thể tạo tài khoản, hãy thử lại sau." };
+        });
 };
 
 
 export const loginAction = async (data: ISignIn) => {
     const { email, password } = data;
     try {
-        
+
         await auth.api.signInEmail({
             body: {
                 email,
@@ -126,4 +126,30 @@ export const getCurrentUser = async () => {
     }
 
     return session.user
+}
+
+export const changePassword = async ({ newPassword, currentPassword, revokeOtherSessions = true }: { newPassword: string, currentPassword: string, revokeOtherSessions?: boolean }) => {
+    try {
+
+        await auth.api.changePassword({
+            headers: await headers(),
+            body: {
+                newPassword,
+                currentPassword,
+                revokeOtherSessions
+            }
+        })
+
+        return { success: true, message: "Thay đổi mật khẩu thành công" };
+    } catch (error) {
+        if (error instanceof APIError) {
+            if (error.body?.code === "INVALID_PASSWORD") {
+                return { success: false, message: "Mật khẩu hiện tại không đúng, vui lòng thử lại." };
+            }
+            console.error(error)
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+            console.error(error)
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
+    }
 }
