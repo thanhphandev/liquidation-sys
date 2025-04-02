@@ -2,7 +2,7 @@
 
 import { connectDb } from '@/lib/mongodb';
 import { ProductInputSchema } from '@/lib/validator';
-import { Products, ProductType } from '@/models/product.model';
+import { Product, ProductType } from '@/models/product.model';
 import type { IProductDetails, IProductInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
@@ -24,13 +24,13 @@ export const createProduct = async (product: IProductInput) => {
 
         await connectDb();
 
-        const existingProduct = await Products.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct) {
             return { success: false, message: "Slug bị trùng lập" };
         }
 
-        const newProduct = await Products.create(product);
+        const newProduct = await Product.create(product);
         revalidatePath('/admin/products/list');
         return { success: true, message: 'Product created successfully', data: JSON.parse(JSON.stringify(newProduct)) as ProductType };
 
@@ -56,13 +56,13 @@ export const updateProduct = async (_id: string, product: IProductInput) => {
 
         await connectDb();
 
-        const existingProduct = await Products.findOne({ slug: product.slug });
+        const existingProduct = await Product.findOne({ slug: product.slug });
 
         if (existingProduct && existingProduct._id.toString() !== _id) {
             return { success: false, message: "Slug bị trùng lập! thử một slug khác để tối ưu SEO" };
         }
 
-        const updatedProduct = await Products.findByIdAndUpdate(_id, product, { new: true });
+        const updatedProduct = await Product.findByIdAndUpdate(_id, product, { new: true });
         if (!updatedProduct) {
             return { success: false, message: "Product not found." };
         }
@@ -89,7 +89,7 @@ export const deleteProduct = async (productId: string) => {
 
         await connectDb();
 
-        const deletedProduct = await Products.findByIdAndDelete(productId);
+        const deletedProduct = await Product.findByIdAndDelete(productId);
         if (!deletedProduct) {
             return { success: false, message: "Product not found." };
         }
@@ -111,13 +111,13 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         if (!category) return { products: [], total: 0, category: categoryName };
 
         const [products, total] = await Promise.all([
-            Products.find({ category: category._id, quantity:{ $gt: 0 } })
+            Product.find({ category: category._id, quantity:{ $gt: 0 } })
                 .populate("category")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Products.countDocuments({ category: category._id, quantity:{ $gt: 0 } }),
+            Product.countDocuments({ category: category._id, quantity:{ $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: categoryName };
@@ -133,13 +133,13 @@ export const getProductsByCategories = async (slug: string[], page: number = 1, 
         await connectDb();
 
         const [products, total] = await Promise.all([
-            Products.find({ category: { $in: slug }, quantity:{ $gt: 0 }})
+            Product.find({ category: { $in: slug }, quantity:{ $gt: 0 }})
                 .populate("category")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Products.countDocuments({ category: {$in: slug }, quantity:{ $gt: 0 }}),
+            Product.countDocuments({ category: {$in: slug }, quantity:{ $gt: 0 }}),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined"};
@@ -163,14 +163,14 @@ export const getProductsBySubcategory = async (slug: string, page: number = 1, l
         if (!category) return { products: [], total: 0, subcategory: subcategoryName, category: categoryName};
 
         const [products, total] = await Promise.all([
-            Products.find({ subcategory: subcategory._id, quantity:{ $gt: 0 }})
+            Product.find({ subcategory: subcategory._id, quantity:{ $gt: 0 }})
                 .populate("category")
                 .populate("subcategory")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Products.countDocuments({ subcategory: subcategory._id, quantity:{ $gt: 0 } }),
+            Product.countDocuments({ subcategory: subcategory._id, quantity:{ $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, subcategory: subcategoryName, category: categoryName };
@@ -186,7 +186,7 @@ export const getProductBySlug = async (slug: string) => {
     try {
         await connectDb();
 
-        const product = await Products.findOne({ slug, quantity:{ $gt: 0 } })
+        const product = await Product.findOne({ slug, quantity:{ $gt: 0 } })
             .populate('category')
             .lean()
             .exec();
@@ -203,7 +203,7 @@ export const getAllProducts = async (limit?: number) => {
     try {
         await connectDb();
 
-        let query = Products.find({quantity:{ $gt: 0 }})
+        let query = Product.find({quantity:{ $gt: 0 }})
             .populate('category')
             .populate('subcategory')
             .sort({ createdAt: -1 })
@@ -228,7 +228,7 @@ export const getPriorityProducts = async () => {
     try {
         await connectDb();
 
-        const products = await Products.find({ priority: true, quantity:{ $gt: 0 } })
+        const products = await Product.find({ priority: true, quantity:{ $gt: 0 } })
             .populate('category')
             .sort({ createdAt: -1 })
             .lean()
@@ -246,7 +246,7 @@ export const getProductById = async (productId: string) => {
     try {
         await connectDb();
 
-        const product = await Products.findById(productId)
+        const product = await Product.findById(productId)
             .lean()
             .exec();
 
@@ -266,7 +266,7 @@ export const updateProductQuantity = async (productId: string, quantity: number)
 
         await connectDb();
 
-        const product = await Products.findByIdAndUpdate(
+        const product = await Product.findByIdAndUpdate(
             productId,
             { quantity },
             { new: true }
@@ -288,7 +288,7 @@ export const searchProducts = async (query: string) => {
 
     await connectDb()
 
-    const products = await Products.find(
+    const products = await Product.find(
         { 
             $text: { $search: query }, 
             quantity: { $gt: 0 }

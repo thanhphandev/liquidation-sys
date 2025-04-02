@@ -75,4 +75,4 @@ const ProductSchema = new Schema({
 
 ProductSchema.index({ name: "text", description: "text", slug: "text" });
 
-export const Products = (models.Products as Model<ProductType>) || model<ProductType>("Products", ProductSchema)
+export const Product = (models.Product as Model<ProductType>) || model<ProductType>("Product", ProductSchema)

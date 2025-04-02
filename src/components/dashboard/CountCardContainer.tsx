@@ -1,12 +1,18 @@
 "use client"
 
-import { Products } from "@/models/product.model";
-import { Order } from "@/models/order.model";
 import CountCard from "@/components/dashboard/CountCard"
 import { HandCoins, Package, ShoppingCart } from "lucide-react";
-import { countDocuments, countDocumentsEachWeek, totalRevenue, totalRevenueEachWeek } from "@/actions/analytic.actions"
+import {
+  countOrder,
+  countOrderEachWeek,
+  countProduct,
+  countProductEachWeek,
+  totalRevenue,
+  totalRevenueEachWeek,
+} from "@/actions/analytic.actions"
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import CountCardSkeleton from "./CountCardSkeleton";
 
 type Data = {
   productNum: number,
@@ -31,11 +37,11 @@ export const CountCardContainer = () => {
           orderEachWeek,
           totalRevenueValueEachWeek,
         ] = await Promise.all([
-          countDocuments(Products),
-          countDocuments(Order),
+          countProduct(),
+          countOrder(),
           totalRevenue(),
-          countDocumentsEachWeek(Products),
-          countDocumentsEachWeek(Order),
+          countProductEachWeek(),
+          countOrderEachWeek(),
           totalRevenueEachWeek(),
         ]);
         setData({
@@ -56,12 +62,18 @@ export const CountCardContainer = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {
-        data &&
+        data ?
         <>
           <CountCard title="Sản phẩm" className="bg-blue-100" data={{ count: data.productNum, countEachWeek: data.productEachWeek }} icon={<Package size={50} className="text-blue-500" />} />
           <CountCard title="Đơn hàng" className="bg-amber-100" data={{ count: data.orderNum, countEachWeek: data.orderEachWeek }} icon={<ShoppingCart size={45} className="text-amber-500" />} />
           <CountCard title="Doanh thu" className="bg-emerald-100" data={{ count: data.totalRevenueValue, countEachWeek: data.totalRevenueValueEachWeek }} icon={<HandCoins size={45} className="text-emerald-500" />} unit="₫" />
         </>
+        :
+          <>
+          <CountCardSkeleton />
+          <CountCardSkeleton />
+          <CountCardSkeleton />
+          </>
       }
     </div>
   )
