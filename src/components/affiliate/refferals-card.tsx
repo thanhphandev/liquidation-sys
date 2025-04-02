@@ -33,7 +33,7 @@ const ReferralCard = ({
 }: ReferralCardProps) => {
     const [showShareModal, setShowShareModal] = useState(false);
     const qrRef = useRef<SVGSVGElement | null>(null);
-    const referralLink = `${process.env.NEXT_PUBLIC_APP_URL}/?ref=${referralCode}`;
+    const referralLink = `${process.env.NEXT_PUBLIC_APP_URL}/?ref=${referralCode.toLowerCase()}`;
 
     const copyToClipboard = (text: string, successMessage: string) => {
         navigator.clipboard.writeText(text);

@@ -16,30 +16,26 @@ export default function HeaderAvatar() {
   const router = useRouter();
 
   const handleLogout = async () => {
+    if (isLogoutLoading) return;
+
     setIsLogoutLoading(true);
-  
-    try {
-      toast.loading('Đang đăng xuất...');
-  
-      const result = await logOutAction();
-  
-      toast.dismiss();
-  
-      if (result.success) {
-        toast.success('Đăng xuất thành công!');
-        reset();
-        router.push('/auth/sign-in');
-      } else {
-        toast.error(result.message || 'Có lỗi xảy ra, vui lòng thử lại!');
-      }
-    } catch (error) {
-      console.log(error)
-      toast.dismiss();
-      toast.error('Lỗi hệ thống, vui lòng thử lại!');
-    } finally {
-      setIsLogoutLoading(false);
+    toast.loading("Đang đăng xuất...");
+
+    const result = await logOutAction();
+
+    toast.dismiss();
+
+    if (result.success) {
+      toast.success("Đăng xuất thành công!");
+      reset();
+      router.push("/auth/sign-in");
+    } else {
+      toast.error(result.message || "Đã xảy ra lỗi trong quá trình đăng xuất. Vui lòng thử lại sau.");
     }
+
+    setIsLogoutLoading(false);
   };
+
 
   const initials = user?.name
     .split(' ')
@@ -51,8 +47,8 @@ export default function HeaderAvatar() {
   const role = user?.role
 
   const profileLink = role === "collaborator" ? '/affiliate/profile' : "";
-  const dashboardLink = role === "collaborator" ? '/affiliate/dashboard' 
-    : role === "admin"  || role === "staff" ? "/admin/dashboard" : "/";
+  const dashboardLink = role === "collaborator" ? '/affiliate/dashboard'
+    : role === "admin" || role === "staff" ? "/admin/dashboard" : "/";
 
   return (
     <>
@@ -90,11 +86,11 @@ export default function HeaderAvatar() {
               <LayoutDashboard className="mr-2 h-4 w-4" />
               <span>Dashboard</span>
             </DropdownMenuItem>
-            { profileLink &&
-            <DropdownMenuItem onClick={() => router.push(profileLink)} className="py-2">
-              <User className="mr-2 h-4 w-4" />
-              <span>Hồ sơ cá nhân</span>
-            </DropdownMenuItem>
+            {profileLink &&
+              <DropdownMenuItem onClick={() => router.push(profileLink)} className="py-2">
+                <User className="mr-2 h-4 w-4" />
+                <span>Hồ sơ cá nhân</span>
+              </DropdownMenuItem>
             }
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled={isLogoutLoading} onClick={() => handleLogout()} className="py-2 text-red-500 focus:text-red-500">

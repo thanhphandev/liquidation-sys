@@ -20,6 +20,14 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
     selectedUser: null
   });
 
+  const [verifyBanModal, setVerifyBanModal] = useState<{
+    isOpen: boolean,
+    selectedUser: IUserWithRole | null
+  }>({
+    isOpen: false,
+    selectedUser: null
+  });
+
   const handleDelete = async (user: IUserWithRole) => {
     setModal({
       isOpen: true,
@@ -29,6 +37,13 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
 
   const setIsOpen = (isOpen: boolean) => {
     setModal((modal) => ({
+      ...modal,
+      isOpen: isOpen
+    }))
+  }
+
+  const setVerifyBanModalOpen = (isOpen: boolean) => {
+    setVerifyBanModal((modal) => ({
       ...modal,
       isOpen: isOpen
     }))
@@ -56,6 +71,27 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
     }
   };
 
+  const handleBan = async (user: IUserWithRole) => {
+    setVerifyBanModal({
+      isOpen: true,
+      selectedUser: user
+    });
+  }
+
+  const confirmBanUser = async () => {
+    try {
+      const { selectedUser } = verifyBanModal;
+
+      if (!selectedUser) return;
+
+      toast.success(`Chức năng này đang được phát triển!`);
+      setVerifyBanModalOpen(false);
+    } catch (error) {
+      toast.error("Đã xảy ra lỗi khi cấm người dùng");
+      console.error(error);
+    }
+  };
+
   return (
     <>
       <div className="flex justify-between mb-4">
@@ -65,7 +101,7 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
         </Link>
       </div>
 
-      <UserTable columns={UserColumn(handleDelete)} data={data} />
+      <UserTable columns={UserColumn(handleDelete, handleBan)} data={data} />
 
       <ConfirmAction
         isOpen={modal.isOpen}
@@ -75,6 +111,16 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
         itemName={modal.selectedUser?.name}
         actionType="delete"
         handleAction={confirmDelete}
+      />
+
+      <ConfirmAction
+        isOpen={verifyBanModal.isOpen}
+        setIsOpen={setVerifyBanModalOpen}
+        title="Xác nhận cấm người dùng {itemName}"
+        description="Bạn có chắc muốn cấm người dùng {itemName} không?"
+        itemName={modal.selectedUser?.name}
+        actionType="warning"
+        handleAction={confirmBanUser}
       />
     </>
   );

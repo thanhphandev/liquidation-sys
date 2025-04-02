@@ -79,6 +79,6 @@ export function generateReferralCode() {
 
 export function generateShareUrl(referralCode: string, slug?: string) {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const referralLink = baseUrl + (slug ? `/${slug}` : "") + `?ref=${referralCode}`;
+  const referralLink = baseUrl + (slug ? `/${slug}` : "") + `?ref=${referralCode.toLowerCase()}`;
   return referralLink;
 }

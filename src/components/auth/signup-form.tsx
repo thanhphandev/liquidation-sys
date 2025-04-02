@@ -106,9 +106,6 @@ const SignUpForm = () => {
                   <FormControl>
                     <InputPassword placeholder="********" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    Mật khẩu phải có ít nhất 8 ký tự
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -137,7 +134,7 @@ const SignUpForm = () => {
                 <FormItem>
                   <FormLabel>Mã OTP</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nhập mã OTP từ Google Authenticator" {...field} />
+                    <Input placeholder="Nhập mã xác minh" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

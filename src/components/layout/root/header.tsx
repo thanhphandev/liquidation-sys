@@ -89,7 +89,7 @@ const Header = ({ categories }: Props) => {
                   <Link
                     href={`/category/${category.slug}`}
                     className={cn(
-                      'text-sm font-semibold transition-colors rounded-md px-4 py-2',
+                      'text-sm font-semibold bg-amber-200 transition-colors rounded-md px-4 py-2',
                       isActivePath(category.slug ?? "")
                         ? 'text-white font-semibold bg-amber-500'
                         : 'text-gray-700 hover:bg-amber-100 hover:text-primary'

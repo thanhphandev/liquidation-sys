@@ -1,56 +1,75 @@
-import fs from "node:fs";
-import { randomBytes } from "node:crypto";
+import fs from "fs";
+import { randomBytes } from "crypto";
+import path from "path";
+import speakeasy from "speakeasy";
 
-const param = process.argv;
+const ENV_FILE = path.resolve(process.cwd(), ".env");
+const ENV_EXAMPLE_FILE = path.resolve(process.cwd(), ".env.example");
 
-switch(param[2]) {
-  case "env": 
+function main() {
+  const command = process.argv[2];
+
+  switch (command) {
+    case "env":
       setupEnv();
       break;
-  case "jwt": 
+    case "jwt":
       setupJwtKey();
       break;
-  default:
-      console.log("command not found");
-      process.exit();
+    case "otp":
+      setupOTPSecret();
+      break;
+    default:
+      console.error("❌ Command not found. Use 'env', 'jwt', or 'otp'");
+      process.exit(1);
+  }
 }
-
 
 function setupEnv() {
-
-  if (fs.existsSync('./.env')) {
-    console.error(".env is existing");
-    process.exit();
+  if (fs.existsSync(ENV_FILE)) {
+    console.warn("⚠️ .env file already exists. Skipping setup.");
+    process.exit(0);
   }
 
-  fs.copyFile("./.env.example", "./.env", err => {
-    if (err) {
-      console.error(err);
-      process.exit();
-    } else {
-      setupJwtKey();
-    }
-  })
-}
+  if (!fs.existsSync(ENV_EXAMPLE_FILE)) {
+    console.error("❌ .env.example not found! Cannot proceed.");
+    process.exit(1);
+  }
 
+  fs.copyFileSync(ENV_EXAMPLE_FILE, ENV_FILE);
+  console.log("✅ Created .env from .env.example");
+
+  setupJwtKey();
+  setupOTPSecret();
+}
 
 function setupJwtKey() {
-  const data = fs.readFileSync("./.env", "utf8")
-  const listOfEnvVariable = data.split(/\n/g);
-  const indexOfAuthJwt = listOfEnvVariable.findIndex(e => /^BETTER_AUTH_SECRET=/.test(e));
-
-  if (indexOfAuthJwt < 0) {
-    listOfEnvVariable.push("BETTER_AUTH_SECRET=" + randomBytes(32).toString("hex"));
-  } else {
-    listOfEnvVariable[indexOfAuthJwt] = "BETTER_AUTH_SECRET=" + randomBytes(32).toString("hex");
-  }
-
-  fs.writeFile("./.env", listOfEnvVariable.join("\n"), error => {
-    if (error) {
-      console.error(error);
-    } else {
-      console.log("Setup jwt-key successfully")
-    }
-  })
+  updateEnvVariable("BETTER_AUTH_SECRET", randomBytes(32).toString("hex"));
+  console.log("✅ JWT secret has been set successfully.");
 }
 
+function setupOTPSecret() {
+  const otpSecret = speakeasy.generateSecret({ length: 20 }).base32;
+  updateEnvVariable("OTP_SECRET", otpSecret);
+  console.log("✅ OTP secret has been set successfully.");
+}
+
+function updateEnvVariable(key, value) {
+  if (!fs.existsSync(ENV_FILE)) {
+    console.error(`❌ .env file not found! Run 'node script.js env' first.`);
+    process.exit(1);
+  }
+
+  const envData = fs.readFileSync(ENV_FILE, "utf8").split(/\r?\n/);
+  const index = envData.findIndex(line => line.startsWith(`${key}=`));
+  const newEntry = `${key}=${value}`;
+
+  if (index >= 0) {
+    envData[index] = newEntry;
+  } else {
+    envData.push(newEntry);
+  }
+
+  fs.writeFileSync(ENV_FILE, envData.join("\n"));
+}
+main();

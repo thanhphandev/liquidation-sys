@@ -5,8 +5,15 @@ import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
 import { redirect } from 'next/navigation'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
 import type { ICollaboratorDetails } from '@/types'
+import type { Metadata } from 'next'
+// import { PasswordChange } from '@/components/auth/password-change'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Hồ sơ cá nhân',
+  description: 'Quản lý thông tin cá nhân và cài đặt tài khoản của bạn',
+}
 
 export default async function CollaboratorProfilePage() {
   
@@ -42,6 +49,8 @@ export default async function CollaboratorProfilePage() {
           <BankInfoForm initialData={profile.bankInfo} />
         </div>
       </div>
+
+      {/* <PasswordChange /> */}
 
       <div className="mt-6">
         <ReferralCard 

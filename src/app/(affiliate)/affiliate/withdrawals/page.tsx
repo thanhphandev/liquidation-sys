@@ -3,11 +3,14 @@ import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
 import { Suspense } from 'react'
+import type { Metadata } from 'next'
 
-export const metadata = {
-  title: 'Rút tiền | Cộng tác viên',
+export const metadata: Metadata = {
+  title: 'Rút tiền',
   description: 'Quản lý rút tiền cho tài khoản cộng tác viên',
 }
+
+export const dynamic = 'force-dynamic'
 
 export default async function AffiliateWithdrawalsPage() {
   const profile = await getCollaboratorProfile()

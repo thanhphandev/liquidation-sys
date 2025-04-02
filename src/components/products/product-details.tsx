@@ -77,8 +77,8 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
         text: `Xem sản phẩm ${product.name} ngay!`,
         url: shareLink
       })
-        .then(() => console.log('Sản phẩm đã được chia sẻ'))
-        .catch((error) => console.error('Lỗi khi chia sẻ:', error));
+        .then(() => toast.success('Sản phẩm đã được chia sẻ'))
+        .catch(() => toast.error('Bạn đã hủy chia sẻ'));
     } else {
       navigator.clipboard.writeText(shareLink)
         .then(() => toast.success('Đã sao chép link sản phẩm!'))

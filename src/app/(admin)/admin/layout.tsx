@@ -1,10 +1,16 @@
 import MainLayout from '@/components/layout/admin/MainLayout';
+import { Metadata } from 'next';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: {
+    default: 'Admin Dashboard',
+    template: '%s | Admin Dashboard',
+  }
+}
 
 const AdminLayout = async ({ children }: AdminLayoutProps) => {
 
