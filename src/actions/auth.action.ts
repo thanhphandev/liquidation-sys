@@ -8,7 +8,6 @@ import { auth } from "@/lib/auth";
 import { headers } from 'next/headers';
 import { APIError } from "better-call";
 import { verifyOTP } from '../lib/google-2fa';
-import { env } from "@/env";
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -75,7 +74,7 @@ export const signUpAction = async (data: ISignUp) => {
 export const loginAction = async (data: ISignIn) => {
     const { email, password } = data;
     try {
-        // Thực hiện đăng nhập qua API
+        
         await auth.api.signInEmail({
             body: {
                 email,

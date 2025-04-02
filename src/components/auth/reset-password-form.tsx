@@ -22,7 +22,7 @@ const ResetPasswordSchema = z.object({
         .regex(/[\W_]/, 'Mật khẩu phải có ít nhất một ký tự đặc biệt'),
     confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
-    message: "Mật khẩu không khớp",
+    message: "Mật khẩu không trùng khớp",
     path: ["confirmPassword"],
 });
 
@@ -47,10 +47,11 @@ const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
     const onSubmit = async (values: ResetPasswordFormValues) => {
         try {
             setIsResetting(true);
+            console.log('Reset password values:', values.password, token);
             //   const result = await resetPassword(token, values.password);
             const result = {
                 success: true,
-                message: 'Đã gửi email đặt lại mật khẩu thành công!',
+                message: 'Tính năng đang được phát triển!',
             };
             if (result.success) {
                 toast.success(result.message);

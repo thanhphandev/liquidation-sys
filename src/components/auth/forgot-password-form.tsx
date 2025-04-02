@@ -36,7 +36,7 @@ const ForgotPasswordForm = () => {
                 success: true,
                 message: 'Chức năng đang được phát triển!',
             };
-
+            console.log('Request password reset result:', values.email);
             if (result.success) {
                 setIsSubmitted(true);
                 toast.success(result.message);

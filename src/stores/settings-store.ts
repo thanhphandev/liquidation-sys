@@ -10,13 +10,9 @@ interface SettingsStore {
 const useSettingsStore = create<SettingsStore>((set) => ({
     settings: null,
     fetchSettings: async () => {
-        try {
-            const settingData = await getSettings();
-            if (settingData) {
-                set(() => ({ settings: settingData }));
-            }
-        } catch (err) {
-            console.error("Failed to fetch settings:", err);
+        const settingData = await getSettings();
+        if (settingData) {
+            set(() => ({ settings: settingData }));
         }
     },
 }));
