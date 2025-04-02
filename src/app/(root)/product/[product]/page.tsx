@@ -35,13 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ product: 
             siteName: "Thanh Lý Long Xuyên",
             images: [{ url: imageUrl }],
             type: "article",
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: `${product.name} | Thanh Lý Long Xuyên`,
-            description: product.description || "Mua sản phẩm chất lượng với giá tốt nhất.",
-            images: [imageUrl],
-        },
+        }
     };
 }
 

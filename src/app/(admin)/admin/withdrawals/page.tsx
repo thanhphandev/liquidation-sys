@@ -8,7 +8,6 @@ export const metadata: Metadata = {
     description: 'Danh sách yêu cầu rút tiền của các cộng tác viên',
 }
 
-export const dynamic = "force-dynamic"
 
 const Page = async () => {
     const withdrawalsHistory = await getAllWithdrawalRequests();

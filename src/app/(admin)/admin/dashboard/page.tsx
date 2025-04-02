@@ -6,14 +6,7 @@ import { Order } from "@/models/order.model";
 import CountCard from "@/components/dashboard/CountCard"
 import OrderAddressPieChart from "@/components/dashboard/OrderAddressPieChart";
 import OrderLineChart from "@/components/dashboard/OrderLineChart";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: 'Tổng quan hệ thống',
-  description: 'Tổng quan hệ thống',
-}
-
-export const dynamic = "force-dynamic"
 
 const Page = async () => {
   const [
