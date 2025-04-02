@@ -146,10 +146,8 @@ export const changePassword = async ({ newPassword, currentPassword, revokeOther
             if (error.body?.code === "INVALID_PASSWORD") {
                 return { success: false, message: "Mật khẩu hiện tại không đúng, vui lòng thử lại." };
             }
-            console.error(error)
             return { success: false, message: "Lỗi không rõ nguyên nhân" };
         }
-            console.error(error)
         return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
     }
 }
