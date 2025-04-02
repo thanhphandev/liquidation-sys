@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: 'Danh sách cộng tác viên trong hệ thống',
 }
 
-export const dynamic = "force-dynamic"
-
 export default async function Page() {
   const result = await getAllCollaborators();
   return (

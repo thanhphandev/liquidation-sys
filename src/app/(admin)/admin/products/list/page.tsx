@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   description: 'Danh sách sản phẩm trong hệ thống',
 }
 
-export const dynamic = "force-dynamic"
 
 const Page = async () => {
   const data = await Promise.all([getAllProducts(), getAllParentCategories()])

@@ -8,8 +8,6 @@ export const metadata: Metadata = {
     description: 'Danh sách đơn hàng trong hệ thống',
 }
 
-export const dynamic = "force-dynamic"
-
 const page = async () => {
     const order = await getOrders();
     return (
