@@ -5,39 +5,42 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
-import type { Metadata } from 'next';
+import type { Metadata } from 'next'
 
 export const revalidate = 30
 
 export const metadata: Metadata = {
-  title: 'Mua Bán Đồ Thanh Lý Long Xuyên - Nội Thất, Điện Máy, Quần Áo Giá Rẻ',
-  description: 'Chuyên mua bán đồ thanh lý tại Long Xuyên với giá rẻ. Thanh lý nội thất, điện máy, quần áo và nhiều mặt hàng khác. Sản phẩm chất lượng, giá tốt nhất.',
-  keywords: [
-    'mua bán đồ thanh lý Long Xuyên',
-    'thanh lý nội thất giá rẻ',
-    'thanh lý đồ điện máy',
-    'mua bán đồ cũ Long Xuyên',
-    'thanh lý quần áo giá rẻ',
-    'đồ thanh lý chất lượng',
-    'đồ cũ giá rẻ Long Xuyên'
-  ],
-  icons: '/logo.png',
+  title: 'Trang Chủ Mua Sắm Đồ Thanh Lý Giá Rẻ Chất Lượng Cao',
+  description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán đồ thanh lý với giá tốt nhất thị trường, đa dạng sản phẩm từ điện tử, nội thất đến thời trang.',
+  keywords: 'đồ thanh lý, thanh lý giá rẻ, mua đồ thanh lý, bán đồ thanh lý, đồ cũ giá rẻ, thanh lý hàng tồn kho, đồ thanh lý chất lượng cao',
   openGraph: {
-    title: 'Mua Bán Đồ Thanh Lý Long Xuyên - Đồ Cũ Giá Rẻ, Uy Tín',
-    description: 'Tìm kiếm đồ thanh lý giá rẻ tại Long Xuyên? Chúng tôi cung cấp nội thất, điện máy, quần áo và nhiều mặt hàng chất lượng với giá tốt nhất.',
-    url: 'https://thanhlylongxuyen.com',
-    type: 'website',
+    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán với giá tốt nhất thị trường, đa dạng sản phẩm.',
     images: [
       {
-        url: 'https://thanhlylongxuyen.com/banner.png',
+        url: '/banner.png',
         width: 1200,
         height: 630,
-        alt: 'Mua Bán Đồ Thanh Lý Long Xuyên'
+        alt: 'Đồ Thanh Lý Giá Rẻ',
       }
-    ]
-  }
-};
-
+    ],
+    type: 'website',
+    locale: 'vi_VN',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng.',
+    images: ['/banner.png'],
+  },
+}
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();

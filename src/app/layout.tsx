@@ -4,6 +4,53 @@ import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
 import { Suspense } from "react";
 import Loading from "@/components/widgets/loading";
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: {
+    default: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Uy Tín, Giá Rẻ",
+    template: "%s | Thanh Lý Long Xuyên",
+  },
+  description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng cao với giá cạnh tranh. Dịch vụ thanh lý trọn gói uy tín, nhanh chóng.",
+  keywords: [
+    "thanh lý Long Xuyên",
+    "hàng thanh lý giá rẻ",
+    "mua bán đồ thanh lý",
+    "thanh lý trọn gói Long Xuyên",
+    "thanh lý nội thất Long Xuyên",
+    "hàng cũ Long Xuyên",
+    "đồ điện máy thanh lý",
+    "dịch vụ thanh lý Long Xuyên",
+    "mua bán đồ cũ Long Xuyên",
+    "thanh lý quán ăn, nhà hàng",
+  ],
+  openGraph: {
+    title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng Giá Rẻ",
+    description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng cao với giá cạnh tranh. Dịch vụ thanh lý trọn gói uy tín từ năm 2014.",
+    url: "https://thanhlylongxuyen.com",
+    type: "website",
+    images: [
+      {
+        url: "/banner.png",
+        width: 1200,
+        height: 630,
+        alt: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng",
+      }
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@thanhlylongxuyen",
+    title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Giá Rẻ",
+    description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng. Dịch vụ thanh lý trọn gói uy tín từ 2014.",
+    images: ["/banner.png"],
+  },
+  icons: {
+    icon: ['/favicon.ico'],
+    shortcut: ["/apple-touch-icon.png"],
+    apple: ["/apple-touch-icon.png"],
+  }
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +61,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
 
 export default function RootLayout({
   children,

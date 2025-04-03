@@ -147,7 +147,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
             {product.category[0] && (
               <>
                 <li>
-                  <Link href={`/category/${product.category[0]._id}`} className="text-gray-600 hover:text-primary">
+                  <Link href={`/category/${product.category[0].slug}`} className="text-gray-600 hover:text-primary">
                     {product.category[0].name}
                   </Link>
                 </li>

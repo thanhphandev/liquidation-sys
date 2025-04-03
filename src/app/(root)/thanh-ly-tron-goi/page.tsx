@@ -2,15 +2,17 @@ import LiquidationForm from "@/components/liquidation/liquidation-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Thanh lý trọn gói",
-  description: "Đăng ký thanh lý tron gói, thanh lý nội thất, điện máy, quần áo",
+  title: "Dịch Vụ Thanh Lý Trọn Gói Long Xuyên - Thu Mua Tận Nơi",
+  description: "Dịch vụ thanh lý trọn gói tại Long Xuyên - Thu mua tận nơi các loại nội thất, điện máy, quần áo. Báo giá nhanh chóng, thanh toán liền tay. Liên hệ ngay!",
   keywords: [
-    "thanh lý tron gói",
-    "thanh lý nội thất",
-    "thanh lý điện máy",
-    "thanh lý quần áo",
-    "thanh lý đồ cũ",
-    "thanh lý giá rẻ",
+    "thanh lý trọn gói Long Xuyên",
+    "dịch vụ thanh lý Long Xuyên",
+    "thu mua hàng thanh lý",
+    "thanh lý nội thất tận nơi",
+    "thanh lý điện máy Long Xuyên",
+    "thanh lý quán ăn nhà hàng",
+    "thanh lý đồ cũ giá cao",
+    "báo giá thanh lý trọn gói",
   ],
 }
 export default function Page() {
