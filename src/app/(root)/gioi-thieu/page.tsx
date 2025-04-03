@@ -6,6 +6,16 @@ export const revalidate = 86400; // 24 hours
 export const metadata: Metadata = {
   title: "Giới Thiệu Về Thanh Lý Long Xuyên - Địa Chỉ Thanh Lý Uy Tín",
   description: "Khám phá Thanh Lý Long Xuyên - Đơn vị chuyên mua bán, trao đổi hàng thanh lý chất lượng tại Long Xuyên và khu vực lân cận. Uy tín, giá tốt, dịch vụ tận tâm!",
+  keywords: [
+    "Thanh Lý Long Xuyên",
+    "hàng thanh lý Long Xuyên",
+    "lịch sử Thanh Lý Long Xuyên",
+    "đơn vị thanh lý uy tín",
+    "dịch vụ thanh lý chuyên nghiệp",
+    "thu mua hàng thanh lý Long Xuyên",
+    "địa chỉ thanh lý Long Xuyên",
+    "giới thiệu dịch vụ thanh lý",
+  ],
 };
 
 export default function AboutPage() {

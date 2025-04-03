@@ -5,10 +5,42 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
-
+import type { Metadata } from 'next'
 
 export const revalidate = 30
 
+export const metadata: Metadata = {
+  title: 'Trang Chủ Mua Sắm Đồ Thanh Lý Giá Rẻ Chất Lượng Cao',
+  description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán đồ thanh lý với giá tốt nhất thị trường, đa dạng sản phẩm từ điện tử, nội thất đến thời trang.',
+  keywords: 'đồ thanh lý, thanh lý giá rẻ, mua đồ thanh lý, bán đồ thanh lý, đồ cũ giá rẻ, thanh lý hàng tồn kho, đồ thanh lý chất lượng cao',
+  openGraph: {
+    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán với giá tốt nhất thị trường, đa dạng sản phẩm.',
+    images: [
+      {
+        url: '/images/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Đồ Thanh Lý Giá Rẻ',
+      }
+    ],
+    type: 'website',
+    locale: 'vi_VN',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng.',
+    images: ['/banner.png'],
+  },
+}
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();
