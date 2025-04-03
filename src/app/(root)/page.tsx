@@ -5,38 +5,9 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
-import type { Metadata } from 'next';
+
 
 export const revalidate = 30
-
-export const metadata: Metadata = {
-  title: 'Mua Bán Đồ Thanh Lý Long Xuyên - Nội Thất, Điện Máy, Quần Áo Giá Rẻ',
-  description: 'Chuyên mua bán đồ thanh lý tại Long Xuyên với giá rẻ. Thanh lý nội thất, điện máy, quần áo và nhiều mặt hàng khác. Sản phẩm chất lượng, giá tốt nhất.',
-  keywords: [
-    'mua bán đồ thanh lý Long Xuyên',
-    'thanh lý nội thất giá rẻ',
-    'thanh lý đồ điện máy',
-    'mua bán đồ cũ Long Xuyên',
-    'thanh lý quần áo giá rẻ',
-    'đồ thanh lý chất lượng',
-    'đồ cũ giá rẻ Long Xuyên'
-  ],
-  icons: '/logo.png',
-  openGraph: {
-    title: 'Mua Bán Đồ Thanh Lý Long Xuyên - Đồ Cũ Giá Rẻ, Uy Tín',
-    description: 'Tìm kiếm đồ thanh lý giá rẻ tại Long Xuyên? Chúng tôi cung cấp nội thất, điện máy, quần áo và nhiều mặt hàng chất lượng với giá tốt nhất.',
-    url: 'https://thanhlylongxuyen.com',
-    type: 'website',
-    images: [
-      {
-        url: 'https://thanhlylongxuyen.com/banner.png',
-        width: 1200,
-        height: 630,
-        alt: 'Mua Bán Đồ Thanh Lý Long Xuyên'
-      }
-    ]
-  }
-};
 
 
 export default async function Home() {

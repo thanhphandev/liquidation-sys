@@ -6,30 +6,34 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Giá Rẻ',
-    template: '%s | Thanh Lý Long Xuyên',
+    default: 'Mua Bán Đồ Thanh Lý Long Xuyên - Nội Thất, Điện Máy, Quần Áo Giá Rẻ',
+    template: '%s | Thanh Lý Long Xuyên Giá Rẻ',
   },
-  description: 'Mua bán đồ thanh lý Long Xuyên | Nội thất, điện máy, quần áo giá rẻ',
+  description: 'Mua bán đồ thanh lý Long Xuyên giá rẻ - Nội thất, điện máy, quần áo secondhand chất lượng. Cập nhật sản phẩm mới mỗi ngày, giá tốt, giao nhanh! Khám phá ngay!',
   keywords: [
-    'thanh lý đồ nội thất',
-    'thanh lý đồ điện máy',
-    'thanh lý quần áo',
-    'mua bán đồ thanh lý',
-    'thanh lý đồ cũ',
-    'đồ thanh lý giá rẻ',
+    'mua bán đồ thanh lý Long Xuyên',
+    'đồ cũ giá rẻ Long Xuyên',
+    'thanh lý nội thất Long Xuyên',
+    'mua đồ cũ Long Xuyên',
+    'đồ điện máy thanh lý',
+    'quần áo secondhand giá rẻ',
+    'chợ đồ cũ Long Xuyên',
+    'thanh lý bàn ghế, tủ kệ',
+    'mua bán đồ gia dụng cũ',
+    'thanh lý máy giặt, tủ lạnh',
   ],
   openGraph: {
-    title: 'Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Giá Rẻ',
-    description: 'Mua bán đồ thanh lý Long Xuyên | Nội thất, điện máy, quần áo giá rẻ',
+    title: 'Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Secondhand',
+    description: 'Mua bán đồ thanh lý Long Xuyên giá rẻ - Nội thất, điện máy, quần áo secondhand chất lượng. Cập nhật sản phẩm mới mỗi ngày, giá tốt, giao nhanh! Khám phá ngay!',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Thanh Lý Long Xuyên',
+        alt: 'Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Secondhand',
       }
     ],
-  },
+  }
 }
 
 const Layout = async ({ children }: { children: React.ReactNode }) => {
