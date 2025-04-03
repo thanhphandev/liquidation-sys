@@ -70,9 +70,9 @@ const Header = ({ categories }: Props) => {
               alt="Logo"
               className="w-[100px] sm:w-[120px] md:w-[150px] h-auto object-contain"
             />
-            <span className="text-xs font-medium text-gray-700 hover:text-black transition">
-              Hotline: {formatPhoneNumber(settings?.contactPhone || "0357631034")}
-            </span>
+            {settings?.contactPhone && <span className="text-xs font-medium text-gray-700 hover:text-black transition">
+              Hotline: {formatPhoneNumber(settings?.contactPhone)}
+            </span>}
           </Link>
 
           {/* Desktop Navigation */}
@@ -154,17 +154,17 @@ const Header = ({ categories }: Props) => {
                   <li
                     key={category._id}
                     className={cn(
-                          'text-sm font-semibold transition-colors py-3 px-4 w-full first:rounded-t-2xl last:rounded-b-2xl',
-                          isActivePath(category.slug ?? "")
-                            ? 'text-white font-semibold bg-amber-500'
-                            : 'text-gray-700 hover:bg-amber-100 hover:text-primary '
-                        )}
+                      'text-sm font-semibold transition-colors py-3 px-4 w-full first:rounded-t-2xl last:rounded-b-2xl',
+                      isActivePath(category.slug ?? "")
+                        ? 'text-white font-semibold bg-amber-500'
+                        : 'text-gray-700 hover:bg-amber-100 hover:text-primary '
+                    )}
                   >
-                      <Link
-                        href={`/category/${category.slug}`}
-                      >
-                        {category.name}
-                      </Link>
+                    <Link
+                      href={`/category/${category.slug}`}
+                    >
+                      {category.name}
+                    </Link>
                   </li>
                 ))}
               </ul>

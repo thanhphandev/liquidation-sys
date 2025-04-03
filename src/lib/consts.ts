@@ -69,16 +69,3 @@ export const DISTRICTS: District[] = [
 
 
 export const DEFAULT_IMAGE_URL = "/next.svg";
-
-// export const INITIAL_SETTING: ISetting = {
-//     siteName: "Site name",
-//     siteLogo: "http://localhost:3000/next.svg",
-//     metaTitle: "Meta title",
-//     metaDescription: "Meta description",
-//     contactPhone: "0374533072",
-//     contactEmail: "admin@gmail.com",
-//     maintenanceMode: false,
-//     minPaymentAmount: 1000,
-//     affiliateCommissionRate: 0.2
-// }
-//
