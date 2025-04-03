@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán với giá tốt nhất thị trường, đa dạng sản phẩm.',
     images: [
       {
-        url: '/images/og-image.jpg',
+        url: '/banner.png',
         width: 1200,
         height: 630,
         alt: 'Đồ Thanh Lý Giá Rẻ',
