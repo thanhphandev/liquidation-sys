@@ -25,7 +25,7 @@ export default function Error({
             <div className="flex items-center">
               <AlertCircle size={28} className="text-white" />
               <h2 className="ml-3 text-xl font-bold text-white">
-                Đã xảy ra lỗi
+                Đã có lỗi xảy ra
               </h2>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function Error({
           {/* Footer */}
           <div className="p-4 bg-gray-50 border-t text-center">
             <p className="text-sm text-gray-500">
-              Nếu cần hỗ trợ, vui lòng liên hệ: <span className="font-medium">support@example.com</span>
+              Nếu cần hỗ trợ, vui lòng liên hệ: <span className="font-medium">thanhphanvan1610@gmail.com</span>
             </p>
           </div>
         </div>
