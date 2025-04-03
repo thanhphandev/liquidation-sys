@@ -38,6 +38,9 @@ export const auth = betterAuth({
             enabled: true,
             maxAge: 60 * 60 * 24,
         }
+    },
+    rateLimit: {
+        enabled: false
     }
 });
 

@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 const CategoryPage = async ({ params }: { params: Promise<{ category: string }> }) => {
     const categorySlug = (await params).category;
 
-    const { products, total, category } = await getProductsByCategory(categorySlug, 1, 20);
+    const { products, total, category } = await getProductsByCategory(categorySlug, 1, 30);
     return (
         <div className='container py-4'>
             <nav className="p-4 text-sm">
