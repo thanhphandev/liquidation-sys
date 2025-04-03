@@ -6,7 +6,7 @@ import RelatedProducts from './related-products'
 import { formatDate, formatMoney, generateShareUrl } from '@/lib/utils'
 import {
   Clock, ShoppingBag, TimerReset, Menu, Phone,
-  MapPinCheckInside, Share2, ChevronRight, Heart,
+  MapPinCheckInside, Share2, ChevronRight,
   Minus, Plus, Info, Package2
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
@@ -182,15 +182,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                     </span>
                   )}
                 </div>
-
-                {/* Featured Badge */}
-                {product.priority && (
-                  <div className="absolute left-3 top-3 z-10">
-                    <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full">
-                      Sản phẩm nổi bật
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -273,9 +264,19 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                 </div>
               </div>
 
+              <div className="flex flex-col gap-2 text-sm text-gray-500">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  <span>Đăng ngày: {formatDate(product.createdAt)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <TimerReset className="h-4 w-4" />
+                  <span>Cập nhật: {formatDate(product.updatedAt)}</span>
+                </div>
+              </div>
               {/* Action Buttons */}
               {product.quantity > 0 ? (
-                <div className="flex flex-col space-y-3 mb-6">
+                <div className="flex flex-col space-y-3 mt-5">
                   <button
                     onClick={() => handleCheckout(quantity)}
                     className="bg-gradient-to-r from-red-600 to-red-700 text-white py-3 px-4 rounded-lg font-bold text-base flex items-center justify-center shadow-md hover:shadow-lg transition-all duration-300 hover:from-red-700 hover:to-red-800"
@@ -309,17 +310,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                 </div>
               )}
 
-              {/* Product Meta Information */}
-              <div className="flex flex-col gap-2 text-sm text-gray-500">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>Đăng ngày: {formatDate(product.createdAt)}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <TimerReset className="h-4 w-4" />
-                  <span>Cập nhật: {formatDate(product.updatedAt)}</span>
-                </div>
-              </div>
             </div>
 
             {/* Technical Specifications - Right Column */}
