@@ -1,42 +1,39 @@
 'use client'
 
-import { IFilterOptions, IProductDetails } from '@/types'
-import React, { useState, useEffect } from 'react'
+import type { IFilterOptions, IProductDetails } from '@/types'
+import React, { useState } from 'react'
 import CategoryFilter from '../categories/category-filter'
 import ProductCard from './product-card'
-import { getProductsByCategory } from '@/actions/products.action'
+import { getProductsByCategoryAndSubcategory } from '@/actions/products.action'
 
 interface ProductFilterProps {
   initialProducts: IProductDetails[]
   total: number
   categorySlug: string
+  subcategorySlug?: string
 }
 
-const ProductFilter: React.FC<ProductFilterProps> = ({ initialProducts, total, categorySlug }) => {
+const ProductFilter = ({ initialProducts, total, categorySlug, subcategorySlug }: ProductFilterProps) => {
   const [products, setProducts] = useState<IProductDetails[]>(initialProducts)
   const [filteredProducts, setFilteredProducts] = useState<IProductDetails[]>(initialProducts)
   const [currentPage, setCurrentPage] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
-  const itemsPerPage = 20
+  const itemsPerPage = 30
   const [filters, setFilters] = useState<IFilterOptions | null>(null)
 
-  useEffect(() => {
-    setFilteredProducts(products)
-  }, [products])
+  const applyFilters = (productsToFilter: IProductDetails[], filterOptions: IFilterOptions | null) => {
+    if (!filterOptions) return productsToFilter
 
-  const handleFilterChange = async (newFilters: IFilterOptions) => {
-    setFilters(newFilters) 
+    let filtered = [...productsToFilter]
 
-    let filtered = [...products]
-
-    if (newFilters.price.min) {
-      filtered = filtered.filter(product => product.price >= parseInt(newFilters.price.min))
+    if (filterOptions.price.min) {
+      filtered = filtered.filter(product => product.price >= parseInt(filterOptions.price.min))
     }
-    if (newFilters.price.max) {
-      filtered = filtered.filter(product => product.price <= parseInt(newFilters.price.max))
+    if (filterOptions.price.max) {
+      filtered = filtered.filter(product => product.price <= parseInt(filterOptions.price.max))
     }
 
-    switch (newFilters.sortBy) {
+    switch (filterOptions.sortBy) {
       case 'newest':
         filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         break
@@ -51,11 +48,12 @@ const ProductFilter: React.FC<ProductFilterProps> = ({ initialProducts, total, c
         break
     }
 
-    setFilteredProducts(filtered)
+    return filtered
+  }
 
-    if (filtered.length < itemsPerPage && products.length < total) {
-      await loadMoreProducts()
-    }
+  const handleFilterChange = (newFilters: IFilterOptions) => {
+    setFilters(newFilters)
+    setFilteredProducts(applyFilters(products, newFilters))
   }
 
   const loadMoreProducts = async () => {
@@ -63,16 +61,18 @@ const ProductFilter: React.FC<ProductFilterProps> = ({ initialProducts, total, c
     setIsLoading(true)
 
     const nextPage = currentPage + 1
-    const { products: newProducts } = await getProductsByCategory(categorySlug, nextPage, itemsPerPage)
+    const { products: newProducts } = await getProductsByCategoryAndSubcategory(categorySlug, subcategorySlug, nextPage, itemsPerPage)
 
     const updatedProducts = [...products, ...newProducts]
     setProducts(updatedProducts)
+
+    const updatedFilteredProducts = filters
+      ? [...filteredProducts, ...applyFilters(newProducts, filters)]
+      : updatedProducts
+
+    setFilteredProducts(updatedFilteredProducts)
     setCurrentPage(nextPage)
     setIsLoading(false)
-
-    if (filters) {
-      handleFilterChange(filters)
-    }
   }
 
   return (
@@ -95,16 +95,15 @@ const ProductFilter: React.FC<ProductFilterProps> = ({ initialProducts, total, c
 
       {products.length < total && (
         <div className="mt-6 text-center">
-        <button
-          onClick={loadMoreProducts}
-          disabled={isLoading}
-          className={`px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ${
-            isLoading ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
-        >
-          {isLoading ? 'Đang tải...' : 'Tải thêm sản phẩm'}
-        </button>
-      </div>
+          <button
+            onClick={loadMoreProducts}
+            disabled={isLoading}
+            className={`px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
+          >
+            {isLoading ? 'Đang tải...' : 'Tải thêm sản phẩm'}
+          </button>
+        </div>
       )}
     </div>
   )
