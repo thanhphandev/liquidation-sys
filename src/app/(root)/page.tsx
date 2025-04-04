@@ -9,19 +9,21 @@ import type { Metadata } from 'next'
 
 export const revalidate = 30
 
-export const metadata: Metadata = {
-  title: 'Trang Chủ Mua Sắm Đồ Thanh Lý Giá Rẻ Chất Lượng Cao',
-  description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán đồ thanh lý với giá tốt nhất thị trường, đa dạng sản phẩm từ điện tử, nội thất đến thời trang.',
-  keywords: 'đồ thanh lý, thanh lý giá rẻ, mua đồ thanh lý, bán đồ thanh lý, đồ cũ giá rẻ, thanh lý hàng tồn kho, đồ thanh lý chất lượng cao',
+export const metadata: Metadata = { 
+  title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+  description: 'Mua đồ thanh lý giá rẻ, hàng chất lượng cao, đa dạng từ điện tử, nội thất đến thời trang. Thanh lý hàng tồn kho, giá tốt nhất, uy tín, giao nhanh!',
+  keywords: 'đồ thanh lý, thanh lý giá rẻ, mua đồ thanh lý, bán đồ thanh lý, đồ cũ giá rẻ, thanh lý hàng tồn kho, đồ thanh lý chất lượng cao, đồ cũ giá tốt, hàng thanh lý, mua hàng thanh lý, bán hàng thanh lý',
   openGraph: {
-    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
-    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Mua bán với giá tốt nhất thị trường, đa dạng sản phẩm.',
+    title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Đa dạng sản phẩm, giá tốt nhất thị trường.',
+    url: 'https://thanhlylongxuyen.com',
+    siteName: 'Thanh Lý Long Xuyên',
     images: [
       {
         url: '/banner.png',
         width: 1200,
         height: 630,
-        alt: 'Đồ Thanh Lý Giá Rẻ',
+        alt: 'Mua Đồ Thanh Lý Giá Rẻ',
       }
     ],
     type: 'website',
@@ -36,8 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Đồ Thanh Lý Giá Rẻ | Mua Sắm Đồ Thanh Lý Chất Lượng Cao',
-    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng.',
+    site: '@thanhlylongxuyen',
+    title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+    description: 'Mua đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Giá tốt, uy tín, giao nhanh!',
     images: ['/banner.png'],
   },
 }
