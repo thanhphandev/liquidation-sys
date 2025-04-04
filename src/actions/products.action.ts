@@ -375,3 +375,28 @@ export const searchProducts = async (query: string) => {
     return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
 }
 
+export const changeQuantityProduct = async (productId: string, quantity: number) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: "Invalid product ID." };
+        }
+
+        await connectDb();
+
+        const product = await Product.findByIdAndUpdate(
+            productId,
+            { quantity },
+            { new: true }
+        ).lean();
+
+        if (!product) {
+            return { success: false, message: "Product not found." };
+        }
+        revalidatePath('/admin/products/list');
+        return { success: true, data: JSON.parse(JSON.stringify(product)) as ProductType };
+    } catch (error) {
+        console.error(error);
+        return { success: false, message: "Failed to update product quantity." };
+    }
+}
+

@@ -1,21 +1,36 @@
-import { getAllWithdrawalRequests } from '@/actions/collaborator.action';
-import WithdrawalsList from '@/components/collaborators/withdrawals/withdrawals-list';
-import type { Metadata } from 'next';
-import React from 'react'
+'use client'
 
-export const metadata: Metadata = {
-    title: 'Danh sách yêu cầu rút tiền',
-    description: 'Danh sách yêu cầu rút tiền của các cộng tác viên',
-}
+import React, { useEffect, useState } from 'react'
+import { getAllWithdrawalRequests } from '@/actions/collaborator.action'
+import WithdrawalsList from '@/components/collaborators/withdrawals/withdrawals-list'
+import type { IWithdrawalRequestDetails } from '@/types'
+import Loading from '@/components/widgets/loading'
+const Page = () => {
+  const [withdrawals, setWithdrawals] = useState<IWithdrawalRequestDetails[]>([])
+  const [loading, setLoading] = useState(true)
 
+  useEffect(() => {
+    const fetchWithdrawals = async () => {
+      try {
+        const result = await getAllWithdrawalRequests()
+        setWithdrawals(result || [])
+      } catch (error) {
+        console.error('Lỗi khi tải danh sách rút tiền:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-const Page = async () => {
-    const withdrawalsHistory = await getAllWithdrawalRequests();
-    return (
-        <div>
-            <WithdrawalsList data={withdrawalsHistory} />
-        </div>
-    )
+    fetchWithdrawals()
+  }, [])
+
+  if (loading) return <Loading />
+
+  return (
+    <div>
+      <WithdrawalsList data={withdrawals} />
+    </div>
+  )
 }
 
 export default Page

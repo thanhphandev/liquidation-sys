@@ -10,14 +10,17 @@ export async function middleware(req: NextRequest) {
     const protectedPaths = ['/admin', '/affiliate', '/auth'];
     const authPaths = ['/auth'];
 
+    if (!protectedPaths.some(path => pathname.startsWith(path))) {
+        return NextResponse.next();
+    }
 
     if (protectedPaths.some((path) => pathname.startsWith(path))) {
 
-        if(pathname === "/admin") {
+        if (pathname === "/admin") {
             return NextResponse.redirect(new URL('/admin/dashboard', req.url));
         }
 
-        if(pathname === "/affiliate") {
+        if (pathname === "/affiliate") {
             return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
         }
 
@@ -41,7 +44,7 @@ export async function middleware(req: NextRequest) {
                 return NextResponse.redirect(new URL('/admin/dashboard', req.url));
             }
         } else {
-            if(!authPaths.some(path => pathname.startsWith(path))) {
+            if (!authPaths.some(path => pathname.startsWith(path))) {
                 return NextResponse.redirect(new URL('/auth/sign-in', req.url));
             }
         }

@@ -143,7 +143,7 @@ export const LiquidationProductInputSchema = z.object({
     description: z.string().optional(),
     price: z.number().optional(),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }).optional(),
-    media: z.string().array().min(1, { message: 'Vui lòng tải lên ít nhất 1 hình ảnh.' }),
+    media: z.string().array().min(2, { message: 'Vui lòng tải lên ít nhất 2 hình ảnh.' }),
     dimensions: z.string().optional(),
     color: z.string().optional(),
     origin: z.string().optional(),
