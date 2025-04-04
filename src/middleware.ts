@@ -10,10 +10,6 @@ export async function middleware(req: NextRequest) {
     const protectedPaths = ['/admin', '/affiliate', '/auth'];
     const authPaths = ['/auth'];
 
-    if (!protectedPaths.some(path => pathname.startsWith(path))) {
-        return NextResponse.next();
-    }
-
     if (protectedPaths.some((path) => pathname.startsWith(path))) {
 
         if (pathname === "/admin") {
