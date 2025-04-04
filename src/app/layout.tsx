@@ -1,10 +1,59 @@
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
 import { Suspense } from "react";
+import Loading from "@/components/widgets/loading";
+import type { Metadata } from 'next'
 
+export const metadata: Metadata = {
+  title: {
+    default: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Uy Tín, Giá Rẻ",
+    template: "%s | Thanh Lý Long Xuyên",
+  },
+  description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
+  keywords: [
+    "thanh lý Long Xuyên",
+    "hàng thanh lý giá rẻ",
+    "mua bán đồ thanh lý",
+    "thanh lý trọn gói Long Xuyên",
+    "thanh lý nội thất Long Xuyên",
+    "hàng cũ Long Xuyên",
+    "đồ điện máy thanh lý",
+    "dịch vụ thanh lý Long Xuyên",
+    "mua bán đồ cũ Long Xuyên",
+    "thanh lý quán ăn, nhà hàng",
+  ],
+  openGraph: {
+    title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng Giá Rẻ",
+    description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
+    url: "https://thanhlylongxuyen.com",
+    type: "website",
+    images: [
+      {
+        url: "/banner.png",
+        width: 1200,
+        height: 630,
+        alt: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng",
+      }
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@thanhlylongxuyen",
+    title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Giá Rẻ",
+    description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
+    images: ["/banner.png"],
+  },
+  icons: {
+    icon: ['/favicon.ico'],
+    shortcut: ["/apple-touch-icon.png"],
+    apple: ["/apple-touch-icon.png"],
+  }
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,42 +64,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-export const metadata: Metadata = {
-  title: {
-    default: "Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy, Quần Áo Giá Rẻ",
-    template: "%s | Thanh Lý Long Xuyên",
-  },
-  description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
-  icons: {
-    icon: "/logo.png",
-  },
-  openGraph: {
-    title: "%s | Nội Thất, Điện Máy Giá Rẻ",
-    description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
-    url: "https://thanhlylongxuyen.com",
-    siteName: "Mua Bán Đồ Thanh Lý",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Mua Bán Đồ Thanh Lý Long Xuyên",
-      },
-    ],
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mua Bán Đồ Thanh Lý Long Xuyên | Nội Thất, Điện Máy Giá Rẻ",
-    description: "Mua bán đồ thanh lý Long Xuyên – Nội thất, điện máy, đồ gia dụng giá tốt. Giao hàng nhanh, hỗ trợ tận tình. Xem ngay các sản phẩm ưu đãi!",
-    images: ["/og-image.jpg"],
-  },
-  alternates: {
-    canonical: "https://thanhlylongxuyen.com",
-  },
-};
-
 
 
 export default function RootLayout({
@@ -63,7 +76,7 @@ export default function RootLayout({
       <body
         className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
       >
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<Loading />}>
           <AppProvider>
             {children}
           </AppProvider>

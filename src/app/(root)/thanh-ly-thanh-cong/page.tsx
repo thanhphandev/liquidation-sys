@@ -34,9 +34,9 @@ const OrderConfirmation = () => {
               Chúng tôi sẽ sớm liên hệ để xác nhận đơn thanh lý và hỗ trợ bạn trong quá trình mua sắm.
               Nếu cần thêm thông tin, vui lòng liên hệ với đội ngũ chăm sóc khách hàng của chúng tôi.
             </p>
-            <p className="text-gray-600">
-              <span className="font-medium">Hotline:</span> {formatPhoneNumber(settings?.contactPhone || "0357631034")}
-            </p>
+            {settings?.contactPhone && <p className="text-gray-600">
+              <span className="font-medium">Hotline:</span> {formatPhoneNumber(settings?.contactPhone || "")}
+            </p>}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

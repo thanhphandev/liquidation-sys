@@ -8,6 +8,7 @@ const CommissionHistorySchema = new Schema<CommissionHistoryType>({
     commissionAmount: { type: Number, required: true },
     commissionRate: { type: Number, required: true },
     customerName: { type: String, required: true },
+    note: { type: String },
     createdAt: { type: Date, default: Date.now }
 });
 

@@ -3,8 +3,17 @@ import FAQList from "@/components/business-info/faq";
 import { ContactButtons } from "@/components/business-info/contact-link";
 
 export const metadata: Metadata = {
-    title: 'Câu hỏi thường gặp',
-    description: 'Các câu hỏi thường gặp về sản phẩm và dịch vụ của chúng tôi',
+    title: 'Câu hỏi thường gặp khi mua hàng tại Thanh Lý Long Xuyên',
+    description: 'Các câu hỏi thường gặp về sản phẩm và dịch vụ của Thanh Lý Long Xuyên.',
+    keywords: [
+        'thanh lý Long Xuyên',
+        'câu hỏi thường gặp',
+        'thanh lý nội thất',
+        'thanh lý điện máy',
+        'dịch vụ thanh lý',
+        'hỗ trợ khách hàng',
+        'liên hệ với chúng tôi',
+    ],
 }
 
 export const revalidate = 86400; // 24 hours

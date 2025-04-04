@@ -3,7 +3,6 @@ import { getOrderById } from '@/actions/order.action'
 import OrderDetails from '@/components/orders/order-view/order-details';
 import { notFound } from 'next/navigation';
 
-export const dynamic = 'force-dynamic'
 
 const page = async ({ params }: { params: Promise<{ id: string }> }) => {
     const id = (await params).id;

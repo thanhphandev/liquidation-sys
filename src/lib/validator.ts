@@ -26,7 +26,7 @@ export const ProductInputSchema = z.object({
     price: z.number(),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array().min(1, { message: 'Vui lòng tải lên ít nhất 1 hình ảnh.' }),
-    category: z.string({ required_error: 'Danh mục không được để trống.' }).array(),
+    category: z.string().array().min(1, { message: 'Vui lòng chọn ít nhất 1 danh mục.' }),
     subcategory: z.string({ required_error: 'Danh mục không được để trống.' }).nullish(),
     priority: z.boolean(),
     dimensions: z.string(),
@@ -52,7 +52,7 @@ export const SignUpSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
     phone: PhoneSchema,
     name: z.string().min(3, { message: 'Tên phải có ít nhất 3 ký tự.' }),
-    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }).optional(),
+    otp: z.string().length(6, { message: "Mã OTP phải có 6 chữ số." }),
     confirmPassword: z.string(),
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Nhập lại mật khẩu chưa chính xác",

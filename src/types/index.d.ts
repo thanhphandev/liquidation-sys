@@ -48,7 +48,6 @@ export type IUserInput = z.infer<typeof UserInputSchema>;
 
 export type IUser = IUserInput & {
     _id: string;
-    isBanned: boolean;
 };
 
 export type IUserUpdate = z.infer<typeof UserUpdateSchema>;
@@ -107,6 +106,7 @@ export interface CommissionHistoryType {
     commissionAmount: number;
     commissionRate: number;
     customerName: string;
+    note?: string;
     createdAt: Date;
 }
 
@@ -117,7 +117,6 @@ export type ICollaboratorDetails = {
         email: string;
         name: string;
         phone: string;
-        isBanned: boolean;
     };
     referralCode: string;
     commissionRate: number;

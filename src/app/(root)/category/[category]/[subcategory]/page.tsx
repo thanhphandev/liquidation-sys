@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     const { subcategory, category } = await getProductsBySubcategory(subcategorySlug, 1, 1);
     
     return {
-        title: `${subcategory} - ${category} | Thanh Lý Long Xuyên`,
+        title: `${subcategory} - ${category}`,
         description: `Mua bán thanh lý ${subcategory} thuộc danh mục ${category} giá tốt nhất tại Thanh Lý Long Xuyên.`,
         keywords: [`${subcategory} thanh lý`, `${category} giá rẻ`, `mua bán ${subcategory}`],
         openGraph: {
@@ -50,20 +50,21 @@ const SubcategoryPage = async ({ params }: { params: Promise<{ category: string,
     const categorySlug = paramsData.category;
     const subcategorySlug = paramsData.subcategory;
     
-    const { products, total, subcategory, category } = await getProductsBySubcategory(subcategorySlug, 1, 20);
+    const { products, total, category, subcategory } = await getProductsBySubcategory(subcategorySlug, 1, 30);
+    
     return (
         <div className='container py-4'>
             <nav className="p-4 text-sm">
                 <ol className="flex items-center space-x-1">
                     <li><Link href="/" className="text-gray-500 font-bold hover:text-primary">Trang chủ</Link></li>
                     <li><span className="text-gray-400 mx-1">/</span></li>
-                    <li><Link href={`/category/${categorySlug}`}>{category}</Link></li>
+                    <li><Link href={`/category/${categorySlug}`}>{category || 'Danh mục'}</Link></li>
                     <li><span className="text-gray-400 mx-1">/</span></li>
                     <li><Link href={`/category/${categorySlug}/${subcategorySlug}`}>{subcategory}</Link></li>
                 </ol>
                 <h1 className="text-2xl font-bold my-4">{subcategory}</h1>
             </nav>
-            <ProductFilter initialProducts={products} total={total} categorySlug={categorySlug} />
+            <ProductFilter initialProducts={products} total={total} categorySlug={categorySlug} subcategorySlug={subcategorySlug} />
         </div>
     )
 }

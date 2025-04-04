@@ -37,23 +37,24 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const handleShareProduct = () => {
     const shareLink = generateShareUrl(referralCode, `product/${product.slug}`);
+
     if (navigator.share) {
-      navigator.share({
-        title: product.name,
-        text: `Xem sản phẩm ${product.name} ngay!`,
-        url: shareLink
-      })
-        .then(() => toast.success('Đã chia sẻ sản phẩm!'))
-        .catch((error) => {
-          console.log(`Error sharing product: ${error}`);
-          toast.error('Bạn đã hủy chia sẻ')
-        });
+      navigator
+        .share({
+          title: product.name,
+          text: `Xem sản phẩm ${product.name} ngay!`,
+          url: shareLink,
+        })
+        .then(() => toast.success("Đã chia sẻ sản phẩm!"))
+        .catch(() => toast.error("Bạn đã hủy chia sẻ"));
     } else {
-      navigator.clipboard.writeText(shareLink)
-        .then(() => toast.success('Đã sao chép link sản phẩm!'))
-        .catch(() => toast.error('Lỗi khi sao chép link!'));
+      navigator.clipboard
+        .writeText(shareLink)
+        .then(() => toast.success("Đã sao chép link sản phẩm!"))
+        .catch(() => toast.error("Lỗi khi sao chép link!"));
     }
-  }
+  };
+
 
   const calcDiscount = () => {
     if (!product.original_price || product.original_price <= product.price) return 0;

@@ -1,26 +1,22 @@
 import { redirect } from 'next/navigation'
 import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
-import { getSession } from '@/actions/auth.action'
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
 import { Suspense } from 'react'
+import type { Metadata } from 'next'
 
-export const metadata = {
-  title: 'Rút tiền | Cộng tác viên',
+export const metadata: Metadata = {
+  title: 'Rút tiền',
   description: 'Quản lý rút tiền cho tài khoản cộng tác viên',
 }
 
-export default async function AffiliateWithdrawalsPage() {
-  const session = await getSession()
-  
-  if (!session) {
-    redirect('/login')
-  }
+export const dynamic = 'force-dynamic'
 
+export default async function AffiliateWithdrawalsPage() {
   const profile = await getCollaboratorProfile()
   
   if (!profile) {
-    redirect('/login')
+    redirect('/auth/sign-in')
   }
 
   const hasBankInfo = profile.bankInfo?.accountNumber && 

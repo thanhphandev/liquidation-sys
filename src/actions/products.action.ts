@@ -128,6 +128,78 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         return { products: [], total: 0, category: "Danh mục không tồn tại" };
     }
 };
+
+export interface ProductResponse {
+    products: IProductDetails[];
+    total: number;
+    category: string;
+    subcategory: string | null;
+}
+
+export const getProductsByCategoryAndSubcategory = async (
+    categorySlug: string,
+    subcategorySlug: string = "",
+    page: number = 1,
+    limit: number = 30
+): Promise<ProductResponse> => {
+    try {
+        await connectDb();
+
+        const category = await Category.findOne({ slug: categorySlug, has_parent: false }).lean();
+        if (!category) {
+            return {
+                products: [],
+                total: 0,
+                category: "Danh mục không tồn tại",
+                subcategory: null
+            };
+        }
+
+        const filter: { category: string; quantity: { $gt: number }; subcategory?: string } = {
+            category: category._id,
+            quantity: { $gt: 0 }
+        };
+
+        let subcategoryName: string | null = null;
+
+        if (subcategorySlug) {
+            const subcategory = await Category.findOne({ slug: subcategorySlug, has_parent: true }).lean();
+            if (subcategory) {
+                filter.subcategory = subcategory._id;
+                subcategoryName = subcategory.name;
+            }
+        }
+
+        const [products, total] = await Promise.all([
+            Product.find(filter)
+                .populate("category")
+                .populate("subcategory")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean(),
+            Product.countDocuments(filter),
+        ]);
+
+        return {
+            products: JSON.parse(JSON.stringify(products)) as IProductDetails[],
+            total,
+            category: category.name,
+            subcategory: subcategoryName
+        };
+
+    } catch (error) {
+        console.error("❌ Lỗi khi lấy sản phẩm:", error);
+        return {
+            products: [],
+            total: 0,
+            category: "Danh mục không tồn tại",
+            subcategory: null
+        };
+    }
+};
+
+
 export const getProductsByCategories = async (slug: string[], page: number = 1, limit: number = 20) => {
     try {
         await connectDb();

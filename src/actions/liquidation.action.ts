@@ -91,7 +91,7 @@ export const updateLiquidationStatus = async (id: string, updatedStatus: ILiquid
         const updatedOrder = await LiquidationCustomers
             .findByIdAndUpdate(id, { status: updatedStatus }, { new: true }).lean();
 
-        revalidatePath(`/admin/transactions/${id}`);
+        revalidatePath(`/admin/liquidations/${id}`);
         return { success: true, data: JSON.parse(JSON.stringify(updatedOrder)) as ILiquidationDetail};
     } catch (error) {
         console.error(`❌ Failed to update order status:`, error);
@@ -119,7 +119,7 @@ export const deleteLiquidation = async (liquidationId: string) => {
             return { success: false, message: "Product not found." };
         }
 
-        revalidatePath('/admin/products/list');
+        revalidatePath('/admin/liquidations');
         return { success: true, message: 'Product deleted successfully' };
     } catch (error) {
         console.log(`Failed to delete product: `, error);

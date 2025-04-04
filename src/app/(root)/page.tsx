@@ -5,8 +5,45 @@ import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
 import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
+import type { Metadata } from 'next'
 
 export const revalidate = 30
+
+export const metadata: Metadata = { 
+  title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+  description: 'Mua đồ thanh lý giá rẻ, hàng chất lượng cao, đa dạng từ điện tử, nội thất đến thời trang. Thanh lý hàng tồn kho, giá tốt nhất, uy tín, giao nhanh!',
+  keywords: 'đồ thanh lý, thanh lý giá rẻ, mua đồ thanh lý, bán đồ thanh lý, đồ cũ giá rẻ, thanh lý hàng tồn kho, đồ thanh lý chất lượng cao, đồ cũ giá tốt, hàng thanh lý, mua hàng thanh lý, bán hàng thanh lý',
+  openGraph: {
+    title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+    description: 'Chuyên cung cấp đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Đa dạng sản phẩm, giá tốt nhất thị trường.',
+    url: 'https://thanhlylongxuyen.com',
+    siteName: 'Thanh Lý Long Xuyên',
+    images: [
+      {
+        url: '/banner.png',
+        width: 1200,
+        height: 630,
+        alt: 'Mua Đồ Thanh Lý Giá Rẻ',
+      }
+    ],
+    type: 'website',
+    locale: 'vi_VN',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@thanhlylongxuyen',
+    title: 'Mua Đồ Thanh Lý Giá Rẻ | Hàng Chất Lượng Cao - Uy Tín',
+    description: 'Mua đồ thanh lý giá rẻ, hàng chất lượng cao đã qua sử dụng. Giá tốt, uy tín, giao nhanh!',
+    images: ['/banner.png'],
+  },
+}
 
 export default async function Home() {
   const priorityProducts = await getPriorityProducts();

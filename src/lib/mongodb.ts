@@ -23,7 +23,6 @@ export const connectDb = async () => {
     try {
         // Đảm bảo mongoose luôn tồn tại trước khi truy cập thuộc tính
         if (globalWithMongoose.mongoose!.conn) {
-            console.log('✅ Using existing MongoDB connection.');
             return globalWithMongoose.mongoose!.conn;
         }
 

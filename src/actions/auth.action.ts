@@ -7,6 +7,7 @@ import { encodeHexLowerCase } from "@oslojs/encoding";
 import { auth } from "@/lib/auth";
 import { headers } from 'next/headers';
 import { APIError } from "better-call";
+import { verifyOTP } from '../lib/google-2fa';
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -40,34 +41,40 @@ export async function verifyPassword(hashedPassword: string, inputPassword: stri
 }
 
 export const signUpAction = async (data: ISignUp) => {
-    try {
-        const passwordStatus = await checkBreachedPassword(data.password);
-        if (passwordStatus === "pwned") {
-            return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
-        }
-        await auth.api.signUpEmail({
-            body: {
-                name: data.name,
-                email: data.email,
-                password: data.password,
-                phone: data.phone
-            },
-        })
-
-        return {
-            success: true,
-            message: "User created successfully.",
-        };
-
-    } catch (error) {
-        console.error(`❌ Failed to create user:`, error);
-        return { success: false, message: "Failed to create user." };
+    const passwordStatus = await checkBreachedPassword(data.password);
+    if (passwordStatus === "pwned") {
+        return { success: false, error: "WEAK_PASSWORD", message: "Mật khẩu không an toàn, hãy chọn mật khẩu khác." };
     }
-}
+
+    if (!verifyOTP(data.otp)) {
+        return { success: false, error: "INVALID_OTP", message: "Mã OTP không hợp lệ." };
+    }
+
+    return auth.api.signUpEmail({
+        body: {
+            name: data.name,
+            email: data.email,
+            password: data.password,
+            phone: data.phone
+        },
+    })
+        .then(() => ({
+            success: true,
+            message: "User created successfully."
+        }))
+        .catch((err) => {
+            if (err.statusCode === 422) {
+                return { success: false, error: "USER_EXISTS", message: "Email này đã được đăng ký." };
+            }
+            return { success: false, error: "UNKNOWN_ERROR", message: "Không thể tạo tài khoản, hãy thử lại sau." };
+        });
+};
+
 
 export const loginAction = async (data: ISignIn) => {
     const { email, password } = data;
     try {
+
         await auth.api.signInEmail({
             body: {
                 email,
@@ -76,19 +83,20 @@ export const loginAction = async (data: ISignIn) => {
         });
         return {
             success: true,
-            message: "Login successful.",
+            message: "Đăng nhập thành công.",
         };
     } catch (error) {
         if (error instanceof APIError) {
             if (error.body?.code === "INVALID_EMAIL_OR_PASSWORD") {
-                return { success: false, message: "Email hoặc mật khẩu chưa đúng" };
+                return { success: false, message: "Email hoặc mật khẩu không đúng, vui lòng thử lại." };
+            }
+            if (error.body?.code === "USER_NOT_FOUND") {
+                return { success: false, message: "Không tìm thấy tài khoản với email này." };
             }
         }
-        console.error(`❌ Failed to login:`, error);
-        return { success: false, message: "Failed to login." };
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
     }
 };
-
 
 
 export const logOutAction = async () => {
@@ -127,4 +135,28 @@ export const getCurrentUser = async () => {
     }
 
     return session.user
+}
+
+export const changePassword = async ({ newPassword, currentPassword, revokeOtherSessions = true }: { newPassword: string, currentPassword: string, revokeOtherSessions?: boolean }) => {
+    try {
+
+        await auth.api.changePassword({
+            headers: await headers(),
+            body: {
+                newPassword,
+                currentPassword,
+                revokeOtherSessions
+            }
+        })
+
+        return { success: true, message: "Thay đổi mật khẩu thành công" };
+    } catch (error) {
+        if (error instanceof APIError) {
+            if (error.body?.code === "INVALID_PASSWORD") {
+                return { success: false, message: "Mật khẩu hiện tại không đúng, vui lòng thử lại." };
+            }
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
+    }
 }

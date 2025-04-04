@@ -70,14 +70,14 @@ const Header = ({ categories }: Props) => {
               alt="Logo"
               className="w-[100px] sm:w-[120px] md:w-[150px] h-auto object-contain"
             />
-            <span className="text-xs font-medium text-gray-700 hover:text-black transition">
-              Hotline: {formatPhoneNumber(settings?.contactPhone || "0357631034")}
-            </span>
+            {settings?.contactPhone && <span className="text-xs font-medium text-gray-700 hover:text-black transition">
+              Hotline: {formatPhoneNumber(settings?.contactPhone)}
+            </span>}
           </Link>
 
           {/* Desktop Navigation */}
           <nav className='hidden md:flex items-center space-x-6'>
-            {categories.map(category => (
+            {categories.slice(0, 3).map(category => (
               <div
                 key={category._id}
                 className='relative category-dropdown'
@@ -89,15 +89,16 @@ const Header = ({ categories }: Props) => {
                   <Link
                     href={`/category/${category.slug}`}
                     className={cn(
-                      'text-sm font-medium transition-colors rounded-md px-4 py-2',
+                      'text-sm font-semibold bg-amber-200 transition-colors rounded-md px-4 py-2',
                       isActivePath(category.slug ?? "")
                         ? 'text-white font-semibold bg-amber-500'
-                        : 'text-gray-700 bg-amber-100 hover:text-primary'
+                        : 'text-gray-700 hover:bg-amber-100 hover:text-primary'
                     )}
                   >
                     {category.name}
                   </Link>
-                  {category.subcategories && category.subcategories.length > 0 && (
+                  {/*
+                    category.subcategories && category.subcategories.length > 0 && (
                     <ChevronDown
                       size={16}
                       className={cn(
@@ -105,10 +106,11 @@ const Header = ({ categories }: Props) => {
                         isActivePath(category.slug ?? "") ? 'text-primary' : 'text-gray-500 group-hover:text-primary'
                       )}
                     />
-                  )}
+                  )*/}
                 </div>
 
-                {category.subcategories && category.subcategories.length > 0 && (
+                {/*
+                category.subcategories && category.subcategories.length > 0 && (
                   <div
                     className={cn(
                       'absolute top-full left-0 mt-0 bg-amber-50 rounded-md shadow-lg overflow-hidden transition-all duration-200 transform origin-top-left z-50',
@@ -132,9 +134,41 @@ const Header = ({ categories }: Props) => {
                       ))}
                     </div>
                   </div>
-                )}
+                )*/}
               </div>
             ))}
+            <div className='group relative w-max'>
+              <div
+                className='cursor-pointer flex flex-row items-center gap-1 text-sm font-semibold transition-colors rounded-md px-4 py-2 text-gray-700 hover:bg-amber-100 hover:text-primary uppercase'
+              >
+                Xem thêm
+                <ChevronDown
+                  size={16}
+                  className={
+                    'transition-colors'
+                  }
+                />
+              </div>
+              <ul className='p-0 bg-white shadow-2xl rounded-2xl hidden group-hover:flex flex-col absolute top-full left-0 z-50 w-max '>
+                {categories.slice(3).map(category => (
+                  <li
+                    key={category._id}
+                    className={cn(
+                      'text-sm font-semibold transition-colors py-3 px-4 w-full first:rounded-t-2xl last:rounded-b-2xl',
+                      isActivePath(category.slug ?? "")
+                        ? 'text-white font-semibold bg-amber-500'
+                        : 'text-gray-700 hover:bg-amber-100 hover:text-primary '
+                    )}
+                  >
+                    <Link
+                      href={`/category/${category.slug}`}
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
 
           {/* Action Buttons */}
@@ -178,80 +212,84 @@ const Header = ({ categories }: Props) => {
         </div>
 
         {/* Search Panel */}
-        {isSearchOpen && (
-          <div className="py-3">
-            <SearchBar onClose={() => setIsSearchOpen(false)} />
-          </div>
-        )}
+        {
+          isSearchOpen && (
+            <div className="py-3">
+              <SearchBar onClose={() => setIsSearchOpen(false)} />
+            </div>
+          )
+        }
 
         {/* Mobile Menu */}
-        {isMenuOpen && (
-          <nav className="md:hidden py-4 border-b border-gray-200 animate-slideDown">
-            <ul className="space-y-0">
-              {categories.map(category => (
-                <li key={category._id} className="border-b border-primary last:border-b-0 mobile-category">
-                  <div className="flex flex-col">
-                    <div className="flex items-center justify-between">
-                      <Link
-                        href={`/category/${category.slug}`}
-                        className={cn(
-                          "block px-2 py-3 transition-colors",
-                          isActivePath(category.slug ?? "")
-                            ? "text-primary font-bold"
-                            : "text-gray-700 hover:text-primary"
-                        )}
-                        onClick={() => category.subcategories?.length === 0 && setIsMenuOpen(false)}
-                      >
-                        {category.name}
-                      </Link>
-                      {category.subcategories && category.subcategories.length > 0 && (
-                        <button
-                          onClick={() => toggleSubcategory(category._id)}
+        {
+          isMenuOpen && (
+            <nav className="md:hidden py-4 border-b border-gray-200 animate-slideDown">
+              <ul className="space-y-0">
+                {categories.map(category => (
+                  <li key={category._id} className="border-b border-primary last:border-b-0 mobile-category">
+                    <div className="flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <Link
+                          href={`/category/${category.slug}`}
                           className={cn(
-                            "p-2",
-                            isActivePath(category.slug ?? "") ? "text-primary" : "text-gray-500"
+                            "block px-2 py-3 transition-colors",
+                            isActivePath(category.slug ?? "")
+                              ? "text-primary font-bold"
+                              : "text-gray-700 hover:text-primary"
                           )}
-                          aria-label={`Toggle ${category.name} subcategories`}
+                          onClick={() => category.subcategories?.length === 0 && setIsMenuOpen(false)}
                         >
-                          <ChevronDown
-                            size={18}
+                          {category.name}
+                        </Link>
+                        {category.subcategories && category.subcategories.length > 0 && (
+                          <button
+                            onClick={() => toggleSubcategory(category._id)}
                             className={cn(
-                              'transition-transform duration-200',
-                              activeCategory === category._id ? 'transform rotate-180' : ''
+                              "p-2",
+                              isActivePath(category.slug ?? "") ? "text-primary" : "text-gray-500"
                             )}
-                          />
-                        </button>
+                            aria-label={`Toggle ${category.name} subcategories`}
+                          >
+                            <ChevronDown
+                              size={18}
+                              className={cn(
+                                'transition-transform duration-200',
+                                activeCategory === category._id ? 'transform rotate-180' : ''
+                              )}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Mobile Subcategories */}
+                      {category.subcategories && category.subcategories.length > 0 && activeCategory === category._id && (
+                        <div className={cn("rounded-md my-1 py-1 px-2 ml-4 animate-fadeIn bg-white")}>
+                          {category.subcategories.map(subcat => (
+                            <Link
+                              key={subcat._id}
+                              href={`/category/${category.slug}/${subcat.slug}`}
+                              className={cn(
+                                "block px-3 py-2 text-sm transition-colors",
+                                isActivePath(category.slug ?? "", subcat.slug)
+                                  ? "text-primary font-bold"
+                                  : "text-gray-600 hover:text-black"
+                              )}
+                              onClick={() => setIsMenuOpen(false)}
+                            >
+                              {subcat.name}
+                            </Link>
+                          ))}
+                        </div>
                       )}
                     </div>
-
-                    {/* Mobile Subcategories */}
-                    {category.subcategories && category.subcategories.length > 0 && activeCategory === category._id && (
-                      <div className={cn("rounded-md my-1 py-1 px-2 ml-4 animate-fadeIn bg-white")}>
-                        {category.subcategories.map(subcat => (
-                          <Link
-                            key={subcat._id}
-                            href={`/category/${category.slug}/${subcat.slug}`}
-                            className={cn(
-                              "block px-3 py-2 text-sm transition-colors",
-                              isActivePath(category.slug ?? "", subcat.slug)
-                                ? "text-primary font-bold"
-                                : "text-gray-600 hover:text-black"
-                            )}
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            {subcat.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </div>
-    </header>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </div >
+    </header >
   );
 };
 

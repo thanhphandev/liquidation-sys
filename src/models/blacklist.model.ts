@@ -16,7 +16,7 @@ const BlacklistSchema = new Schema<BlacklistType>({
     },
     fingerprint: {
         type: String,
-        required: false,
+        required: true,
     }
 },
     {

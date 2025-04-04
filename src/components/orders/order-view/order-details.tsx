@@ -8,21 +8,14 @@ import {
     Button
 } from '@/components/ui/button'
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
-import {
     Badge,
 } from '@/components/ui/badge'
 import { Copy, Check, Truck, Calendar, MapPin, Phone, Mail, User, FileText, Fingerprint, Info } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { updateOrderStatus } from '@/actions/order.action'
 import OrderProductTable from './order-product-table'
-import ConfirmAction from '@/components/widgets/confirm-action'
 import Link from 'next/link'
+import { OrderStatusModal } from './order-status-modal'
 
 interface OrderDetailsProps {
     order: IOrderDetails
@@ -30,9 +23,9 @@ interface OrderDetailsProps {
 
 const OrderDetails = ({ order }: OrderDetailsProps) => {
     const [isCopied, setIsCopied] = useState<{ [key: string]: boolean }>({})
-    const [status, setStatus] = useState<IOrderDetails["status"]>(order.status)
     const [isUpdating, setIsUpdating] = useState(false)
-    const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+    const [showStatusModal, setShowStatusModal] = useState(false)
+    const [selectedStatus, setSelectedStatus] = useState<'completed' | 'cancelled'>('completed')
 
     const copyToClipboard = (text: string, field: string) => {
         navigator.clipboard.writeText(text)
@@ -45,23 +38,26 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
         }, 2000)
     }
 
-    const handleStatusChange = async () => {
-        if (status !== order.status) {
-            setIsUpdating(true)
-            try {
-                await updateOrderStatus(order._id, status, order)
-                toast.success(`Cập nhật đơn thành công`)
-            } catch {
-                toast.error(`Có lỗi xảy ra khi cập nhật đơn hàng`)
-                setStatus(order.status)
-            } finally {
-                setIsUpdating(false)
-            }
+    const handleStatusChange = async (status: 'completed' | 'cancelled', note: string) => {
+        setIsUpdating(true)
+        try {
+            await updateOrderStatus(order._id, status, order, note)
+            toast.success(`Cập nhật trạng thái đơn hàng thành ${status === 'completed' ? 'hoàn thành' : 'hủy'} thành công`)
+        } catch {
+            toast.error(`Có lỗi xảy ra khi cập nhật đơn hàng`)
+        } finally {
+            setIsUpdating(false)
         }
     }
 
-    const { color, text } = getStatusStyle(order.status);
+    const openStatusModal = (status: 'completed' | 'cancelled') => {
+        setSelectedStatus(status)
+        setShowStatusModal(true)
+    }
+
+    const { color, text } = getStatusStyle(order.status)
     const isFinalStatus = order.status === 'completed' || order.status === 'cancelled'
+
     return (
         <>
             <div className="space-y-6">
@@ -77,26 +73,24 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                         <h1 className="text-2xl font-bold">Order #{order.orderId}</h1>
                     </div>
 
-                    {!isFinalStatus && <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-                        <Select value={status} onValueChange={(value) => setStatus(value as IOrderDetails["status"])}>
-                            <SelectTrigger className="w-full sm:w-32">
-                                <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="pending">Đang xử lý</SelectItem>
-                                <SelectItem value="completed">Thành công</SelectItem>
-                                <SelectItem value="cancelled">Thất bại</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        <Button
-                            onClick={() => setShowConfirmDialog(true)}
-                            disabled={status === order.status || isUpdating}
-                            className="w-full sm:w-auto"
-                        >
-                            {isUpdating ? 'Đang cập nhật' : 'Cập nhật'}
-                        </Button>
-                    </div>}
+                    {!isFinalStatus && (
+                        <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                            <Button
+                                onClick={() => openStatusModal('completed')}
+                                disabled={isUpdating}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                Hoàn thành đơn hàng
+                            </Button>
+                            <Button
+                                onClick={() => openStatusModal('cancelled')}
+                                disabled={isUpdating}
+                                className="bg-rose-600 hover:bg-rose-700 text-white"
+                            >
+                                Hủy đơn hàng
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -253,19 +247,17 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                         </CardContent>
                     </Card>
 
-                    {/* Order Items */}
-                    <OrderProductTable items={order.items} totalPrice={order.totalPrice} orderId={''} orderStatus={'completed'} />
+                    <OrderProductTable order={order} />
                 </div>
             </div>
-            <ConfirmAction
-                isOpen={showConfirmDialog}
-                setIsOpen={setShowConfirmDialog}
-                title="Xác nhận cập nhật trạng thái đơn hàng"
-                description="Bạn có chắc chắn muốn cập nhật trạng thái đơn hàng này? Hành động này không thể hoàn tác."
-                actionType="confirm"
-                handleAction={handleStatusChange}
+
+            <OrderStatusModal
+                isOpen={showStatusModal}
+                onClose={() => setShowStatusModal(false)}
+                onConfirm={handleStatusChange}
+                currentStatus={order.status}
+                statusType={selectedStatus}
             />
-            
         </>
     )
 }
