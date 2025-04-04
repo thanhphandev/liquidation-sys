@@ -4,39 +4,42 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpIcon, ArrowDownIcon, Users, DollarSign, Percent } from "lucide-react";
 import { formatMoney } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getCollaboratorProfile } from "@/actions/collaborator-profile.action";
+import { ICollaboratorDetails } from "@/types";
 
-interface PerformanceSummaryProps {
-  balance: number;
-  totalReferrals: number;
-  commissionRate: number;
-  lastMonthEarnings?: number;
-}
+// interface PerformanceSummaryProps {
+//   balance: number;
+//   totalReferrals: number;
+//   commissionRate: number;
+//   lastMonthEarnings?: number;
+// }
 
-const PerformanceSummary = ({
-  balance,
-  totalReferrals,
-  commissionRate,
-  // lastMonthEarnings = 0
-}: PerformanceSummaryProps) => {
+const PerformanceSummary = () => {
 
-  const performanceCards = [
+  const { data } = useQuery({
+    queryKey: [ "collaboratorProfile" ],
+    queryFn: getCollaboratorProfile
+  })
+
+  const performanceCards = (data: ICollaboratorDetails) => [
     {
       title: "Số dư tài khoản",
-      value: formatMoney(balance),
+      value: formatMoney(data.balance),
       icon: <DollarSign className="h-4 w-4 text-blue-500" />,
       description: "Số dư hiện tại",
       trend: 0
     },
     {
       title: "Số người giới thiệu",
-      value: totalReferrals.toString(),
+      value: data.totalReferrals.toString(),
       icon: <Users className="h-4 w-4 text-green-500" />,
       description: "Số người đã sử dụng mã của bạn",
       trend: 0 
     },
     {
       title: "Tỉ lệ hoa hồng",
-      value: `${commissionRate}%`,
+      value: `${data.commissionRate}%`,
       icon: <Percent className="h-4 w-4 text-purple-500" />,
       description: "Tỉ lệ hoa hồng hiện tại của bạn",
       trend: 0
@@ -45,7 +48,8 @@ const PerformanceSummary = ({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {performanceCards.map((card, index) => (
+      { data &&
+        performanceCards(data).map((card, index) => (
         <motion.div
           key={card.title}
           initial={{ opacity: 0, translateY: 20 }}

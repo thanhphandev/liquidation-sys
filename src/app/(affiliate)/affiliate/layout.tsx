@@ -1,3 +1,4 @@
+import ReactQueryProvider from '@/components/react-query/react-query-provider';
 import AffiliateLayout from './affiliate-provider';
 import type { Metadata } from 'next';
 
@@ -11,9 +12,11 @@ export const metadata: Metadata = {
 const Layout = async ({ children }: { children: React.ReactNode }) => {
 
   return (
-    <AffiliateLayout>
-      {children}
-    </AffiliateLayout>
+    <ReactQueryProvider>
+      <AffiliateLayout>
+        {children}
+      </AffiliateLayout>
+    </ReactQueryProvider>
   );
 };
 
