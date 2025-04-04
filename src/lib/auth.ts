@@ -6,6 +6,7 @@ import { admin } from "better-auth/plugins"
 import { ac, admin as adminRole, staff, collaborator } from './permissions';
 import { env } from '@/env';
 import { resend } from './email/resend';
+import { templateResetPassword } from '@/email-templates/email-template-string';
 
 const client = await getMongoDbClient();
 
@@ -18,7 +19,7 @@ export const auth = betterAuth({
                 from: env.SENDER_EMAIL,
                 to: user.email,
                 subject: "Password Reset",
-                text: `Your Password Reset Link ${url}`,
+                html: templateResetPassword(url)
             });
             if (error) {
                 return console.error({ error });

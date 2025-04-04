@@ -158,7 +158,7 @@ export const forgetPassword = async ({ email }: { email: string }) => {
             headers: await headers(),
             body: {
                 email,
-                redirectTo: "/reset-password",
+                redirectTo: "/auth/reset-password",
             }
         })
         if(result.status) {

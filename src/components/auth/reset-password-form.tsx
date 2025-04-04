@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
-import { useSearchParams } from 'next/navigation'
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,9 +28,12 @@ const ResetPasswordSchema = z.object({
 
 type ResetPasswordFormValues = z.infer<typeof ResetPasswordSchema>;
 
-const ResetPasswordForm = () => {
+type ResetPasswordFormProps = {
+  token: string
+}
+
+const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isResetting, setIsResetting] = useState(false);
 
   const form = useForm<ResetPasswordFormValues>({
@@ -45,11 +47,6 @@ const ResetPasswordForm = () => {
   const onSubmit = async (values: ResetPasswordFormValues) => {
     try {
       setIsResetting(true);
-      const token = searchParams.get('token');
-      if (!token) {
-        toast.error("Lỗi đường dẫn không hợp lệ");
-        return;
-      }
       const result = await resetPassword({
         newPassword: values.password,
         token,
