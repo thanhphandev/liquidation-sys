@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     default: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Uy Tín, Giá Rẻ",
     template: "%s | Thanh Lý Long Xuyên",
   },
-  description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng cao với giá cạnh tranh. Dịch vụ thanh lý trọn gói uy tín, nhanh chóng.",
+  description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
   keywords: [
     "thanh lý Long Xuyên",
     "hàng thanh lý giá rẻ",
@@ -26,7 +27,8 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng Giá Rẻ",
-    description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng cao với giá cạnh tranh. Dịch vụ thanh lý trọn gói uy tín từ năm 2014.",
+    description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
     url: "https://thanhlylongxuyen.com",
     type: "website",
     images: [
@@ -42,7 +44,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@thanhlylongxuyen",
     title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Giá Rẻ",
-    description: "Chuyên mua bán hàng thanh lý Long Xuyên - Nội thất, điện máy, đồ gia dụng chất lượng. Dịch vụ thanh lý trọn gói uy tín từ 2014.",
+    description:
+    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
     images: ["/banner.png"],
   },
   icons: {
