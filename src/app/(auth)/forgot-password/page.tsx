@@ -1,7 +1,7 @@
 import ForgotPasswordForm from '@/components/auth/forgot-password-form'
 import React from 'react'
 
-const Login = async() => {
+const Page = async() => {
   return (
     <div className='flex justify-center items-center h-screen'>
        <ForgotPasswordForm />
@@ -9,4 +9,4 @@ const Login = async() => {
   )
 }
 
-export default Login
+export default Page 

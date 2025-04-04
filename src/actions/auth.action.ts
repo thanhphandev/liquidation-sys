@@ -1,6 +1,6 @@
 'use server';
 
-import { IForgotPassworForm, ISignIn, ISignUp } from "@/types";
+import { ISignIn, ISignUp } from "@/types";
 import { hash, verify } from "@node-rs/argon2";
 import { sha1 } from "@oslojs/crypto/sha1"
 import { encodeHexLowerCase } from "@oslojs/encoding";
@@ -110,16 +110,6 @@ export const logOutAction = async () => {
     }
 }
 
-export const forgotPasswordAction = async (data: IForgotPassworForm) => {
-    try {
-        return { success: true, message: "Logout successful." };
-
-    } catch (error) {
-        console.error(`❌ Failed to logout:`, error);
-        return { success: false, message: "Failed to logout." };
-    }
-}
-
 
 export const getSession = async () => {
     return await auth.api.getSession({
@@ -158,5 +148,51 @@ export const changePassword = async ({ newPassword, currentPassword, revokeOther
             return { success: false, message: "Lỗi không rõ nguyên nhân" };
         }
         return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
+    }
+}
+
+export const forgetPassword = async ({ email }: { email: string }) => {
+    try {
+
+        const result = await auth.api.forgetPassword({
+            headers: await headers(),
+            body: {
+                email,
+                redirectTo: "/reset-password",
+            }
+        })
+        if(result.status) {
+            return { success: true, message: "Đã gửi, vui lòng kiểm tra hộp thư đến" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    } catch (error) {
+        if (error instanceof APIError) {
+            console.error(error.body)
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    }
+}
+
+export const resetPassword = async ({ newPassword, token }: { newPassword: string, token: string }) => {
+    try {
+
+        const result = await auth.api.resetPassword({
+            headers: await headers(),
+            body: {
+                newPassword,
+                token
+            }
+        })
+        if(result.status) {
+            return { success: true, message: "Thay đổi mật khẩu thành công" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    } catch (error) {
+        if (error instanceof APIError) {
+            console.error(error.body)
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
     }
 }
