@@ -1,23 +1,37 @@
-import { getLiquidations } from '@/actions/liquidation.action';
-import LiquidationList from '@/components/liquidation/liquidation-list';
-import React from 'react'
-import type { Metadata } from 'next';
+'use client'
 
-export const metadata: Metadata = {
-    title: 'Danh sách thanh lý',
-    description: 'Danh sách thanh lý trong hệ thống',
+import React, { useEffect, useState } from 'react'
+import { getLiquidations } from '@/actions/liquidation.action'
+import LiquidationList from '@/components/liquidation/liquidation-list'
+import type { ILiquidationDetail  } from '@/types'
+import Loading from '@/components/widgets/loading'
+
+const Page = () => {
+  const [orders, setOrders] = useState<ILiquidationDetail []>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchLiquidations = async () => {
+      try {
+        const result = await getLiquidations()
+        setOrders(result || [])
+      } catch (error) {
+        console.error('Lỗi khi tải danh sách thanh lý:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchLiquidations()
+  }, [])
+
+  if (loading) return <Loading />
+
+  return (
+    <div>
+      <LiquidationList orders={orders} />
+    </div>
+  )
 }
 
-
-const page = async () => {
-    const order = await getLiquidations();
-
-    return (
-        <div>
-            <LiquidationList orders={order}/>
-        </div>
-    )
-}
-
-export default page
-
+export default Page

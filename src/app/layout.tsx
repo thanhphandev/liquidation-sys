@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     images: ["/banner.png"],
   },
   icons: {
-    icon: ['/favicon.ico'],
+    icon: ['/logo.png'],
     shortcut: ["/apple-touch-icon.png"],
     apple: ["/apple-touch-icon.png"],
   }

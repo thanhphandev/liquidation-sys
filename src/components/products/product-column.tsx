@@ -10,12 +10,13 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import toast from "react-hot-toast";
 import { ICategoryInput, IProductDetails } from "@/types";
 import Link from "next/link";
+import Image from "next/image";
 
 export const ProductColumn = (
-  handleDelete: (product: IProductDetails) => void
+  handleDelete: (product: IProductDetails) => void,
+  handleChangeQuantity: (product: IProductDetails) => void,
 ): ColumnDef<IProductDetails>[] => [
     {
       id: "select",
@@ -38,6 +39,29 @@ export const ProductColumn = (
       ),
       enableSorting: false,
       enableHiding: false,
+    },
+    {
+      accessorKey: "media",
+      header: "Ảnh",
+      cell: ({ row }) => {
+        const media = row.getValue("media") as string[];
+        return (
+          <div className="flex items-center gap-2">
+            {media.length > 0 ? (
+              <Image
+                src={media[0]}
+                alt="Product"
+                className="w-10 h-10 object-cover rounded-md"
+                width={40}
+                height={40}
+                priority
+              />
+            ) : (
+              <div className="w-10 h-10 bg-gray-200 rounded-md" />
+            )}
+          </div>
+        );
+      },
     },
     {
       accessorKey: "name",
@@ -115,19 +139,9 @@ export const ProductColumn = (
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => {
-                toast.success("Đã Copy ID Sản Phẩm");
-                navigator.clipboard.writeText(product._id)
-              }}>
-                Copy ID
+              <DropdownMenuItem onClick={() => handleChangeQuantity(product)}>
+                 Cập nhật số lượng
               </DropdownMenuItem>
-              {/*
-              <DropdownMenuItem>
-                <Link href={`/admin/products/${product._id}/detail`}>
-                  Xem chi tiết
-                </Link>
-              </DropdownMenuItem>
-              */}
               <DropdownMenuItem>
                 <Link href={`/admin/products/${product._id}/edit`}>
                   Chỉnh sửa

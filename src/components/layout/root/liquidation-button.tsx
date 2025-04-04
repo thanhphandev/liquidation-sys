@@ -22,53 +22,53 @@ const FloatingActions = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleOptionClick = (path: string) => {
+    router.push(path);
+    setShowOptions(false);
+  };
+
   return (
-    <div className="fixed bottom-8 right-8 flex flex-col items-end space-y-2 z-50">
-      {/* Các nút dịch vụ thanh lý */}
+    <div className="fixed bottom-6 right-4 sm:bottom-8 sm:right-8 flex flex-col items-end space-y-3 z-50">
       {showOptions && (
         <div className="flex flex-col items-end space-y-2 animate-fadeIn">
           <button
-            onClick={() => {
-              router.push("/thanh-ly-san-pham")
-              setShowOptions(false)
-            }}
-            className="bg-amber-200 text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
+            onClick={() => handleOptionClick("/thanh-ly-san-pham")}
+            className="bg-gradient-to-r from-indigo-100 to-indigo-200 text-gray-800 px-4 py-3 rounded-lg flex items-center justify-center sm:justify-start shadow-md hover:from-indigo-200 hover:to-indigo-300 transition-all duration-300 w-full sm:w-auto min-w-48"
           >
-            <ShoppingBag className="w-5 h-5" />
-            <span>Thanh lý sản phẩm</span>
+            <ShoppingBag className="w-5 h-5 flex-shrink-0 text-indigo-700" />
+            <span className="ml-2 text-sm font-medium whitespace-nowrap">Thanh lý sản phẩm</span>
           </button>
           <button
-            onClick={() => {
-              router.push("/thanh-ly-tron-goi")
-              setShowOptions(false)
-            }}
-            className="bg-amber-200 text-gray-800 p-3 rounded-lg flex items-center space-x-2 hover:bg-gray-100 transition-all duration-300 shadow-md"
+            onClick={() => handleOptionClick("/thanh-ly-tron-goi")}
+            className="bg-gradient-to-r from-indigo-100 to-indigo-200 text-gray-800 px-4 py-3 rounded-lg flex items-center justify-center sm:justify-start shadow-md hover:from-indigo-200 hover:to-indigo-300 transition-all duration-300 w-full sm:w-auto min-w-48"
           >
-            <Package className="w-5 h-5" />
-            <span>Thanh lý trọn gói</span>
+            <Package className="w-5 h-5 flex-shrink-0 text-indigo-700" />
+            <span className="ml-2 text-sm font-medium whitespace-nowrap">Thanh lý trọn gói</span>
           </button>
         </div>
       )}
 
-      {/* Nút mở menu dịch vụ + Nút cuộn lên trên */}
+      {/* Main buttons row */}
       <div className="flex space-x-2">
-        {/* Nút dịch vụ thanh lý */}
+        {/* Main service button - always visible */}
         <button
           onClick={() => setShowOptions(!showOptions)}
-          className="bg-amber-500 text-white px-4 py-3 rounded-full shadow-lg hover:bg-amber-600 transition-all duration-300 hover:shadow-xl hover:scale-105 flex items-center gap-2"
+          className={`bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-2 ${
+            showOptions ? "ring-4 ring-indigo-300 ring-opacity-50" : ""
+          }`}
         >
-          <Package2 className="w-6 h-6" />
-          <span className="hidden sm:inline text-base font-medium">Dịch vụ thanh lý</span>
+          <Package2 className="w-5 h-5 flex-shrink-0" />
+          <span className="text-sm font-medium whitespace-nowrap">Cần Thanh Lý</span>
         </button>
 
-        {/* Nút cuộn lên đầu trang (hiện khi cuộn xuống) */}
+        {/* Scroll to top button - visible after scrolling */}
         {showScrollButton && (
           <button
             onClick={scrollToTop}
-            className="bg-amber-500 text-white p-3 rounded-full shadow-lg hover:bg-amber-600 transition-all duration-300 hover:shadow-xl hover:scale-105"
+            className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300"
             aria-label="Return to top"
           >
-            <ArrowUp className="w-6 h-6" />
+            <ArrowUp className="w-5 h-5" />
           </button>
         )}
       </div>

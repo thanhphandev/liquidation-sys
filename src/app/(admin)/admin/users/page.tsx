@@ -1,22 +1,35 @@
-import { getAllUsers } from "@/actions/user.action";
-import UserList from "@/components/users/UserList";
-import { IUserWithRole } from "@/types";
-import type { Metadata } from "next";
+'use client'
 
-export const metadata: Metadata = {
-  title: 'Danh sách người dùng',
-  description: 'Danh sách người dùng trong hệ thống',
-}
+import { useEffect, useState } from 'react'
+import { getAllUsers } from '@/actions/user.action'
+import UserList from '@/components/users/UserList'
+import type { IUserWithRole } from '@/types'
+import Loading from '@/components/widgets/loading'
 
-export const dynamic = "force-dynamic"
+export default function Page() {
+  const [users, setUsers] = useState<IUserWithRole[]>([])
+  const [loading, setLoading] = useState(true)
 
-export default async function Page() {
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const result = await getAllUsers()
+        setUsers(result || [])
+      } catch (error) {
+        console.error('Error fetching users:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-  const result = await getAllUsers();
+    fetchUsers()
+  }, [])
+
+  if (loading) return <div><Loading /></div>
 
   return (
     <div className="container mx-auto py-10">
-      <UserList data={result as IUserWithRole[] || []} />
+      <UserList data={users} />
     </div>
   )
 }

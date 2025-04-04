@@ -36,6 +36,7 @@ import { IProductDetails } from '@/types';
 import { deleteProduct } from '@/actions/products.action';
 import toast from 'react-hot-toast';
 import ConfirmAction from '../widgets/confirm-action';
+import ChangeQuantityModal from './change-quantity-modal';
 
 interface ProductTableProps {
   data: IProductDetails[],
@@ -47,6 +48,16 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     isOpen: boolean,
     selectedProduct: IProductDetails | null
   }>({
+    isOpen: false,
+    selectedProduct: null
+  });
+
+  const [changeModal, setChangeModal] = useState<
+    {
+      isOpen: boolean,
+      selectedProduct: IProductDetails | null
+    }
+  >({
     isOpen: false,
     selectedProduct: null
   });
@@ -65,8 +76,22 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     });
   };
 
+  const handleChangeQuantity = async (product: IProductDetails) => {
+    setChangeModal({
+      isOpen: true,
+      selectedProduct: product
+    });
+  }
+
   const setIsOpen = (isOpen: boolean) => {
     setModal((modal) => ({
+      ...modal,
+      isOpen: isOpen
+    }))
+  }
+
+  const setIsChangeModalOpen = (isOpen: boolean) => {
+    setChangeModal((modal) => ({
       ...modal,
       isOpen: isOpen
     }))
@@ -95,7 +120,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
 
   const table = useReactTable({
     data,
-    columns: ProductColumn(handleDelete),
+    columns: ProductColumn(handleDelete, handleChangeQuantity),
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
@@ -279,6 +304,11 @@ export function ProductTable({ data, categories }: ProductTableProps) {
         handleAction={confirmDelete}
       />
 
+      <ChangeQuantityModal
+        isOpen={changeModal.isOpen}
+        setIsOpen={setIsChangeModalOpen}
+        product={changeModal.selectedProduct}
+      />
     </>
   )
 }

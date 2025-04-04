@@ -1,20 +1,36 @@
+'use client'
+
 import { getOrders } from '@/actions/order.action'
-import OrderList from '@/components/orders/order-manager/order-list';
-import React from 'react'
-import type { Metadata } from 'next';
+import { IOrderDetails } from '@/types'
+import OrderList from '@/components/orders/order-manager/order-list'
+import React, { useEffect, useState } from 'react'
+import Loading from '@/components/widgets/loading'
 
-export const metadata: Metadata = {
-    title: 'Danh sách đơn hàng',
-    description: 'Danh sách đơn hàng trong hệ thống',
+const OrderPage = () => {
+  const [orders, setOrders] = useState<IOrderDetails[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const data = await getOrders()
+        setOrders(data)
+      } catch (error) {
+        console.error('Error fetching orders:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchOrders()
+  }, [])
+
+  if (loading) return <div> <Loading /> </div>
+
+  return (
+    <div>
+      <OrderList orders={orders} />
+    </div>
+  )
 }
 
-const page = async () => {
-    const order = await getOrders();
-    return (
-        <div>
-            <OrderList  orders={order}/>
-        </div>
-    )
-}
-
-export default page
+export default OrderPage
