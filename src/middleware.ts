@@ -19,18 +19,22 @@ export async function middleware(req: NextRequest) {
         const session = req.cookies.get("better-auth.session_data")?.value
 
         if (session) {
-            const data = JSON.parse(atob(session)) as SessionDataCookie;
+            try {
+                const data = JSON.parse(atob(session)) as SessionDataCookie;
+                if ((pathname.startsWith("/admin") ||
+                    authPaths.some(path => pathname.startsWith(path)))
+                    && data.session.user.role === "collaborator") {
+                    return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
+                }
 
-            if ((pathname.startsWith("/admin") ||
-                authPaths.some(path => pathname.startsWith(path)))
-                && data.session.user.role === "collaborator") {
-                return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
-            }
-
-            if ((pathname.startsWith("/affiliate") ||
-                authPaths.some(path => pathname.startsWith(path)))
-                && (data.session.user.role === "admin" || data.session.user.role === "staff")) {
-                return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+                if ((pathname.startsWith("/affiliate") ||
+                    authPaths.some(path => pathname.startsWith(path)))
+                    && (data.session.user.role === "admin" || data.session.user.role === "staff")) {
+                    return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+                }
+            } catch {
+                console.error("[Middleware Error] Fail to parse cookies")
+                return NextResponse.redirect(new URL('/', req.url));
             }
         } else {
             if (!authPaths.some(path => pathname.startsWith(path))) {
