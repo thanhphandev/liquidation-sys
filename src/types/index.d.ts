@@ -215,7 +215,7 @@ export type SessionPayload = {
 }
 
 
-export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> 
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema>
 export type ILiquidationDetail = ILiquidationInfo & {
     _id: string;
     liquidationId: string,
@@ -224,3 +224,31 @@ export type ILiquidationDetail = ILiquidationInfo & {
     fingerprint: string;
 } & IDate;
 
+
+
+type SessionDataCookie = {
+    session: {
+        session: {
+            id: string,
+            expiresAt: string,
+            token: string,
+            createdAt: string,
+            updatedAt: string,
+            ipAddress: string,
+            userAgent: string,
+            userId: string
+        },
+        user: {
+            id: string
+            name: string,
+            email: string,
+            emailVerified: boolean,
+            createdAt: string,
+            updatedAt: string,
+            role: string,
+            phone: string
+        }
+    },
+    expiresAt: number,
+    signature: string
+}
