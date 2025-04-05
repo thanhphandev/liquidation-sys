@@ -4,6 +4,9 @@ import { nextCookies } from 'better-auth/next-js'
 import { getMongoDbClient } from './mongodb';
 import { admin } from "better-auth/plugins"
 import { ac, admin as adminRole, staff, collaborator } from './permissions';
+import { env } from '@/env';
+import { resend } from './email/resend';
+import { templateResetPassword } from '@/email-templates/email-template-string';
 
 const client = await getMongoDbClient();
 
@@ -11,13 +14,24 @@ export const auth = betterAuth({
     database: mongodbAdapter(client.db()),
     emailAndPassword: {
         enabled: true,
+        sendResetPassword: async ({ user, url }) => {
+            const { error } = await resend.emails.send({
+                from: env.SENDER_EMAIL,
+                to: user.email,
+                subject: "Password Reset",
+                html: templateResetPassword(url)
+            });
+            if (error) {
+                return console.error({ error });
+            }
+        }
     },
     user: {
         additionalFields: {
             phone: {
                 type: "string",
                 required: false,
-                input: true 
+                input: true
             }
         }
     },

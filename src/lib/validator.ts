@@ -43,6 +43,10 @@ export const SignInSchema = z.object({
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
 })
 
+export const ForgotPasswordSchema = z.object({
+    email: Email,
+})
+
 export const SignUpSchema = z.object({
     email: Email,
     password: z.string().min(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự.' }),
