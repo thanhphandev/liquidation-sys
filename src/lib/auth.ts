@@ -16,7 +16,7 @@ export const auth = betterAuth({
         enabled: true,
         sendResetPassword: async ({ user, url }) => {
             const { error } = await resend.emails.send({
-                from: env.SENDER_EMAIL,
+                from: `Thanh Lý Long Xuyên <${env.SENDER_EMAIL}>`,
                 to: user.email,
                 subject: "Password Reset",
                 html: templateResetPassword(url)

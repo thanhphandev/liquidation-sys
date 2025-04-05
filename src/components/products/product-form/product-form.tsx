@@ -56,16 +56,25 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
   const onSubmit = async (data: IProductInput) => {
     try {
+      // Validate slug: chỉ chấp nhận chữ thường, số và dấu gạch ngang
+      const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+      if (data.slug && !slugRegex.test(data.slug)) {
+        toast.error("Slug không hợp lệ. Chỉ chứa chữ thường, số và dấu gạch ngang.");
+        return; // Dừng lại nếu slug không hợp lệ
+      }
+  
+      // Nếu không có slug, tự động generate slug từ tên sản phẩm
       if (!data.slug) {
         data.slug = generateSlug(data.name);
       }
-
+  
       let result;
       if (initialData && productId) {
         result = await updateProduct(productId, data);
       } else {
         result = await createProduct(data);
       }
+  
       if (result.success) {
         if (!initialData || !productId) {
           form.reset();
@@ -79,6 +88,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
       toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
     }
   };
+  
 
   useEffect(() => {
     const fetchCategories = async () => {

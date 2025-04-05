@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { getSession } from './auth.action';
 import { Category } from '@/models/category.model';
-
+import { nanoid } from 'nanoid';
 
 export const createProduct = async (product: IProductInput) => {
     try {
@@ -24,13 +24,16 @@ export const createProduct = async (product: IProductInput) => {
 
         await connectDb();
 
-        const existingProduct = await Product.findOne({ slug: product.slug });
+        let slug = product.slug;
 
-        if (existingProduct) {
-            return { success: false, message: "Slug bị trùng lập" };
+        let existingProduct = await Product.findOne({ slug });
+        while (existingProduct) {
+            const suffix = nanoid(4);
+            slug = `${product.slug}-${suffix}`;
+            existingProduct = await Product.findOne({ slug });
         }
 
-        const newProduct = await Product.create(product);
+        const newProduct = await Product.create({ ...product, slug });
         revalidatePath('/admin/products/list');
         return { success: true, message: 'Product created successfully', data: JSON.parse(JSON.stringify(newProduct)) as ProductType };
 
@@ -39,6 +42,7 @@ export const createProduct = async (product: IProductInput) => {
         return { success: false, message: "Failed to create product." };
     }
 };
+
 
 
 export const updateProduct = async (_id: string, product: IProductInput) => {

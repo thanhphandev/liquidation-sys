@@ -1,6 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { formatMoney } from '@/lib/utils';
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,8 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICategoryInput, IProductDetails } from "@/types";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 
 export const ProductColumn = (
   handleDelete: (product: IProductDetails) => void,
@@ -84,20 +83,12 @@ export const ProductColumn = (
         return !!(category.find(e => e.name == filterValue));
       },
     },
-    // {
-    //   id: "subcategory",
-    //   accessorKey: "subcategory",
-    //   header: "Danh mục con",
-    //   cell: ({ row }) => {
-    //     const category = row.getValue("subcategory") as ICategoryInput;
-    //     return <div>{category?.name || "Chưa phân loại"}</div>;
-    //   },
-    //   filterFn: (row, _, filterValue) => {
-    //     if (!row.original.subcategory) return false;
-    //
-    //     return row.original.subcategory.name == filterValue
-    //   },
-    // },
+    {
+      id: "slug",
+      accessorKey: "slug",
+      header: "Slug (SEO)",
+      cell: ({ row }) => <div>{row.getValue("slug")}</div>,
+    },
     {
       accessorKey: "price",
       header: "Giá",
@@ -140,13 +131,13 @@ export const ProductColumn = (
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => handleChangeQuantity(product)}>
-                 Cập nhật số lượng
+                Cập nhật số lượng
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link href={`/admin/products/${product._id}/edit`}>
+              <Link href={`/admin/products/${product._id}/edit`}>
+                <DropdownMenuItem>
                   Chỉnh sửa
-                </Link>
-              </DropdownMenuItem>
+                </DropdownMenuItem>
+              </Link>
               <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
                 Xóa
               </DropdownMenuItem>
