@@ -1,4 +1,4 @@
-import ReferralCard from '@/components/affiliate/refferals-card'
+import ReferralCard from '@/components/affiliate/referrals-card'
 import React from 'react'
 import CommissionHistory from '@/components/affiliate/commission-history'
 import PerformanceSummary from '@/components/affiliate/performance-summary'

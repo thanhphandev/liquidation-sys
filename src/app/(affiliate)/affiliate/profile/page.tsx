@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { BankInfoForm } from '@/components/collaborator/bank-info-form'
-import ReferralCard from '@/components/affiliate/refferals-card'
+import ReferralCard from '@/components/affiliate/referrals-card'
 import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
 import { redirect } from 'next/navigation'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
@@ -54,9 +54,6 @@ export default async function CollaboratorProfilePage() {
 
       <div className="mt-6">
         <ReferralCard 
-          referralCode={profile.referralCode} 
-          totalReferrals={profile.totalReferrals || 0}
-          totalEarnings={profile.balance || 0}
           programName="Chương trình Cộng tác viên"
           rewardDescription={`Chia sẻ và nhận ${profile.commissionRate}% hoa hồng từ mỗi đơn hàng`}
         />
