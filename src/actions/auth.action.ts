@@ -81,7 +81,6 @@ export const loginAction = async (data: ISignIn) => {
                 password
             },
         });
-
         return {
             success: true,
             message: "Đăng nhập thành công.",
@@ -149,5 +148,51 @@ export const changePassword = async ({ newPassword, currentPassword, revokeOther
             return { success: false, message: "Lỗi không rõ nguyên nhân" };
         }
         return { success: false, message: "Đã xảy ra lỗi trong quá trình đăng nhập. Vui lòng thử lại sau." };
+    }
+}
+
+export const forgetPassword = async ({ email }: { email: string }) => {
+    try {
+
+        const result = await auth.api.forgetPassword({
+            headers: await headers(),
+            body: {
+                email,
+                redirectTo: "/auth/reset-password",
+            }
+        })
+        if(result.status) {
+            return { success: true, message: "Đã gửi, vui lòng kiểm tra hộp thư đến" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    } catch (error) {
+        if (error instanceof APIError) {
+            console.error(error.body)
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    }
+}
+
+export const resetPassword = async ({ newPassword, token }: { newPassword: string, token: string }) => {
+    try {
+
+        const result = await auth.api.resetPassword({
+            headers: await headers(),
+            body: {
+                newPassword,
+                token
+            }
+        })
+        if(result.status) {
+            return { success: true, message: "Thay đổi mật khẩu thành công" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
+    } catch (error) {
+        if (error instanceof APIError) {
+            console.error(error.body)
+            return { success: false, message: "Lỗi không rõ nguyên nhân" };
+        }
+        return { success: false, message: "Đã xảy ra lỗi trong quá trình thực thi. Vui lòng thử lại sau." };
     }
 }
