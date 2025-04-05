@@ -58,7 +58,7 @@ const ForgotPasswordForm = () => {
         <CardContent className="space-y-4 text-center">
           <p className="text-sm text-muted-foreground">
             Vui lòng kiểm tra hộp thư đến của bạn và làm theo hướng dẫn để đặt lại mật khẩu.
-            Liên kết chỉ có hiệu lực trong 1 giờ.
+            Liên kết chỉ có hiệu lực trong 1 ngày.
           </p>
           <Button asChild className="w-full">
             <Link href="/auth/sign-in">
