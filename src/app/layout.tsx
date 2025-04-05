@@ -47,11 +47,6 @@ export const metadata: Metadata = {
     description:
     "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
     images: ["/banner.png"],
-  },
-  icons: {
-    icon: ['/logo.png'],
-    shortcut: ["/apple-touch-icon.png"],
-    apple: ["/apple-touch-icon.png"],
   }
 };
 
@@ -73,6 +68,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
+      <head>
+        <meta name="apple-mobile-web-app-title" content="Thanh Lý Long Xuyên" />
+      </head>
       <body
         className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
       >

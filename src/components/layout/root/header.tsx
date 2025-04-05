@@ -63,12 +63,12 @@ const Header = ({ categories }: Props) => {
         <div className='flex items-center justify-between'>
           <Link href="/" className="flex flex-col items-center justify-center space-y-1">
             <Image
-              src={`${settings?.siteLogo || "/logo.png"}`}
-              width={150}
-              height={150}
+              src={"/logo-banner.png"}
+              width={250}
+              height={250}
               priority
               alt="Logo"
-              className="w-[100px] sm:w-[120px] md:w-[150px] h-auto object-contain"
+              className="w-[130px] sm:w-[150px] md:w-[200px] h-auto object-contain"
             />
             {settings?.contactPhone && <span className="text-xs font-medium text-gray-700 hover:text-black transition">
               Hotline: {formatPhoneNumber(settings?.contactPhone)}
