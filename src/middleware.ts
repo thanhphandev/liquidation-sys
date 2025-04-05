@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-// import { getSessionCookie } from 'better-auth/cookies'
-import { betterFetch } from "@better-fetch/fetch";
-import { auth } from './lib/auth';
-
-type Session = typeof auth.$Infer.Session;
+import { SessionDataCookie } from './types';
 
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
@@ -20,23 +16,20 @@ export async function middleware(req: NextRequest) {
             return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
         }
 
-        const { data: session } = await betterFetch<Session>("/api/auth/get-session", {
-            baseURL: req.nextUrl.origin,
-            headers: {
-                cookie: req.headers.get("cookie") || "",
-            },
-        });
+        const session = req.cookies.get("better-auth.session_data")?.value
 
         if (session) {
+            const data = JSON.parse(atob(session)) as SessionDataCookie;
+
             if ((pathname.startsWith("/admin") ||
                 authPaths.some(path => pathname.startsWith(path)))
-                && session.user.role === "collaborator") {
+                && data.session.user.role === "collaborator") {
                 return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
             }
 
             if ((pathname.startsWith("/affiliate") ||
                 authPaths.some(path => pathname.startsWith(path)))
-                && (session.user.role === "admin" || session.user.role === "staff")) {
+                && (data.session.user.role === "admin" || data.session.user.role === "staff")) {
                 return NextResponse.redirect(new URL('/admin/dashboard', req.url));
             }
         } else {
