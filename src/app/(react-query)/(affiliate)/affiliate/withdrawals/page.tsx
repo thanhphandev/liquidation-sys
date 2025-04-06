@@ -1,6 +1,5 @@
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
-import { Suspense } from 'react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -26,9 +25,7 @@ export default async function AffiliateWithdrawalsPage() {
       </div>
       
       <div className="mt-6">
-        <Suspense fallback={<div>Đang tải...</div>}>
           <WithdrawalHistory />
-        </Suspense>
       </div>
     </div>
   )
