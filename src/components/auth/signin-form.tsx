@@ -28,7 +28,10 @@ const LoginForm = () => {
 
   const onSubmit = async (values: ISignIn) => {
     try {
+      const loadingToast = toast.loading("Đang đăng nhập...");
       const result = await loginAction(values);
+      toast.dismiss(loadingToast);
+
       if (result.success) {
         toast.success("Đăng nhập thành công");
         router.push("/admin/dashboard");

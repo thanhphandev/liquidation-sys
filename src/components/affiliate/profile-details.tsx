@@ -72,9 +72,10 @@ export function ProfileDetails() {
       const result = await changeReferralCode(cleanedReferralCode);
       if (result.success) {
         setReferralCode(cleanedReferralCode);
+        form.reset({ referralCode: cleanedReferralCode });
         toast.success('Cập nhật mã giới thiệu thành công');
         setIsEditing(false);
-      } else {
+      }else {
         toast.error(result.message || 'Có lỗi xảy ra khi cập nhật mã giới thiệu');
       }
     } catch (error) {

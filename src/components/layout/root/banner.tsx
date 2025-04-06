@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import useSettingsStore from '@/stores/settings-store'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 const Banner = () => {
     const [currentSlide, setCurrentSlide] = useState(0)
@@ -19,7 +20,14 @@ const Banner = () => {
         }
     }, [banners.length])
 
-    // Do not render if no banners
+    const goToNextSlide = () => {
+        setCurrentSlide(prev => (prev + 1) % banners.length)
+    }
+
+    const goToPrevSlide = () => {
+        setCurrentSlide(prev => (prev - 1 + banners.length) % banners.length)
+    }
+
     if (banners.length === 0) return null;
 
     return (
@@ -36,12 +44,34 @@ const Banner = () => {
                         src={banner}
                         alt={`Banner ${index + 1}`}
                         fill
-                        priority
-                        sizes="(max-width: 768px) 100vw, 820px"
+                        priority={index === currentSlide}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 820px"
                         className="object-cover object-center"
+                        onLoad={() => index === currentSlide}
+                        fetchPriority={index === 0 ? "high" : "auto"}
                     />
                 </div>
             ))}
+
+            {/* Navigation Buttons */}
+            {banners.length > 1 && (
+                <>
+                    <button 
+                        onClick={goToPrevSlide}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 transition-all z-10 focus:outline-none focus:ring-2 focus:ring-white md:left-4"
+                        aria-label="Previous banner"
+                    >
+                        <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+                    </button>
+                    <button 
+                        onClick={goToNextSlide}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 transition-all z-10 focus:outline-none focus:ring-2 focus:ring-white md:right-4"
+                        aria-label="Next banner"
+                    >
+                        <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
+                    </button>
+                </>
+            )}
 
             {/* Responsive Banner Navigation Dots */}
             {banners.length > 1 && (
@@ -51,7 +81,7 @@ const Banner = () => {
                             key={index}
                             onClick={() => setCurrentSlide(index)}
                             className={cn(
-                                "w-8 h-1 rounded-full transition-all",
+                                "w-2 h-2 md:w-8 md:h-1 rounded-full transition-all",
                                 index === currentSlide ? 'bg-white' : 'bg-white/30'
                             )}
                             aria-label={`Go to slide ${index + 1}`}
