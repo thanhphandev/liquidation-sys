@@ -13,30 +13,37 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { changeQuantityProduct } from '@/actions/products.action'
 import toast from 'react-hot-toast'
-import { MinusIcon, PlusIcon } from 'lucide-react'
-import { formatMoney } from '@/lib/utils'
+import { MinusIcon, PlusIcon, ShoppingCartIcon, PackageIcon } from 'lucide-react'
 
-interface ChangeQuantityModalProps {
+interface QuantityTransactionModalProps {
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
   product: IProductDetails | null
 }
 
-export default function ChangeQuantityModal({
+export default function QuantityTransactionModal({
   isOpen,
   setIsOpen,
   product
-}: ChangeQuantityModalProps) {
+}: QuantityTransactionModalProps) {
   const [quantity, setQuantity] = useState<number>(0)
+  const [transactionType, setTransactionType] = useState<'purchase' | 'sale'>('purchase')
   const [isLoading, setIsLoading] = useState<boolean>(false)
 
   useEffect(() => {
-    if (product) {
-      setQuantity(product.quantity || 0)
+    if (isOpen) {
+      setQuantity(0)
     }
-  }, [product])
+  }, [isOpen])
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value)
@@ -59,38 +66,65 @@ export default function ChangeQuantityModal({
     e.preventDefault()
     
     if (!product?._id) return
+    if (quantity <= 0) {
+      toast.error("Số lượng phải lớn hơn 0")
+      return
+    }
+
+    // For sales, ensure we have enough inventory
+    if (transactionType === 'sale' && quantity > (product.quantity || 0)) {
+      toast.error("Số lượng bán không thể lớn hơn tồn kho")
+      return
+    }
 
     try {
       setIsLoading(true)
-      const result = await changeQuantityProduct(product._id, quantity)
+      const result = await changeQuantityProduct(product._id, quantity, transactionType);
       
       if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi khi cập nhật số lượng")
+        toast.error(result.message || `Đã xảy ra lỗi khi ${transactionType === 'sale' ? 'bán' : 'nhập'} sản phẩm`)
         return
       }
       
-      toast.success("Cập nhật số lượng thành công")
+      toast.success(`${transactionType === 'sale' ? 'Bán' : 'Nhập'} sản phẩm thành công`)
       setIsOpen(false)
     } catch (error) {
       console.error(error)
-      toast.error("Đã xảy ra lỗi khi cập nhật số lượng")
+      toast.error(`Đã xảy ra lỗi khi ${transactionType === 'sale' ? 'bán' : 'nhập'} sản phẩm`)
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const getTransactionTitle = () => {
+    return transactionType === 'sale' 
+      ? 'Nhập số lượng đã bán' 
+      : 'Nhập số lượng nhập kho'
+  }
+
+  const getDescriptionText = () => {
+    return transactionType === 'sale'
+      ? `Cập nhật số lượng đã bán cho sản phẩm ${product?.name || ""}`
+      : `Cập nhật số lượng nhập kho cho sản phẩm ${product?.name || ""}`
+  }
+
+  const getButtonText = () => {
+    if (isLoading) return "Đang xử lý..."
+    return transactionType === 'sale' ? "Xác nhận bán" : "Xác nhận nhập kho"
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Thay đổi số lượng sản phẩm</DialogTitle>
+          <DialogTitle>{getTransactionTitle()}</DialogTitle>
           <DialogDescription>
-            Cập nhật số lượng cho sản phẩm {product?.name || ""}
+            {getDescriptionText()}
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-6 py-4">
-          <div className="space-y-2">
+        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div className="space-y-3">
             <div className="flex flex-col space-y-1.5">
               <Label htmlFor="productName">Tên sản phẩm</Label>
               <Input
@@ -102,7 +136,7 @@ export default function ChangeQuantityModal({
             </div>
             
             <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="currentQuantity">Số lượng hiện tại</Label>
+              <Label htmlFor="currentQuantity">Số lượng tồn kho</Label>
               <Input
                 id="currentQuantity"
                 value={product?.quantity || 0}
@@ -110,9 +144,37 @@ export default function ChangeQuantityModal({
                 className="bg-muted"
               />
             </div>
+
+            <div className="flex flex-col space-y-1.5">
+              <Label htmlFor="transactionType">Loại giao dịch</Label>
+              <Select 
+                value={transactionType} 
+                onValueChange={(value) => setTransactionType(value as 'purchase' | 'sale')}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Chọn loại giao dịch" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="purchase">
+                    <div className="flex items-center">
+                      <PackageIcon className="mr-2 h-4 w-4" />
+                      <span>Nhập hàng</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="sale">
+                    <div className="flex items-center">
+                      <ShoppingCartIcon className="mr-2 h-4 w-4" />
+                      <span>Bán hàng</span>
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             
             <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="newQuantity">Số lượng mới</Label>
+              <Label htmlFor="transactionQuantity">
+                {transactionType === 'sale' ? 'Số lượng bán' : 'Số lượng nhập'}
+              </Label>
               <div className="flex items-center space-x-2">
                 <Button 
                   type="button" 
@@ -124,7 +186,7 @@ export default function ChangeQuantityModal({
                   <MinusIcon className="h-4 w-4" />
                 </Button>
                 <Input
-                  id="newQuantity"
+                  id="transactionQuantity"
                   type="number"
                   min={0}
                   value={quantity}
@@ -141,16 +203,11 @@ export default function ChangeQuantityModal({
                 </Button>
               </div>
             </div>
-            
-            {product && (
-              <div className="pt-2 text-sm text-muted-foreground">
-                <p>Giá: {formatMoney(product.price)}</p>
-              </div>
-            )}
           </div>
           
           <DialogFooter>
             <Button 
+              className='bg-red-500 hover:bg-red-600 text-white'
               type="button" 
               variant="outline" 
               onClick={() => setIsOpen(false)}
@@ -158,8 +215,13 @@ export default function ChangeQuantityModal({
             >
               Hủy
             </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Đang cập nhật..." : "Cập nhật"}
+            <Button 
+              type="submit" 
+              className="bg-blue-500 text-white hover:bg-blue-600"
+              disabled={isLoading || quantity <= 0}
+              variant={transactionType === 'sale' ? 'default' : 'secondary'}
+            >
+              {getButtonText()}
             </Button>
           </DialogFooter>
         </form>

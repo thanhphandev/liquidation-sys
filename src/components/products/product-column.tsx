@@ -6,7 +6,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Checkbox } from "@/components/ui/checkbox";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICategoryInput, IProductDetails } from "@/types";
@@ -17,28 +16,6 @@ export const ProductColumn = (
   handleDelete: (product: IProductDetails) => void,
   handleChangeQuantity: (product: IProductDetails) => void,
 ): ColumnDef<IProductDetails>[] => [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-    },
     {
       accessorKey: "media",
       header: "Ảnh",
@@ -74,12 +51,20 @@ export const ProductColumn = (
       cell: ({ row }) => {
         const category = row.getValue("category") as ICategoryInput[];
         const categoryListName = category.map(e => e.name);
-        return <div>{categoryListName.length > 0 ? categoryListName.join(", ") : "Chưa phân loại"}</div>;
-      },
+        const displayNames = categoryListName.slice(0, 2);
+        const remaining = categoryListName.length - 2;
+      
+        return (
+          <div>
+            {displayNames.join(", ")}
+            {remaining > 0 && `, ... (+${remaining})`}
+            {categoryListName.length === 0 && "Chưa phân loại"}
+          </div>
+        );
+      },      
       filterFn: (row, _, filterValue) => {
         if (!row.original.category) return false;
         const category = row.getValue("category") as ICategoryInput[];
-        // return row.original.category.name == filterValue
         return !!(category.find(e => e.name == filterValue));
       },
     },

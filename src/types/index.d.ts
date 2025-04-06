@@ -223,32 +223,3 @@ export type ILiquidationDetail = ILiquidationInfo & {
     ipAddress: string;
     fingerprint: string;
 } & IDate;
-
-
-
-type SessionDataCookie = {
-    session: {
-        session: {
-            id: string,
-            expiresAt: string,
-            token: string,
-            createdAt: string,
-            updatedAt: string,
-            ipAddress: string,
-            userAgent: string,
-            userId: string
-        },
-        user: {
-            id: string
-            name: string,
-            email: string,
-            emailVerified: boolean,
-            createdAt: string,
-            updatedAt: string,
-            role: string,
-            phone: string
-        }
-    },
-    expiresAt: number,
-    signature: string
-}
