@@ -12,6 +12,7 @@ import {
     OrderInputSchema,
     SettingInputSchema,
     BlacklistSchema,
+    ForgotPasswordSchema,
     LiquidationInputSchema
 } from '@/lib/validator';
 import { z } from 'zod';
@@ -40,6 +41,7 @@ export type IProductDetails = Omit<IProductInput, "category"> & {
 
 export type ISignIn = z.infer<typeof SignInSchema>;
 export type ISignUp = z.infer<typeof SignUpSchema>;
+export type IForgotPassworForm = z.infer<typeof ForgotPasswordSchema>;
 export type IBannerInput = z.infer<typeof BannerInputSchema>;
 
 export type IUserInput = z.infer<typeof UserInputSchema>;
@@ -213,7 +215,7 @@ export type SessionPayload = {
 }
 
 
-export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema> 
+export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema>
 export type ILiquidationDetail = ILiquidationInfo & {
     _id: string;
     liquidationId: string,
@@ -221,4 +223,3 @@ export type ILiquidationDetail = ILiquidationInfo & {
     ipAddress: string;
     fingerprint: string;
 } & IDate;
-

@@ -1,3 +1,4 @@
+'use client'
 import { useQueries } from '@tanstack/react-query';
 import { ProductTable } from './product-table'
 import Link from 'next/link'

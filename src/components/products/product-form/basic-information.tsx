@@ -75,17 +75,19 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
             <FormLabel>Danh mục <span className="text-red-500">*</span></FormLabel>
             <FormControl>
               <MultiSelect
+                key={JSON.stringify(field.value ?? [])} // Force re-render on reset
                 options={categoryList}
                 onValueChange={field.onChange}
                 defaultValue={field.value}
-                variant={"inverted"}
-                asChild={true}
+                variant="inverted"
+                asChild
               />
             </FormControl>
             <FormMessage />
           </FormItem>
         )}
       />
+
       <Controller
         name="description"
         control={form.control}
