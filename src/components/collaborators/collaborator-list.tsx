@@ -5,13 +5,20 @@ import CollaboratorColumn from './collaborator-column';
 import CollaboratorTable from './collaborator-table';
 import type { ICollaboratorDetails } from '@/types';
 import { useState } from 'react';
-import { deleteCollaborator } from '@/actions/collaborator.action';
+import { deleteCollaborator, getAllCollaborators } from '@/actions/collaborator.action';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
 import CommissionHistoryModal from './commission-history';
+import { useQuery } from '@tanstack/react-query';
 
-export default function CollaboratorList({ data }: { data: ICollaboratorDetails[] }) {
+export default function CollaboratorList() {
+
+  const { data } = useQuery({
+    queryKey: ["collaborators"],
+    queryFn: getAllCollaborators
+  });
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCollaborator: ICollaboratorDetails | null
@@ -89,7 +96,7 @@ export default function CollaboratorList({ data }: { data: ICollaboratorDetails[
 
       <CollaboratorTable 
         columns={CollaboratorColumn(handleDelete, handleViewCommissionHistory)} 
-        data={data} 
+        data={data || []} 
       />
 
       <CommissionHistoryModal 

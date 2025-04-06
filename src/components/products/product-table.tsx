@@ -43,6 +43,8 @@ interface ProductTableProps {
 }
 
 export function ProductTable({ data, categories }: ProductTableProps) {
+
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedProduct: IProductDetails | null

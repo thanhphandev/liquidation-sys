@@ -1,28 +1,18 @@
 "use client"
 
 import { Card, CardContent, CardTitle } from "../ui/card";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Button } from "../ui/button";
 import { ChevronLeft } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { analyzeOrdersByAddress } from "@/actions/analytic.actions";
-import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
 
 type DistrictData = {
   name: string,
   districtsName: string[],
   districtsCount: number[],
-}
-
-type ProvincesData = {
-  provinceName: string[],
-  provinceCount: number[],
-  province: {
-    name: string,
-    districtsName: string[]
-    districtsCount: number[],
-  }[]
 }
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
@@ -32,8 +22,12 @@ const RADIAN = Math.PI / 180;
 
 export default function OrderAddressPieChart() {
 
+  const { data: provincesData } = useQuery({ queryKey: ["orderByAddress"], queryFn: async () => {
+        const data = await analyzeOrdersByAddress()
+        return data.province
+  } });
+
   const [district, setDistrict] = useState<DistrictData | null>(null);
-  const [provincesData, setProvincesData] = useState<ProvincesData | null>(null)
 
   const isMobile = useMediaQuery('(max-width: 400px)');
   const chartData = provincesData ? 
@@ -46,19 +40,6 @@ export default function OrderAddressPieChart() {
     const provinceObj = provincesData.province[index];
     setDistrict(provinceObj);
   }
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await analyzeOrdersByAddress()
-        setProvincesData(data.province)
-      } catch {
-        toast.error("Lỗi khi lấy dữ liệu")
-      }
-    }
-
-    fetchData()
-  },[]);
 
   const renderCustomizedLabel = useCallback(({ cx, cy, midAngle, innerRadius, outerRadius, value, name }: {
     cx: number,

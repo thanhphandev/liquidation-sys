@@ -6,14 +6,18 @@ import { useRouter } from 'next/navigation'
 import { LiquidationColumn } from './liquidation-column'
 import { LiquidationTable } from './liquidation-table'
 import ConfirmAction from '../widgets/confirm-action'
-import { deleteLiquidation } from '@/actions/liquidation.action'
+import { deleteLiquidation, getLiquidations } from '@/actions/liquidation.action'
 import toast from 'react-hot-toast'
+import { useQuery } from '@tanstack/react-query'
 
-interface LiquidationListProps {
-  orders: ILiquidationDetail[]
-}
 
-const LiquidationList = ({ orders }: LiquidationListProps) => {
+const LiquidationList = () => {
+
+  const { data } = useQuery({
+    queryKey: ["liquidations"],
+    queryFn: getLiquidations
+  });
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedEntity: ILiquidationDetail | null
@@ -65,7 +69,7 @@ const LiquidationList = ({ orders }: LiquidationListProps) => {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn thanh lí</h1>
-      <LiquidationTable data={orders} columns={LiquidationColumn(handleViewDetails, handleDelete)} />
+      <LiquidationTable data={data || []} columns={LiquidationColumn(handleViewDetails, handleDelete)} />
       <ConfirmAction
         isOpen={modal.isOpen}
         setIsOpen={setIsOpen}

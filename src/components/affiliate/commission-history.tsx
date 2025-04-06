@@ -11,19 +11,25 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, formatMoney, getStatusStyle } from '@/lib/utils';
-import type { CommissionHistoryType } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
+import { useQuery } from '@tanstack/react-query';
 
-interface CommissionHistoryProps {
-  history: CommissionHistoryType[];
-}
+// interface CommissionHistoryProps {
+//   history: CommissionHistoryType[];
+// }
 
-const CommissionHistory = ({ history }: CommissionHistoryProps) => {
+const CommissionHistory = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   
+  const { data  } = useQuery({
+    queryKey: ["collaboratorProfile"],
+    queryFn: getCollaboratorProfile
+  })
+  const history = data ? data.commissionHistory : [];
   // Sort history by date (newest first)
   const sortedHistory = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   

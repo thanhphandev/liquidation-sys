@@ -7,12 +7,16 @@ import { OrderColumn } from './order-column'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
 import { addToBlacklist } from '@/actions/blacklist.action'
+import { useQuery } from '@tanstack/react-query'
+import { getOrders } from '@/actions/order.action'
 
-interface OrderListProps {
-  orders: IOrderDetails[]
-}
 
-const OrderList = ({ orders }: OrderListProps) => {
+const OrderList = () => {
+  const { data: orders } = useQuery({
+    queryKey: ["orders"],
+    queryFn: getOrders 
+  });
+
   const router = useRouter();
 
   const handleCopy = (orderId: string) => {
@@ -42,7 +46,7 @@ const OrderList = ({ orders }: OrderListProps) => {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn hàng</h1>
-      <OrderTable data={orders} columns={OrderColumn(handleViewDetails, handleCopy, handleBanOrder)} />
+      <OrderTable data={orders || []} columns={OrderColumn(handleViewDetails, handleCopy, handleBanOrder)} />
     </div>
   )
 }
