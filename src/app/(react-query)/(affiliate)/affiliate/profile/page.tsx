@@ -1,12 +1,7 @@
-import { Suspense } from 'react'
 import { BankInfoForm } from '@/components/collaborator/bank-info-form'
 import ReferralCard from '@/components/affiliate/referrals-card'
-import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
-import { redirect } from 'next/navigation'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
-import type { ICollaboratorDetails } from '@/types'
 import type { Metadata } from 'next'
-// import { PasswordChange } from '@/components/auth/password-change'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,14 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default async function CollaboratorProfilePage() {
-  
-  const profile = await getCollaboratorProfile()
-
-  if (!profile) {
-    redirect('/auth/sign-in')
-  }
-
-  const user = profile.userId as ICollaboratorDetails['userId']
   
   return (
     <div className="flex flex-col gap-6">
@@ -35,18 +22,9 @@ export default async function CollaboratorProfilePage() {
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Suspense fallback={<div>Đang tải...</div>}>
-          <ProfileDetails 
-            name={user.name} 
-            email={user.email} 
-            phone={user.phone} 
-            memberSince={new Date(profile.createdAt || Date.now())}
-            referralCode={profile.referralCode}
-          />
-        </Suspense>
-        
+          <ProfileDetails />
         <div className="space-y-6">
-          <BankInfoForm initialData={profile.bankInfo} />
+          <BankInfoForm />
         </div>
       </div>
 
@@ -55,7 +33,6 @@ export default async function CollaboratorProfilePage() {
       <div className="mt-6">
         <ReferralCard 
           programName="Chương trình Cộng tác viên"
-          rewardDescription={`Chia sẻ và nhận ${profile.commissionRate}% hoa hồng từ mỗi đơn hàng`}
         />
       </div>
     </div>

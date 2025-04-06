@@ -1,5 +1,3 @@
-import { redirect } from 'next/navigation'
-import { getCollaboratorProfile } from '@/actions/collaborator-profile.action'
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
 import { Suspense } from 'react'
@@ -13,15 +11,6 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AffiliateWithdrawalsPage() {
-  const profile = await getCollaboratorProfile()
-  
-  if (!profile) {
-    redirect('/auth/sign-in')
-  }
-
-  const hasBankInfo = profile.bankInfo?.accountNumber && 
-                     profile.bankInfo?.bankName && 
-                     profile.bankInfo?.accountHolder
   
   return (
     <div className="flex flex-col gap-6">
@@ -33,15 +22,12 @@ export default async function AffiliateWithdrawalsPage() {
       </div>
       
       <div className="grid grid-cols-1 gap-6">
-        <WithdrawalForm 
-          balance={profile.balance || 0} 
-          bankInfoComplete={!!hasBankInfo} 
-        />
+        <WithdrawalForm />
       </div>
       
       <div className="mt-6">
         <Suspense fallback={<div>Đang tải...</div>}>
-          <WithdrawalHistory history={profile.withdrawalHistory || []} />
+          <WithdrawalHistory />
         </Suspense>
       </div>
     </div>

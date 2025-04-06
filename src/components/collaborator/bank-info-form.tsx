@@ -17,10 +17,11 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { updateBankInfo } from '@/actions/collaborator-profile.action'
+import { getCollaboratorProfile, updateBankInfo } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { CreditCard, User, Search, ChevronDown } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 
 interface BankOrWallet {
   id: string
@@ -32,11 +33,11 @@ interface BankOrWallet {
   type: 'bank' | 'ewallet'
 }
 
-interface BankInfoFormProps {
-  initialData?: BankInfoType
-}
-
-export function BankInfoForm({ initialData }: BankInfoFormProps) {
+export function BankInfoForm() {
+  const { data: profile } = useQuery({
+    queryKey: ["collaboratorProfile"],
+    queryFn: getCollaboratorProfile
+  });
   const [isLoading, setIsLoading] = useState(false)
   const [banks, setBanks] = useState<BankOrWallet[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -45,7 +46,7 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
 
   const form = useForm<BankInfoType>({
     resolver: zodResolver(BankInfoSchema),
-    defaultValues: initialData || {
+    defaultValues: profile?.bankInfo || {
       accountNumber: '',
       bankName: '',
       accountHolder: '',
@@ -63,9 +64,9 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
 
           setBanks(allItems)
 
-          if (initialData?.bankName) {
+          if (profile?.bankInfo.bankName) {
             const initialBank = allItems.find(
-              bank => bank.shortName.toLowerCase() === initialData.bankName.toLowerCase()
+              bank => bank.shortName.toLowerCase() === profile?.bankInfo.bankName.toLowerCase()
             )
             if (initialBank) {
               setSelectedOption(initialBank)
@@ -79,7 +80,7 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
     }
 
     fetchBanksAndEwallets()
-  }, [initialData])
+  }, [profile])
 
   async function onSubmit(data: BankInfoType) {
     setIsLoading(true)

@@ -21,33 +21,32 @@ import { useQuery } from '@tanstack/react-query';
 interface ReferralCardProps {
   // referralCode: string;
   programName?: string;
-  rewardDescription?: string;
   // totalReferrals: number;
   // totalEarnings: number;
 }
 
 const ReferralCard = ({
   programName = "Chương trình cho Cộng tác viên",
-  rewardDescription = "Earn rewards for every successful referral!",
 }: ReferralCardProps) => {
 
-  const { data  } = useQuery({
+  const { data: profile  } = useQuery({
     queryKey: ["collaboratorProfile"],
     queryFn: getCollaboratorProfile
   })
   const [showShareModal, setShowShareModal] = useState(false);
   const qrRef = useRef<SVGSVGElement | null>(null);
+  const rewardDescription= profile ? `Chia sẻ và nhận ${profile.commissionRate}% hoa hồng từ mỗi đơn hàng` : "Earn rewards for every successful referral!"
 
-  const referralCode = data ? 
-    data.referralCode : "";
+  const referralCode = profile ? 
+    profile.referralCode : "";
 
-  const totalReferrals = data ? 
-    data.totalReferrals : 0;
+  const totalReferrals = profile ? 
+    profile.totalReferrals : 0;
 
   const referralLink = `${process.env.NEXT_PUBLIC_APP_URL}/?ref=${referralCode.toLowerCase()}`;
 
-  const totalEarnings = data ? 
-    data.commissionHistory?.reduce((acc, commission) => acc + commission.commissionAmount, 0) : 0;
+  const totalEarnings = profile ? 
+    profile.commissionHistory?.reduce((acc, commission) => acc + commission.commissionAmount, 0) : 0;
 
 
   const copyToClipboard = (text: string, successMessage: string) => {

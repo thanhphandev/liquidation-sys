@@ -8,9 +8,10 @@ import { ModalAction } from '@/components/widgets/modal-action';
 import { CategoryType } from '@/models/category.model';
 import { CategoryForm } from '@/components/categories/CategoryForm';
 import { toast } from 'react-hot-toast'
-import { deleteCategory } from '@/actions/categories.action';
+import { deleteCategory, getAllParentCategories } from '@/actions/categories.action';
 // import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
 import ConfirmAction from '../widgets/confirm-action';
+import { useQuery } from '@tanstack/react-query';
 
 enum ModalType {
   NONE,
@@ -20,7 +21,13 @@ enum ModalType {
   CONFORM_DELETE
 }
 
-const CategoryList = ({ data }: { data: CategoryType[] }) => {
+const CategoryList = () => {
+
+  const { data } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getAllParentCategories
+  });
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCategory: CategoryType | null
@@ -147,7 +154,7 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
         </Button>
       </div>
 
-      <CategoryTable columns={columnsFactory} data={data} />
+      <CategoryTable columns={columnsFactory} data={data || []} />
 
       {formBuilder()}
     </>
