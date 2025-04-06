@@ -1,9 +1,21 @@
+import { useQueries } from '@tanstack/react-query';
 import { ProductTable } from './product-table'
-import type { IProductDetails } from '@/types'
-import { CategoryType } from '@/models/category.model'
 import Link from 'next/link'
+import { getAllProducts } from '@/actions/products.action';
+import { getAllParentCategories } from '@/actions/categories.action';
 
-export default function ProductList({ products, categories }: { products: IProductDetails[], categories: CategoryType[] }) {
+export default function ProductList() {
+  const [
+    { data: products},
+    { data: categories},
+  ]
+    = useQueries({
+      queries: [
+        { queryKey: ["products"], queryFn: () => getAllProducts()},
+        { queryKey: ["categories"], queryFn: getAllParentCategories},
+      ]
+    });
+
   return (
     <div className="container mx-auto py-5">
       <div className="flex justify-between mb-4">
@@ -15,7 +27,7 @@ export default function ProductList({ products, categories }: { products: IProdu
         </Link>
       </div>
 
-      <ProductTable data={products} categories={categories} />
+      <ProductTable data={products || []} categories={categories || []} />
     </div >
   )
 }

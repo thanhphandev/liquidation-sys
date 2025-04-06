@@ -1,10 +1,9 @@
-import { } from "@/actions/analytic.actions";
 import OrderAddressPieChart from "@/components/dashboard/OrderAddressPieChart";
 import OrderLineChart from "@/components/dashboard/OrderLineChart";
 import { CountCardContainer } from "@/components/dashboard/CountCardContainer";
 
 
-const Page = async () => {
+const Page = () => {
   return (
     <>
       <CountCardContainer />

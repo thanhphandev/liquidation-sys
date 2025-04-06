@@ -9,9 +9,16 @@ import UserTable from './UserTable';
 import { deleteUser } from '@/actions/user.action';
 import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
+import { getAllUsers } from '@/actions/user.action'
+import { useQuery } from '@tanstack/react-query'
 
 
-export default function UserList({ data }: { data: IUserWithRole[] }) {
+export default function UserList() {
+  const { data } = useQuery({
+    queryKey: ["users"],
+    queryFn: getAllUsers 
+  });
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedUser: IUserWithRole | null
@@ -101,7 +108,7 @@ export default function UserList({ data }: { data: IUserWithRole[] }) {
         </Link>
       </div>
 
-      <UserTable columns={UserColumn(handleDelete, handleBan)} data={data} />
+      <UserTable columns={UserColumn(handleDelete, handleBan)} data={data || []} />
 
       <ConfirmAction
         isOpen={modal.isOpen}

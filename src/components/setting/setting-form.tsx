@@ -18,6 +18,7 @@ interface SettingFormProps {
 }
 
 export default function SettingForm({ initialData }: SettingFormProps) {
+
   const form = useForm<ISetting>({
     resolver: zodResolver(SettingInputSchema),
     defaultValues: initialData || {

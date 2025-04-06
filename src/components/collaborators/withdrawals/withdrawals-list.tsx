@@ -6,9 +6,16 @@ import WithdrawalsTable from './withdrawals-table';
 import WithdrawalsColumn from './withdrawals-column';
 import { WithdrawalStatusModal } from './withdrawal-status-modal';
 import { toast } from 'react-hot-toast';
-import { processWithdrawalRequest } from '@/actions/collaborator.action';
+import { getAllWithdrawalRequests, processWithdrawalRequest } from '@/actions/collaborator.action';
+import { useQuery } from '@tanstack/react-query';
 
-export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDetails[] }) {
+export default function WithdrawalsList() {
+
+    const { data } = useQuery({
+      queryKey: ["withdrawal"],
+      queryFn: getAllWithdrawalRequests
+    });
+
     const [selectedWithdrawal, setSelectedWithdrawal] = useState<IWithdrawalRequestDetails | null>(null);
     const [withdrawalStatusModalOpen, setWithdrawalStatusModalOpen] = useState(false);
     const [statusStyle, setStatusStyle] = useState<'completed' | 'rejected'>('completed');
@@ -46,7 +53,7 @@ export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDeta
             </div>
             <WithdrawalsTable
                 columns={WithdrawalsColumn(handleChangeStatus)}
-                data={data}
+                data={data || []}
             />
 
             {/* Modal xác nhận trạng thái rút tiền */}
