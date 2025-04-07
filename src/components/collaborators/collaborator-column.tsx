@@ -63,11 +63,11 @@ const CollaboratorColumn = (
             >
               Xem lịch sử hoa hồng
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link href={`/admin/collaborators/${row.original.userId?._id}/edit`}>
+            <Link href={`/admin/collaborators/${row.original.userId?._id}/edit`}>
+              <DropdownMenuItem>
                 Chỉnh sửa
-              </Link>
-            </DropdownMenuItem>
+              </DropdownMenuItem>
+            </Link>
             <DropdownMenuItem
               className="text-red-500"
               onSelect={() => handleDelete(row.original)}

@@ -29,7 +29,7 @@ export const createProduct = async (product: IProductInput) => {
         let existingProduct = await Product.findOne({ slug });
         while (existingProduct) {
             const suffix = nanoid(4);
-            slug = `${product.slug}-${suffix}`;
+            slug = `${product.slug}-${suffix.toLowerCase()}`;
             existingProduct = await Product.findOne({ slug });
         }
 
@@ -115,13 +115,13 @@ export const getProductsByCategory = async (slug: string, page: number = 1, limi
         if (!category) return { products: [], total: 0, category: categoryName };
 
         const [products, total] = await Promise.all([
-            Product.find({ category: category._id, quantity:{ $gt: 0 } })
+            Product.find({ category: category._id, quantity: { $gt: 0 } })
                 .populate("category")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Product.countDocuments({ category: category._id, quantity:{ $gt: 0 } }),
+            Product.countDocuments({ category: category._id, quantity: { $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: categoryName };
@@ -209,16 +209,16 @@ export const getProductsByCategories = async (slug: string[], page: number = 1, 
         await connectDb();
 
         const [products, total] = await Promise.all([
-            Product.find({ category: { $in: slug }, quantity:{ $gt: 0 }})
+            Product.find({ category: { $in: slug }, quantity: { $gt: 0 } })
                 .populate("category")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Product.countDocuments({ category: {$in: slug }, quantity:{ $gt: 0 }}),
+            Product.countDocuments({ category: { $in: slug }, quantity: { $gt: 0 } }),
         ]);
 
-        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined"};
+        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined" };
 
         return response;
     } catch (error) {
@@ -232,28 +232,28 @@ export const getProductsBySubcategory = async (slug: string, page: number = 1, l
 
         const subcategory = await Category.findOne({ slug }).lean();
         const subcategoryName = subcategory?.name || "Danh mục không tồn tại";
-        if (!subcategory) return { products: [], total: 0, subcategory: subcategoryName, category: ""};
+        if (!subcategory) return { products: [], total: 0, subcategory: subcategoryName, category: "" };
 
-        const category = await Category.findOne({ subcategories: subcategory._id}).lean();
+        const category = await Category.findOne({ subcategories: subcategory._id }).lean();
         const categoryName = category?.name || "Danh mục không tồn tại";
-        if (!category) return { products: [], total: 0, subcategory: subcategoryName, category: categoryName};
+        if (!category) return { products: [], total: 0, subcategory: subcategoryName, category: categoryName };
 
         const [products, total] = await Promise.all([
-            Product.find({ subcategory: subcategory._id, quantity:{ $gt: 0 }})
+            Product.find({ subcategory: subcategory._id, quantity: { $gt: 0 } })
                 .populate("category")
                 .populate("subcategory")
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Product.countDocuments({ subcategory: subcategory._id, quantity:{ $gt: 0 } }),
+            Product.countDocuments({ subcategory: subcategory._id, quantity: { $gt: 0 } }),
         ]);
 
         const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, subcategory: subcategoryName, category: categoryName };
         return response
     } catch (error) {
         console.error(error);
-        return { products: [], total: 0, subcategory: "Danh mục không tồn tại",  category: ""};
+        return { products: [], total: 0, subcategory: "Danh mục không tồn tại", category: "" };
     }
 };
 
@@ -262,7 +262,7 @@ export const getProductBySlug = async (slug: string) => {
     try {
         await connectDb();
 
-        const product = await Product.findOne({ slug, quantity:{ $gt: 0 } })
+        const product = await Product.findOne({ slug, quantity: { $gt: 0 } })
             .populate('category')
             .lean()
             .exec();
@@ -275,15 +275,27 @@ export const getProductBySlug = async (slug: string) => {
     }
 };
 
-export const getAllProducts = async (limit?: number) => {
+type ProductFilter = Partial<{
+    quantity: { $gt: number };
+}>;
+
+export const getAllProducts = async (
+    limit?: number,
+    includeOutOfStock: boolean = false
+) => {
     try {
         await connectDb();
 
-        let query = Product.find({quantity:{ $gt: 0 }})
+        const filter: ProductFilter = {};
+
+        if (!includeOutOfStock) {
+            filter.quantity = { $gt: 0 };
+        }
+
+        let query = Product.find(filter)
             .populate('category')
             .populate('subcategory')
-            .sort({ createdAt: -1 })
-            .lean();
+            .sort({ createdAt: -1 });
 
         if (limit && limit > 0) {
             query = query.limit(limit);
@@ -292,19 +304,17 @@ export const getAllProducts = async (limit?: number) => {
         const products = await query.exec();
 
         return JSON.parse(JSON.stringify(products)) as IProductDetails[];
-
     } catch (error) {
-        console.error("Error fetching products:", error);
+        console.error("❌ Error fetching products:", error);
         return [];
     }
 };
-
 
 export const getPriorityProducts = async () => {
     try {
         await connectDb();
 
-        const products = await Product.find({ priority: true, quantity:{ $gt: 0 } })
+        const products = await Product.find({ priority: true, quantity: { $gt: 0 } })
             .populate('category')
             .sort({ createdAt: -1 })
             .lean()
@@ -365,8 +375,8 @@ export const searchProducts = async (query: string) => {
     await connectDb()
 
     const products = await Product.find(
-        { 
-            $text: { $search: query }, 
+        {
+            $text: { $search: query },
             quantity: { $gt: 0 }
         },
         { score: { $meta: "textScore" } }
@@ -374,7 +384,7 @@ export const searchProducts = async (query: string) => {
         .sort({ score: { $meta: "textScore" } })
         .limit(10)
         .lean();
-    
+
 
     return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
 }
@@ -383,45 +393,45 @@ export const changeQuantityProduct = async (
     productId: string,
     quantity: number,
     transactionType: 'purchase' | 'sale'
-  ) => {
+) => {
     try {
-      if (!mongoose.Types.ObjectId.isValid(productId)) {
-        return { success: false, message: "Invalid product ID." };
-      }
-  
-      await connectDb();
-  
-      const product = await Product.findById(productId).lean();
-      if (!product) {
-        return { success: false, message: "Product not found." };
-      }
-  
-      // Calculate new quantity based on transaction type
-      const currentQuantity = product.quantity || 0;
-      let newQuantity: number;
-  
-      if (transactionType === 'purchase') {
-        newQuantity = currentQuantity + quantity;
-      } else { // sale
-        if (quantity > currentQuantity) {
-          return { success: false, message: "Insufficient inventory for sale." };
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: "Invalid product ID." };
         }
-        newQuantity = currentQuantity - quantity;
-      }
-  
-      const updatedProduct = await Product.findByIdAndUpdate(
-        productId,
-        { quantity: newQuantity },
-        { new: true }
-      ).lean();
-  
-      revalidatePath('/admin/products/list');
-      return { 
-        success: true, 
-        data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType 
-      };
+
+        await connectDb();
+
+        const product = await Product.findById(productId).lean();
+        if (!product) {
+            return { success: false, message: "Product not found." };
+        }
+
+        // Calculate new quantity based on transaction type
+        const currentQuantity = product.quantity || 0;
+        let newQuantity: number;
+
+        if (transactionType === 'purchase') {
+            newQuantity = currentQuantity + quantity;
+        } else { // sale
+            if (quantity > currentQuantity) {
+                return { success: false, message: "Insufficient inventory for sale." };
+            }
+            newQuantity = currentQuantity - quantity;
+        }
+
+        const updatedProduct = await Product.findByIdAndUpdate(
+            productId,
+            { quantity: newQuantity },
+            { new: true }
+        ).lean();
+
+        revalidatePath('/admin/products/list');
+        return {
+            success: true,
+            data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType
+        };
     } catch (error) {
-      console.error(error);
-      return { success: false, message: "Failed to update product quantity." };
+        console.error(error);
+        return { success: false, message: "Failed to update product quantity." };
     }
-  };
+};

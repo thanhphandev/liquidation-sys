@@ -36,6 +36,7 @@ import { deleteProduct } from '@/actions/products.action';
 import toast from 'react-hot-toast';
 import ConfirmAction from '../widgets/confirm-action';
 import ChangeQuantityModal from './change-quantity-modal';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 
 interface ProductTableProps {
   data: IProductDetails[],
@@ -43,8 +44,8 @@ interface ProductTableProps {
 }
 
 export function ProductTable({ data, categories }: ProductTableProps) {
-
-
+  const queryClient = useQueryClient();
+ 
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedProduct: IProductDetails | null
@@ -95,18 +96,28 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     }))
   }
 
+  const deleteProductMutation = useMutation({
+      mutationFn: deleteProduct,
+      onSuccess: () => {
+        toast.success("Sản phẩm đã được xóa thành công");
+        queryClient.invalidateQueries({ queryKey: ["products"] });
+        setIsOpen(false);
+      },
+      onError: (error: unknown) => {
+        if (error instanceof Error) {
+          toast.error(error.message);
+        } else {
+          toast.error("Đã xảy ra lỗi khi xóa sản phẩm");
+        }
+      }    
+    });
+
   const confirmDelete = async () => {
     try {
       const { selectedProduct } = modal;
 
       if (!selectedProduct) return;
-
-      const result = await deleteProduct(selectedProduct._id);
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      }
-      toast.success("Sản phẩm đã được xóa thành công");
-
+      deleteProductMutation.mutate(selectedProduct._id);
       setIsOpen(false);
 
     } catch (error) {

@@ -9,10 +9,11 @@ import { toast } from 'react-hot-toast'
 import { addToBlacklist } from '@/actions/blacklist.action'
 import { useQuery } from '@tanstack/react-query'
 import { getOrders } from '@/actions/order.action'
+import Loading from '@/components/widgets/loading'
 
 
 const OrderList = () => {
-  const { data: orders } = useQuery({
+  const { data: orders, isPending } = useQuery({
     queryKey: ["orders"],
     queryFn: getOrders 
   });
@@ -43,6 +44,9 @@ const OrderList = () => {
     }
   }
 
+  if(isPending){
+    return <Loading />
+  }
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn hàng</h1>

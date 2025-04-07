@@ -53,7 +53,7 @@ export const ProductColumn = (
         const categoryListName = category.map(e => e.name);
         const displayNames = categoryListName.slice(0, 2);
         const remaining = categoryListName.length - 2;
-      
+
         return (
           <div>
             {displayNames.join(", ")}
@@ -61,7 +61,7 @@ export const ProductColumn = (
             {categoryListName.length === 0 && "Chưa phân loại"}
           </div>
         );
-      },      
+      },
       filterFn: (row, _, filterValue) => {
         if (!row.original.category) return false;
         const category = row.getValue("category") as ICategoryInput[];
@@ -86,7 +86,11 @@ export const ProductColumn = (
     {
       accessorKey: "quantity",
       header: "SL",
-      cell: ({ row }) => <div>{row.getValue("quantity")}</div>,
+      cell: ({ row }) => (
+        <div>
+          {row.getValue("quantity") === 0 ? 'hết hàng' : row.getValue("quantity")}
+        </div>
+      ),
     },
     {
       accessorKey: "priority",

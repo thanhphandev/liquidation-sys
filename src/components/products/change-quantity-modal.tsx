@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -23,6 +23,7 @@ import {
 import { changeQuantityProduct } from '@/actions/products.action'
 import toast from 'react-hot-toast'
 import { MinusIcon, PlusIcon, ShoppingCartIcon, PackageIcon } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface QuantityTransactionModalProps {
   isOpen: boolean
@@ -35,9 +36,9 @@ export default function QuantityTransactionModal({
   setIsOpen,
   product
 }: QuantityTransactionModalProps) {
+  const queryClient = useQueryClient()
   const [quantity, setQuantity] = useState<number>(0)
   const [transactionType, setTransactionType] = useState<'purchase' | 'sale'>('purchase')
-  const [isLoading, setIsLoading] = useState<boolean>(false)
 
   useEffect(() => {
     if (isOpen) {
@@ -61,10 +62,25 @@ export default function QuantityTransactionModal({
       setQuantity(prev => prev - 1)
     }
   }
+  const changeQuantityMutation = useMutation({
+    mutationFn: ({ productId, quantity, transactionType }: { productId: string; quantity: number; transactionType: 'purchase' | 'sale' }) =>
+      changeQuantityProduct(productId, quantity, transactionType),
+    onSuccess: () => {
+      toast.success("Số lượng sản phẩm đã được cập nhật thành công");
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+    onError: (error) => {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Đã xảy ra lỗi khi cập nhật số lượng sản phẩm");
+      }
+    },
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!product?._id) return
     if (quantity <= 0) {
       toast.error("Số lượng phải lớn hơn 0")
@@ -78,27 +94,22 @@ export default function QuantityTransactionModal({
     }
 
     try {
-      setIsLoading(true)
-      const result = await changeQuantityProduct(product._id, quantity, transactionType);
-      
-      if (!result.success) {
-        toast.error(result.message || `Đã xảy ra lỗi khi ${transactionType === 'sale' ? 'bán' : 'nhập'} sản phẩm`)
-        return
-      }
-      
-      toast.success(`${transactionType === 'sale' ? 'Bán' : 'Nhập'} sản phẩm thành công`)
+      changeQuantityMutation.mutate({
+        productId: product._id,
+        quantity,
+        transactionType
+      })
+
       setIsOpen(false)
     } catch (error) {
       console.error(error)
       toast.error(`Đã xảy ra lỗi khi ${transactionType === 'sale' ? 'bán' : 'nhập'} sản phẩm`)
-    } finally {
-      setIsLoading(false)
     }
   }
 
   const getTransactionTitle = () => {
-    return transactionType === 'sale' 
-      ? 'Nhập số lượng đã bán' 
+    return transactionType === 'sale'
+      ? 'Nhập số lượng đã bán'
       : 'Nhập số lượng nhập kho'
   }
 
@@ -109,7 +120,7 @@ export default function QuantityTransactionModal({
   }
 
   const getButtonText = () => {
-    if (isLoading) return "Đang xử lý..."
+    if (changeQuantityMutation.isPending) return "Đang xử lý..."
     return transactionType === 'sale' ? "Xác nhận bán" : "Xác nhận nhập kho"
   }
 
@@ -122,7 +133,7 @@ export default function QuantityTransactionModal({
             {getDescriptionText()}
           </DialogDescription>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="space-y-3">
             <div className="flex flex-col space-y-1.5">
@@ -134,7 +145,7 @@ export default function QuantityTransactionModal({
                 className="bg-muted"
               />
             </div>
-            
+
             <div className="flex flex-col space-y-1.5">
               <Label htmlFor="currentQuantity">Số lượng tồn kho</Label>
               <Input
@@ -147,8 +158,8 @@ export default function QuantityTransactionModal({
 
             <div className="flex flex-col space-y-1.5">
               <Label htmlFor="transactionType">Loại giao dịch</Label>
-              <Select 
-                value={transactionType} 
+              <Select
+                value={transactionType}
                 onValueChange={(value) => setTransactionType(value as 'purchase' | 'sale')}
               >
                 <SelectTrigger>
@@ -170,15 +181,15 @@ export default function QuantityTransactionModal({
                 </SelectContent>
               </Select>
             </div>
-            
+
             <div className="flex flex-col space-y-1.5">
               <Label htmlFor="transactionQuantity">
                 {transactionType === 'sale' ? 'Số lượng bán' : 'Số lượng nhập'}
               </Label>
               <div className="flex items-center space-x-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   size="icon"
                   onClick={decrementQuantity}
                   disabled={quantity <= 0}
@@ -193,9 +204,9 @@ export default function QuantityTransactionModal({
                   onChange={handleQuantityChange}
                   className="flex-1"
                 />
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   size="icon"
                   onClick={incrementQuantity}
                 >
@@ -204,21 +215,21 @@ export default function QuantityTransactionModal({
               </div>
             </div>
           </div>
-          
+
           <DialogFooter>
-            <Button 
+            <Button
               className='bg-red-500 hover:bg-red-600 text-white'
-              type="button" 
-              variant="outline" 
+              type="button"
+              variant="outline"
               onClick={() => setIsOpen(false)}
-              disabled={isLoading}
+              disabled={changeQuantityMutation.isPending}
             >
               Hủy
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-blue-500 text-white hover:bg-blue-600"
-              disabled={isLoading || quantity <= 0}
+              disabled={changeQuantityMutation.isPending}
               variant={transactionType === 'sale' ? 'default' : 'secondary'}
             >
               {getButtonText()}

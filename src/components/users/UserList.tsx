@@ -10,11 +10,13 @@ import { deleteUser } from '@/actions/user.action';
 import Link from 'next/link';
 import ConfirmAction from '../widgets/confirm-action';
 import { getAllUsers } from '@/actions/user.action'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Loading from '../widgets/loading';
 
 
 export default function UserList() {
-  const { data } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isPending } = useQuery({
     queryKey: ["users"],
     queryFn: getAllUsers 
   });
@@ -56,20 +58,30 @@ export default function UserList() {
     }))
   }
 
+  const deleteUserMutation = useMutation({
+    mutationFn: deleteUser,
+    onSuccess: () => {
+      toast.success("Người dùng đã được xóa thành công");
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      setIsOpen(false);
+    },
+    onError: (error: unknown) => {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      }
+    }    
+  });
+
+
   const confirmDelete = async () => {
     try {
       const { selectedUser } = modal;
 
       if (!selectedUser) return;
 
-      const result = await deleteUser(selectedUser.id);
-
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      } else {
-        toast.success("Người dùng đã được xóa thành công");
-      }
-
+      deleteUserMutation.mutate(selectedUser.id);
       setIsOpen(false);
 
     } catch (error) {
@@ -98,6 +110,10 @@ export default function UserList() {
       console.error(error);
     }
   };
+
+  if (isPending) {
+    return <Loading />;
+  }
 
   return (
     <>

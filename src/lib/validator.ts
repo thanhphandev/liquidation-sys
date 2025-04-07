@@ -102,7 +102,7 @@ export const OrderInputSchema = z.object({
     phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().optional(),
+    address: z.string().min(5, {message: "Vui lòng nhập chi tiết địa chỉ"}),
     note: z.string().optional(),
     referralCode: z.string()
         .optional()
@@ -123,6 +123,8 @@ export const SettingInputSchema = z.object({
     maintenanceMode: z.boolean(),
     minPaymentAmount: z.number(),
     banners: z.string().array().optional(),
+    facebookLink: z.string().url({ message: 'Địa chỉ liên kết không hợp lệ.' }).optional().or(z.literal("")),
+    zaloLink: z.string().url({ message: 'Địa chỉ liên kết không hợp lệ.' }).optional().or(z.literal("")),
 })
 
 export const BlacklistSchema = z.object({

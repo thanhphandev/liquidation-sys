@@ -42,7 +42,15 @@ const SettingSchema = new Schema({
     },
     banners: [{
         type: String
-    }]
+    }],
+    facebookLink: {
+        type: String,
+        required: false,
+    },
+    zaloLink: {
+        type: String,
+        required: false,
+    }
 },
     {
         timestamps: true,

@@ -37,7 +37,6 @@ export async function middleware(req: NextRequest) {
         cache: 'no-store',
     });
 
-    // Lưu vào cache
     sessionCache.set(cacheKey, {
         session,
         expires: Date.now() + CACHE_TTL

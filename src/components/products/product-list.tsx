@@ -1,21 +1,28 @@
 'use client'
+
 import { useQueries } from '@tanstack/react-query';
 import { ProductTable } from './product-table'
 import Link from 'next/link'
 import { getAllProducts } from '@/actions/products.action';
 import { getAllParentCategories } from '@/actions/categories.action';
+import Loading from '@/components/widgets/loading'
 
 export default function ProductList() {
   const [
-    { data: products},
-    { data: categories},
-  ]
-    = useQueries({
-      queries: [
-        { queryKey: ["products"], queryFn: () => getAllProducts()},
-        { queryKey: ["categories"], queryFn: getAllParentCategories},
-      ]
-    });
+    { data: products, isLoading: isLoadingProducts },
+    { data: categories, isLoading: isLoadingCategories },
+  ] = useQueries({
+    queries: [
+      { queryKey: ["products"], queryFn: () => getAllProducts(undefined, true) }, // get product include quantity zero
+      { queryKey: ["categories"], queryFn: getAllParentCategories },
+    ]
+  });
+
+  if (isLoadingProducts || isLoadingCategories) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
     <div className="container mx-auto py-5">
@@ -30,5 +37,5 @@ export default function ProductList() {
 
       <ProductTable data={products || []} categories={categories || []} />
     </div >
-  )
+  );
 }

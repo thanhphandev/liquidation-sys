@@ -8,10 +8,12 @@ import { WithdrawalStatusModal } from './withdrawal-status-modal';
 import { toast } from 'react-hot-toast';
 import { getAllWithdrawalRequests, processWithdrawalRequest } from '@/actions/collaborator.action';
 import { useQuery } from '@tanstack/react-query';
+import Loading from '@/components/widgets/loading';
+
 
 export default function WithdrawalsList() {
 
-    const { data } = useQuery({
+    const { data, isPending } = useQuery({
       queryKey: ["withdrawal"],
       queryFn: getAllWithdrawalRequests
     });
@@ -44,6 +46,9 @@ export default function WithdrawalsList() {
             console.log(`Error processing request: ${error}`);
             toast.error('Có lỗi xảy ra khi xử lý yêu cầu rút tiền');
         }
+    }
+    if(isPending){
+        return <Loading />
     }
 
     return (

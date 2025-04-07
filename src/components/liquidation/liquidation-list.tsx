@@ -8,12 +8,13 @@ import { LiquidationTable } from './liquidation-table'
 import ConfirmAction from '../widgets/confirm-action'
 import { deleteLiquidation, getLiquidations } from '@/actions/liquidation.action'
 import toast from 'react-hot-toast'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Loading from '../widgets/loading';
 
 
 const LiquidationList = () => {
-
-  const { data } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isPending } = useQuery({
     queryKey: ["liquidations"],
     queryFn: getLiquidations
   });
@@ -45,19 +46,27 @@ const LiquidationList = () => {
     }))
   }
 
+  const deleteLiquidationMutation = useMutation({
+    mutationFn: deleteLiquidation,
+    onSuccess: () => {
+      toast.success("Sản phẩm thanh lý đã được xóa thành công");
+      queryClient.invalidateQueries({ queryKey: ["liquidations"] });
+      setIsOpen(false);
+    },
+    onError: (error: unknown) => {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Đã xảy ra lỗi khi xóa Sản phẩm thanh lý");
+      }
+    }
+  });
   const confirmDelete = async () => {
     try {
       const { selectedEntity } = modal;
 
       if (!selectedEntity) return;
-
-      const result = await deleteLiquidation(selectedEntity._id);
-
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      }
-      toast.success("Sản phẩm đã được xóa thành công");
-
+      deleteLiquidationMutation.mutate(selectedEntity._id);
       setIsOpen(false);
 
     } catch (error) {
@@ -65,7 +74,9 @@ const LiquidationList = () => {
       console.error(error);
     }
   };
-
+  if(isPending){
+    return <Loading />
+  }
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Danh sách đơn thanh lí</h1>
@@ -83,5 +94,5 @@ const LiquidationList = () => {
   )
 }
 
-export default LiquidationList 
+export default LiquidationList
 

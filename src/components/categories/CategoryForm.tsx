@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -14,6 +13,7 @@ import { createCategory, updateCategory } from "@/actions/categories.action";
 import { CategoryInputSchema } from "@/lib/validator";
 import { CategoryType } from "@/models/category.model";
 import { generateSlug } from "@/lib/utils";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface CategoryFormProps {
   initialData?: Partial<CategoryType>;
@@ -22,50 +22,42 @@ interface CategoryFormProps {
 }
 
 export function CategoryForm({ initialData, categoryId, setIsOpen }: CategoryFormProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
 
+  const mutation = useMutation({
+    mutationFn: async (values: z.infer<typeof CategoryInputSchema>) => {
+      values.slug = generateSlug(values.name);
+      return initialData && categoryId
+        ? updateCategory(categoryId, values)
+        : createCategory(values);
+    },
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success(initialData ? "Danh mục đã được cập nhật" : "Danh mục đã được tạo");
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+        setIsOpen(false);
+        if (!initialData) form.reset();
+      } else {
+        toast.error(result.message || "Đã xảy ra lỗi");
+      }
+    },
+    onError: () => {
+      toast.error("Đã xảy ra lỗi khi xử lý danh mục");
+    }
+  });
+  
   const form = useForm<z.infer<typeof CategoryInputSchema>>({
     resolver: zodResolver(CategoryInputSchema),
     defaultValues: initialData || { name: "", slug: "", image_url: "" },
   });
 
-  // Xử lý submit form
   const onSubmit = useCallback(
-    async (values: z.infer<typeof CategoryInputSchema>) => {
-      try {
-        values.slug = generateSlug(values.name);
-        let result;
-
-        if (initialData && categoryId) {
-          result = await updateCategory(categoryId, values);
-        } else {
-          result = await createCategory(values);
-        }
-
-        if (result.success) {
-          setIsOpen(false);
-          toast.success(initialData ? "Danh mục đã được cập nhật" : "Danh mục đã được tạo");
-          router.refresh();
-          if (!initialData) form.reset();
-        } else {
-          toast.error(result.message || "Đã xảy ra lỗi");
-
-          if (result.errors) {
-            Object.entries(result.errors).forEach(([key]) => {
-              form.setError(key as keyof typeof values, {
-                type: "manual",
-                message: result.errors._errors?.join(", ") || "Lỗi không xác định",
-              });
-            });
-          }
-        }
-      } catch (error) {
-        toast.error("Đã xảy ra lỗi khi xử lý danh mục");
-        console.error(error);
-      }
+    (values: z.infer<typeof CategoryInputSchema>) => {
+      mutation.mutate(values);
     },
-    [form, router, initialData, categoryId, setIsOpen]
+    [mutation]
   );
+  
 
   return (
     <Card className="w-full max-w-2xl mx-auto">
@@ -95,8 +87,8 @@ export function CategoryForm({ initialData, categoryId, setIsOpen }: CategoryFor
               />
             ))}
 
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Đang xử lý..." : initialData ? "Cập nhật" : "Tạo danh mục"}
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Đang xử lý..." : initialData ? "Cập nhật" : "Tạo danh mục"}
             </Button>
           </form>
         </Form>

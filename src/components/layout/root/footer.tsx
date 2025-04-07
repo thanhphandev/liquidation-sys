@@ -21,6 +21,8 @@ const Footer = () => {
     const { settings } = useSettingsStore();
     const contactEmail = useMemo(() => settings?.contactEmail || 'phuquysvmt@gmail.com', [settings]);
     const contactPhone = useMemo(() => settings?.contactPhone || '0974059437', [settings]);
+    const facebookLink = useMemo(() => settings?.facebookLink || '', [settings]);
+    const zaloLink = useMemo(() => settings?.zaloLink || 'https://zalo.me/0974059437', [settings]);
 
     return (
         <footer className="bg-[#61504C] text-white">
@@ -33,22 +35,23 @@ const Footer = () => {
                         <p className="text-gray-300 text-sm leading-relaxed">
                             Nơi mang đến cơ hội thứ hai cho những món đồ chất lượng và giúp bạn tìm thấy những món đồ độc đáo với giá hợp lý.
                         </p>
-                        <div className="flex items-center space-x-3 pt-4">
-                            <Link
-                                href={'#'}
+                        {zaloLink || facebookLink && <div className="flex items-center space-x-3 pt-4">
+                            {facebookLink && <Link
+                                href={`${facebookLink}`}
                                 className="rounded-full transition-all flex items-center justify-center w-10 h-10"
                                 aria-label="Facebook"
                             >
                                 <Image src="/facebook.png" alt="Facebook" width={40} height={40} className="w-8 h-8" />
-                            </Link>
-                            <Link
-                                href={'#'}
+                            </Link>}
+                            {zaloLink && <Link
+                                href={`${zaloLink}`}
                                 className="rounded-full transition-all flex items-center justify-center w-10 h-10"
                                 aria-label={"Zalo"}
                             >
                                 <Image src="/zalo.svg" alt="Zalo" width={40} height={40} className="w-8 h-8" />
-                            </Link>
-                        </div>
+                            </Link>}
+
+                        </div>}
                     </div>
 
                     {/* Column 2: Links */}

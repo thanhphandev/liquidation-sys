@@ -7,6 +7,7 @@ import { ICategoryInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
 import { getSession } from './auth.action';
+import { Product } from '@/models/product.model';
 
 export const createCategory = async (category: ICategoryInput) => {
     try {
@@ -24,7 +25,7 @@ export const createCategory = async (category: ICategoryInput) => {
 
         const existingCategory = await Category.findOne({ name: category.name }).lean();
         if (existingCategory) {
-            return { success: false, message: "Category already exists." };
+            return { success: false, message: "Danh mục này đã tồn tại rồi!." };
         }
 
         const newCategory = await Category.create(category);
@@ -103,14 +104,10 @@ export const updateCategory = async (_id: string, updatedData: ICategoryInput) =
         // Kiểm tra xem tên mới có bị trùng với category khác không
         const duplicateCategory = await Category.findOne({ name: updatedData.name });
         if (duplicateCategory && String(duplicateCategory._id) !== _id) {
-            return { success: false, message: "Category with this name already exists." };
+            return { success: false, message: "Danh mục này đã tồn tại rồi!." };
         }
 
-        // Cập nhật category
         const updatedCategory = await Category.findByIdAndUpdate(_id, updatedData, { new: true });
-
-        // Xóa cache trang admin categories để cập nhật dữ liệu
-        revalidatePath("/admin/categories");
 
         return { success: true, data: JSON.parse(JSON.stringify(updatedCategory)) as CategoryType };
     } catch (error) {
@@ -137,6 +134,11 @@ export const deleteCategory = async (_id: string) => {
         const existingCategory = await Category.findById(_id).populate("subcategories").lean().exec();
         if (!existingCategory) {
             return { success: false, message: "Category not found." };
+        }
+
+        const usedByProducts = await Product.findOne({ category: _id }).lean();
+        if (usedByProducts) {
+            return { success: false, message: "Category is in use by a product and cannot be deleted." };
         }
 
         if (existingCategory.has_parent) {

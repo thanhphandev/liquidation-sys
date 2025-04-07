@@ -11,7 +11,8 @@ import { toast } from 'react-hot-toast'
 import { deleteCategory, getAllParentCategories } from '@/actions/categories.action';
 // import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
 import ConfirmAction from '../widgets/confirm-action';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Loading from '../widgets/loading';
 
 enum ModalType {
   NONE,
@@ -23,11 +24,13 @@ enum ModalType {
 
 const CategoryList = () => {
 
-  const { data } = useQuery({
+  const queryClient = useQueryClient();
+  const { isPending, isError, data, } = useQuery({
     queryKey: ["categories"],
-    queryFn: getAllParentCategories
+    queryFn: getAllParentCategories,
+    staleTime: 1000 * 60 * 5
   });
-
+  
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCategory: CategoryType | null
@@ -78,20 +81,29 @@ const CategoryList = () => {
     }))
   }
 
+  const deleteCategoryMutation = useMutation({
+    mutationFn: deleteCategory,
+    onSuccess: () => {
+      toast.success("Danh mục đã được xóa thành công");
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      setIsOpen(false);
+    },
+    onError: (error: unknown) => {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      }
+    }    
+  });
+
   const confirmDelete = async () => {
     try {
       const { selectedCategory } = modal;
 
       if (!selectedCategory) return;
 
-      const result = await deleteCategory(selectedCategory._id);
-
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      }
-      toast.success("Danh mục đã được xóa thành công");
-
-      setIsOpen(false);
+      deleteCategoryMutation.mutate(selectedCategory._id);
 
     } catch (error) {
       toast.error("Đã xảy ra lỗi khi xóa danh mục");
@@ -142,6 +154,8 @@ const CategoryList = () => {
         )
     }
   }
+  if (isPending) return <Loading />;
+  if (isError) return <div className="text-red-500">Không thể tải danh mục</div>;
 
   return (
     <>
