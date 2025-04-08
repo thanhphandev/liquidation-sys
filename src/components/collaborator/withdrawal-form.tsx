@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { getCollaboratorProfile, requestWithdrawal } from '@/actions/collaborator-profile.action'
+import {  requestWithdrawal } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
 import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
@@ -19,23 +19,14 @@ import { formatMoney } from '@/lib/utils'
 import { AlertCircle } from 'lucide-react'
 import useSettingsStore from '@/stores/settings-store'
 import { useForm } from 'react-hook-form'
-import { useQuery } from '@tanstack/react-query'
 
-// interface WithdrawalFormProps {
-//   balance: number
-//   bankInfoComplete: boolean
-// }
+interface WithdrawalFormProps {
+  balance: number
+  bankInfoComplete: boolean
+}
 
-export function WithdrawalForm() {
-  const { data: profile } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  });
-
-  const balance= profile?.balance || 0
-  const bankInfoComplete = profile && profile.bankInfo?.accountNumber && 
-                     profile.bankInfo?.bankName && 
-                     profile.bankInfo?.accountHolder
+export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormProps) {
+  
  const [isLoading, setIsLoading] = useState(false)
   const { settings } = useSettingsStore()
   const minWithdrawalAmount = settings?.minPaymentAmount || 0

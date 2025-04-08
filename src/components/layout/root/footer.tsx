@@ -35,7 +35,7 @@ const Footer = () => {
                         <p className="text-gray-300 text-sm leading-relaxed">
                             Nơi mang đến cơ hội thứ hai cho những món đồ chất lượng và giúp bạn tìm thấy những món đồ độc đáo với giá hợp lý.
                         </p>
-                        {zaloLink || facebookLink && <div className="flex items-center space-x-3 pt-4">
+                        <div className="flex items-center space-x-3 pt-4">
                             {facebookLink && <Link
                                 href={`${facebookLink}`}
                                 className="rounded-full transition-all flex items-center justify-center w-10 h-10"
@@ -50,6 +50,7 @@ const Footer = () => {
                             >
                                 <Image src="/zalo.svg" alt="Zalo" width={40} height={40} className="w-8 h-8" />
                             </Link>}
+
                         </div>
                     </div>
 

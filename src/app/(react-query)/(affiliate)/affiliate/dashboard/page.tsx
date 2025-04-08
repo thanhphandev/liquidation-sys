@@ -1,25 +1,25 @@
+'use client'
+
 import ReferralCard from '@/components/affiliate/referrals-card'
 import React from 'react'
 import CommissionHistory from '@/components/affiliate/commission-history'
 import PerformanceSummary from '@/components/affiliate/performance-summary'
-import type { Metadata } from 'next'
 import { WelcomePane } from '@/components/affiliate/welcome-pane'
+import { useQuery } from '@tanstack/react-query';
+import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
 
-export const metadata: Metadata = {
-  title: 'Thông tin tổng quan',
-  description: 'Tổng quan về hệ thống cộng tác viên',
-}
-
-export const dynamic = "force-dynamic"
-
-const Page = async () => {
+const Page = () => {
+  const { data: profile } = useQuery({
+    queryKey: ["collaboratorProfile"],
+    queryFn: getCollaboratorProfile
+  });
 
   return (
     <div className="container mx-auto space-y-8">
       <WelcomePane />
-      <PerformanceSummary />
-      <ReferralCard />
-      <CommissionHistory />
+      {profile && <PerformanceSummary data={profile} />}
+      {profile && <ReferralCard profile={profile}/>}
+      {profile && <CommissionHistory commissionHistory={profile?.commissionHistory}/>}
     </div>
   )
 }

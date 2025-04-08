@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BankInfoSchema } from '@/lib/validator'
-import { BankInfoType } from '@/types'
+import type { BankInfoType } from '@/types'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -17,11 +17,10 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { getCollaboratorProfile, updateBankInfo } from '@/actions/collaborator-profile.action'
+import { updateBankInfo } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { CreditCard, User, Search, ChevronDown } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 
 interface BankOrWallet {
   id: string
@@ -33,11 +32,10 @@ interface BankOrWallet {
   type: 'bank' | 'ewallet'
 }
 
-export function BankInfoForm() {
-  const { data: profile } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  });
+interface BankInfoFormProps {
+  bankInfo?: BankInfoType
+}
+export function BankInfoForm({ bankInfo }: BankInfoFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [banks, setBanks] = useState<BankOrWallet[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -46,7 +44,7 @@ export function BankInfoForm() {
 
   const form = useForm<BankInfoType>({
     resolver: zodResolver(BankInfoSchema),
-    defaultValues: profile?.bankInfo || {
+    defaultValues: bankInfo || {
       accountNumber: '',
       bankName: '',
       accountHolder: '',
@@ -64,9 +62,9 @@ export function BankInfoForm() {
 
           setBanks(allItems)
 
-          if (profile?.bankInfo.bankName) {
+          if (bankInfo?.bankName) {
             const initialBank = allItems.find(
-              bank => bank.shortName.toLowerCase() === profile?.bankInfo.bankName.toLowerCase()
+              bank => bank.shortName.toLowerCase() === bankInfo?.bankName.toLowerCase()
             )
             if (initialBank) {
               setSelectedOption(initialBank)
@@ -80,7 +78,7 @@ export function BankInfoForm() {
     }
 
     fetchBanksAndEwallets()
-  }, [profile])
+  }, [bankInfo])
 
   async function onSubmit(data: BankInfoType) {
     setIsLoading(true)
@@ -103,7 +101,6 @@ export function BankInfoForm() {
     }
   }
 
-  // Lọc danh sách ngân hàng và ví điện tử theo từ khóa tìm kiếm
   const filteredOptions = banks.filter(
     option =>
       option.shortName.toLowerCase().includes(searchTerm.toLowerCase()) ||

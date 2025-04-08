@@ -203,29 +203,39 @@ export const getProductsByCategoryAndSubcategory = async (
     }
 };
 
-
-export const getProductsByCategories = async (slug: string[], page: number = 1, limit: number = 20) => {
+export const getRelatedProducts = async ({
+    categorySlugs,
+    excludeProductId,
+    limit = 4,
+  }: {
+    categorySlugs: string[]
+    excludeProductId?: string
+    limit?: number
+  }) => {
     try {
-        await connectDb();
-
-        const [products, total] = await Promise.all([
-            Product.find({ category: { $in: slug }, quantity: { $gt: 0 } })
-                .populate("category")
-                .sort({ createdAt: -1 })
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .lean(),
-            Product.countDocuments({ category: { $in: slug }, quantity: { $gt: 0 } }),
-        ]);
-
-        const response = { products: (JSON.parse(JSON.stringify(products))) as IProductDetails[], total, category: "Undefined" };
-
-        return response;
+      await connectDb()
+  
+      const query = {
+        category: { $in: categorySlugs },
+        quantity: { $gt: 0 },
+        _id: { $ne: excludeProductId }, // loại trừ sản phẩm hiện tại
+      }
+  
+      const products = await Product.find(query)
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean()
+        .populate("category")
+  
+      return JSON.parse(JSON.stringify(products)) as IProductDetails[]
     } catch (error) {
-        console.error(error);
-        return { products: [], total: 0, category: "Danh mục không tồn tại" };
+      console.error('getRelatedProducts error:', error)
+      return []
     }
-};
+
+  }
+  
+
 export const getProductsBySubcategory = async (slug: string, page: number = 1, limit: number = 20) => {
     try {
         await connectDb();

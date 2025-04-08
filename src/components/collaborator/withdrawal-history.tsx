@@ -14,12 +14,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { formatMoney, formatDate } from "@/lib/utils"
-import { getCollaboratorProfile } from "@/actions/collaborator-profile.action"
-import { useQuery } from "@tanstack/react-query"
+import type { WithdrawalRequestType } from "@/types"
 
-// interface WithdrawalHistoryProps {
-//   history: WithdrawalRequestType[]
-// }
+interface WithdrawalHistoryProps {
+  history: WithdrawalRequestType[]
+}
 
 const statusConfig = {
   pending: { color: "bg-yellow-100 text-yellow-800", label: "Đang xử lý" },
@@ -27,15 +26,11 @@ const statusConfig = {
   rejected: { color: "bg-red-100 text-red-800", label: "Từ chối" }
 }
 
-export function WithdrawalHistory() {
-  const { data: profile } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  });
+export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
+  
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(5)
-  const history = profile?.withdrawalHistory || []
-  // Sort history by date (newest first)
+
   const historyOrdered = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
   // Calculate pagination values

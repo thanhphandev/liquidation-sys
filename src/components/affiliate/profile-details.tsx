@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { formatDate } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { User, Mail, Phone, Calendar, Link, Check, Edit2, Copy, AlertCircle, LockKeyhole } from 'lucide-react'
-import { changeReferralCode, getCollaboratorProfile } from '@/actions/collaborator-profile.action'
+import { changeReferralCode } from '@/actions/collaborator-profile.action'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { z } from 'zod'
@@ -14,27 +14,18 @@ import { toast } from 'react-hot-toast'
 import { ReferralCodeSchema } from '@/lib/validator'
 import { ModalAction } from '../widgets/modal-action'
 import UpdatePasswordModal from '../auth/update-password-modal'
-import { useQuery } from '@tanstack/react-query'
-
+import type { ICollaboratorDetails } from "@/types";
 // Form data type
 type ReferralFormData = {
   referralCode: string
 }
 
-// interface ProfileDetailsProps {
-//   name: string
-//   email: string
-//   phone: string
-//   memberSince: Date
-//   referralCode: string
-// }
+interface ProfileDetailsProps {
+  profile: ICollaboratorDetails
+}
 
-export function ProfileDetails() {
-  const { data: profile } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  });
-
+export function ProfileDetails({ profile } : ProfileDetailsProps) {
+  
   const initialReferralCode = profile ? profile.referralCode : "";
   const [isEditing, setIsEditing] = useState(false)
   const [referralCode, setReferralCode] = useState(initialReferralCode)
@@ -51,8 +42,6 @@ export function ProfileDetails() {
       referralCode: initialReferralCode
     }
   });
-
-
 
   const onSubmit = async (data: ReferralFormData) => {
     const cleanedReferralCode = data.referralCode.trim().replace(/\s+/g, '').toUpperCase();

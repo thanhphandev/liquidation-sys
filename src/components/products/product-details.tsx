@@ -438,7 +438,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
         <div className="mb-10">
           <RelatedProducts
             currentProductId={product._id}
-            categorySlug={categoryListId}
+            categorySlugs={categoryListId}
           />
         </div>
       </div>

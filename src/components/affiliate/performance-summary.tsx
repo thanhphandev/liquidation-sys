@@ -4,23 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpIcon, ArrowDownIcon, Users, DollarSign, Percent } from "lucide-react";
 import { formatMoney } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
-import { getCollaboratorProfile } from "@/actions/collaborator-profile.action";
-import { ICollaboratorDetails } from "@/types";
+import type { ICollaboratorDetails } from "@/types";
 
-// interface PerformanceSummaryProps {
-//   balance: number;
-//   totalReferrals: number;
-//   commissionRate: number;
-//   lastMonthEarnings?: number;
-// }
-
-const PerformanceSummary = () => {
-
-  const { data } = useQuery({
-    queryKey: [ "collaboratorProfile" ],
-    queryFn: getCollaboratorProfile
-  })
+const PerformanceSummary = ({ data }: { data : ICollaboratorDetails}) => {
 
   const performanceCards = (data: ICollaboratorDetails) => [
     {

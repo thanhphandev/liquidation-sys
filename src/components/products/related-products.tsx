@@ -1,8 +1,8 @@
 'use client'
 
-import { getProductsByCategories } from '@/actions/products.action'
+import { getRelatedProducts } from '@/actions/products.action'
 import { IProductDetails } from '@/types'
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import ProductCard from './product-card'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,23 +10,27 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 interface RelatedProductsProps {
   currentProductId: string
-  categorySlug: string[]
+  categorySlugs: string[]
   limit?: number
 }
 
-const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedProductsProps) => {
+const RelatedProducts = ({ currentProductId, categorySlugs, limit = 4 }: RelatedProductsProps) => {
   const [relatedProducts, setRelatedProducts] = useState<IProductDetails[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const fetchRelatedProducts = useCallback(async () => {
-    if (!categorySlug) return
+    if (!categorySlugs || categorySlugs.length === 0) return
 
     setIsLoading(true)
     setError(null)
 
     try {
-      const { products } = await getProductsByCategories(categorySlug, 1, 4);
+      const products = await getRelatedProducts({
+        categorySlugs,
+        excludeProductId: currentProductId,
+        limit,
+      })
       setRelatedProducts(products)
     } catch (error) {
       console.error("Failed to fetch related products", error)
@@ -34,17 +38,11 @@ const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedP
     } finally {
       setIsLoading(false)
     }
-  }, [categorySlug])
+  }, [categorySlugs, currentProductId, limit])
 
   useEffect(() => {
     fetchRelatedProducts()
   }, [fetchRelatedProducts])
-
-  const filteredProducts = useMemo(() =>
-    relatedProducts.filter(product =>
-      product._id !== currentProductId
-    ), [relatedProducts, currentProductId]
-  )
 
   const handleRetry = () => {
     fetchRelatedProducts()
@@ -69,9 +67,9 @@ const RelatedProducts = ({ currentProductId, categorySlug, limit = 4 }: RelatedP
         </div>
       ) : error ? (
         <p className="text-red-500">Không thể tải sản phẩm liên quan.</p>
-      ) : filteredProducts.length > 0 ? (
+      ) : relatedProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6">
-          {filteredProducts.map(product => (
+          {relatedProducts.map(product => (
             <ProductCard key={product._id} product={product} />
           ))}
         </div>

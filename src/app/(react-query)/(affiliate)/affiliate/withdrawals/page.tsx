@@ -1,16 +1,20 @@
+'use client'
+
 import { WithdrawalForm } from '@/components/collaborator/withdrawal-form'
 import { WithdrawalHistory } from '@/components/collaborator/withdrawal-history'
-import type { Metadata } from 'next'
+import { useQuery } from '@tanstack/react-query';
+import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
 
-export const metadata: Metadata = {
-  title: 'Rút tiền',
-  description: 'Quản lý rút tiền cho tài khoản cộng tác viên',
-}
+export default function AffiliateWithdrawalsPage() {
+  const { data: profile } = useQuery({
+    queryKey: ["collaboratorProfile"],
+    queryFn: getCollaboratorProfile
+  });
 
-export const dynamic = 'force-dynamic'
+  const bankInfoComplete = !!(profile && profile.bankInfo?.accountNumber &&
+    profile.bankInfo?.bankName &&
+    profile.bankInfo?.accountHolder);
 
-export default async function AffiliateWithdrawalsPage() {
-  
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -19,13 +23,13 @@ export default async function AffiliateWithdrawalsPage() {
           Quản lý việc rút tiền từ tài khoản cộng tác viên của bạn
         </p>
       </div>
-      
+
       <div className="grid grid-cols-1 gap-6">
-        <WithdrawalForm />
+        <WithdrawalForm balance={profile?.balance ?? 0} bankInfoComplete={bankInfoComplete}/>
       </div>
-      
+
       <div className="mt-6">
-          <WithdrawalHistory />
+        <WithdrawalHistory history={profile?.withdrawalHistory || []}/>
       </div>
     </div>
   )

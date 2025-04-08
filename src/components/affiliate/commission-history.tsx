@@ -14,24 +14,18 @@ import { formatDate, formatMoney, getStatusStyle } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
-import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
-import { useQuery } from '@tanstack/react-query';
+import type { CommissionHistoryType } from '@/types';
 
-// interface CommissionHistoryProps {
-//   history: CommissionHistoryType[];
-// }
+interface CommissionHistoryProps {
+  commissionHistory: CommissionHistoryType[];
+}
 
-const CommissionHistory = () => {
+const CommissionHistory = ({ commissionHistory }: CommissionHistoryProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  
-  const { data  } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  })
-  const history = data ? data.commissionHistory : [];
+
   // Sort history by date (newest first)
-  const sortedHistory = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const sortedHistory = commissionHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   
   // Calculate total pages
   const totalPages = Math.ceil(sortedHistory.length / itemsPerPage);

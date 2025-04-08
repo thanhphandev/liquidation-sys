@@ -15,24 +15,16 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { ModalAction } from '../widgets/modal-action';
 import { formatMoney } from '@/lib/utils'
-import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
-import { useQuery } from '@tanstack/react-query';
+import type { ICollaboratorDetails } from "@/types";
 
 interface ReferralCardProps {
-  // referralCode: string;
-  programName?: string;
-  // totalReferrals: number;
-  // totalEarnings: number;
+  profile: ICollaboratorDetails
 }
 
 const ReferralCard = ({
-  programName = "Chương trình cho Cộng tác viên",
+  profile
 }: ReferralCardProps) => {
 
-  const { data: profile  } = useQuery({
-    queryKey: ["collaboratorProfile"],
-    queryFn: getCollaboratorProfile
-  })
   const [showShareModal, setShowShareModal] = useState(false);
   const qrRef = useRef<SVGSVGElement | null>(null);
   const rewardDescription= profile ? `Chia sẻ và nhận ${profile.commissionRate}% hoa hồng từ mỗi đơn hàng` : "Earn rewards for every successful referral!"
@@ -104,7 +96,7 @@ const ReferralCard = ({
         <div className="bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 text-white p-6">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-2xl font-bold">{programName}</h2>
+              <h2 className="text-2xl font-bold">Chương trình cộng tác viên</h2>
               <p className="text-sm text-blue-100 mt-1">{rewardDescription}</p>
             </div>
             <div className="bg-white p-2 rounded-lg shadow-md">

@@ -1,17 +1,16 @@
+'use client'
+
 import { BankInfoForm } from '@/components/collaborator/bank-info-form'
-import ReferralCard from '@/components/affiliate/referrals-card'
 import { ProfileDetails } from '@/components/affiliate/profile-details'
-import type { Metadata } from 'next'
+import { useQuery } from '@tanstack/react-query';
+import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
 
-export const dynamic = 'force-dynamic'
+export default function CollaboratorProfilePage() {
+  const { data: profile } = useQuery({
+    queryKey: ["collaboratorProfile"],
+    queryFn: getCollaboratorProfile
+  });
 
-export const metadata: Metadata = {
-  title: 'Hồ sơ cá nhân',
-  description: 'Quản lý thông tin cá nhân và cài đặt tài khoản của bạn',
-}
-
-export default async function CollaboratorProfilePage() {
-  
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -20,21 +19,14 @@ export default async function CollaboratorProfilePage() {
           Quản lý thông tin cá nhân và cài đặt tài khoản của bạn
         </p>
       </div>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <ProfileDetails />
+        {profile && <ProfileDetails profile={profile} />}
         <div className="space-y-6">
-          <BankInfoForm />
+          <BankInfoForm bankInfo={profile?.bankInfo} />
         </div>
       </div>
 
-      {/* <PasswordChange /> */}
-
-      <div className="mt-6">
-        <ReferralCard 
-          programName="Chương trình Cộng tác viên"
-        />
-      </div>
     </div>
   )
 }

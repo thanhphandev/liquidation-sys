@@ -56,14 +56,12 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
 
   const onSubmit = async (data: IProductInput) => {
     try {
-      // Validate slug: chỉ chấp nhận chữ thường, số và dấu gạch ngang
       const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
       if (data.slug && !slugRegex.test(data.slug)) {
         toast.error("Slug không hợp lệ. Chỉ chứa chữ thường, số và dấu gạch ngang.");
-        return; // Dừng lại nếu slug không hợp lệ
+        return;
       }
   
-      // Nếu không có slug, tự động generate slug từ tên sản phẩm
       if (!data.slug) {
         data.slug = generateSlug(data.name);
       }
