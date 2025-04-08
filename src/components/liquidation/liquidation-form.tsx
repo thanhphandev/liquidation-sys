@@ -82,7 +82,7 @@ export default function LiquidationForm({ type }: Props) {
         return;
       }
 
-      toast.success('Gửi thông tin thanh lí thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
+      toast.success('Gửi thông tin thanh lý thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/thanh-ly-thanh-cong`);
     } catch (error) {
       console.error("Error submitting liquidation order:", error);
@@ -120,7 +120,6 @@ export default function LiquidationForm({ type }: Props) {
                   <li>Thanh toán tiền mặt ngay khi nhận sản phẩm</li>
                   <li>Hỗ trợ vận chuyển miễn phí trong khu vực Long Xuyên</li>
                   <li>Cam kết giá thu mua cạnh tranh nhất thị trường</li>
-                  <li>Hỗ trợ tư vấn 24/7 qua hotline: 0123.456.789</li>
                 </ul>
               </AlertDescription>
             </Alert>

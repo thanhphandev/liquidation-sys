@@ -1,4 +1,3 @@
-import { getAllCollaborators } from '@/actions/collaborator.action';
 import CollaboratorList from '@/components/collaborators/collaborator-list';
 import { Metadata } from 'next';
 
@@ -8,10 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default async function Page() {
-  const result = await getAllCollaborators();
   return (
     <div className="container mx-auto py-10">
-      <CollaboratorList data={result || []} />
+      <CollaboratorList />
     </div>
   )
 }

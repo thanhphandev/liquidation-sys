@@ -3,31 +3,13 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardTitle } from "../ui/card";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { countOrderEachMonth } from "@/actions/analytic.actions";
-
-type Data = {
-  month: string,
-  order: number
-}[]
+import { useQuery } from "@tanstack/react-query";
 
 export default function OrderLineChart() {
   const isMobile = useMediaQuery('(max-width: 400px)');
-  const [data, setData] = useState<Data>([]);
+  const { data } = useQuery({ queryKey: ["orderEachMonth"], queryFn: () => countOrderEachMonth(7) });
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await countOrderEachMonth(7);
-        setData(data)
-      } catch {
-        toast.error("Lỗi khi lấy dữ liệu")
-      }
-    }
-
-    fetchData()
-  },[])
   return (
     <Card className="py-5 px-3 min-h-[300px]">
       <CardTitle>

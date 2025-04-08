@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, 
@@ -13,6 +12,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useRouter } from 'next/navigation'
 
 const navItems = [
   {
@@ -45,6 +45,7 @@ interface SidebarProps {
 
 export function CollaboratorSidebar({ className, isMobile = false, onClose }: SidebarProps) {
   const [expanded, setExpanded] = useState(true)
+  const router = useRouter()
   const pathname = usePathname()
   
   // Set sidebar to expanded on mobile view
@@ -53,6 +54,11 @@ export function CollaboratorSidebar({ className, isMobile = false, onClose }: Si
       setExpanded(true)
     }
   }, [isMobile])
+
+  const handleCLickPath = (href: string) => {
+    onClose?.()
+    router.push(href)
+  }
   
   return (
     <div className={cn(
@@ -96,7 +102,7 @@ export function CollaboratorSidebar({ className, isMobile = false, onClose }: Si
             {navItems.map((item) => (
               <Tooltip key={item.href}>
                 <TooltipTrigger asChild>
-                  <Link href={item.href}>
+                  <div onClick={() => handleCLickPath(item.href)}>
                     <div className={cn(
                       "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
                       pathname === item.href ? 
@@ -114,7 +120,7 @@ export function CollaboratorSidebar({ className, isMobile = false, onClose }: Si
                         <span className="ml-3 truncate">{item.title}</span>
                       )}
                     </div>
-                  </Link>
+                  </div>
                 </TooltipTrigger>
                 {!expanded && (
                   <TooltipContent side="right">

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import React from "react";
 
+export const revalidate = 30;
+
 export async function generateMetadata({ params }: { params: Promise<{ product: string }> }): Promise<Metadata> {
     const productSlug = (await params).product;
     const product = await getProductBySlug(productSlug);

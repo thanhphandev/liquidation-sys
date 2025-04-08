@@ -4,7 +4,6 @@ import React, { Fragment, useState } from 'react'
 import {
   ColumnFiltersState,
   SortingState,
-  VisibilityState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -37,6 +36,7 @@ import { deleteProduct } from '@/actions/products.action';
 import toast from 'react-hot-toast';
 import ConfirmAction from '../widgets/confirm-action';
 import ChangeQuantityModal from './change-quantity-modal';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 
 interface ProductTableProps {
   data: IProductDetails[],
@@ -44,6 +44,8 @@ interface ProductTableProps {
 }
 
 export function ProductTable({ data, categories }: ProductTableProps) {
+  const queryClient = useQueryClient();
+ 
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedProduct: IProductDetails | null
@@ -64,10 +66,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
 
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState("")
-
 
   const handleDelete = async (product: IProductDetails) => {
     setModal({
@@ -97,19 +96,28 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     }))
   }
 
+  const deleteProductMutation = useMutation({
+      mutationFn: deleteProduct,
+      onSuccess: () => {
+        toast.success("Sản phẩm đã được xóa thành công");
+        queryClient.invalidateQueries({ queryKey: ["products"] });
+        setIsOpen(false);
+      },
+      onError: (error: unknown) => {
+        if (error instanceof Error) {
+          toast.error(error.message);
+        } else {
+          toast.error("Đã xảy ra lỗi khi xóa sản phẩm");
+        }
+      }    
+    });
+
   const confirmDelete = async () => {
     try {
       const { selectedProduct } = modal;
 
       if (!selectedProduct) return;
-
-      const result = await deleteProduct(selectedProduct._id);
-
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      }
-      toast.success("Sản phẩm đã được xóa thành công");
-
+      deleteProductMutation.mutate(selectedProduct._id);
       setIsOpen(false);
 
     } catch (error) {
@@ -128,13 +136,9 @@ export function ProductTable({ data, categories }: ProductTableProps) {
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
-      columnVisibility,
-      rowSelection,
       globalFilter,
     },
   })
@@ -259,20 +263,14 @@ export function ProductTable({ data, categories }: ProductTableProps) {
               ) : (
                 <TableRow>
                   <TableCell colSpan={table.getAllColumns().length} className="h-24 text-center border-t">
-                    No results.
+                    Không có sản phẩm nào
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
         </div>
-        <div className="flex items-center justify-between space-x-2 py-4">
-          <div className="flex items-center space-x-2">
-            <p className="text-sm text-muted-foreground">
-              {table.getFilteredSelectedRowModel().rows.length} of{" "}
-              {table.getFilteredRowModel().rows.length} row(s) selected.
-            </p>
-          </div>
+        <div className="flex items-center justify-end space-x-2 py-4">
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"

@@ -18,6 +18,7 @@ interface SettingFormProps {
 }
 
 export default function SettingForm({ initialData }: SettingFormProps) {
+
   const form = useForm<ISetting>({
     resolver: zodResolver(SettingInputSchema),
     defaultValues: initialData || {
@@ -30,6 +31,8 @@ export default function SettingForm({ initialData }: SettingFormProps) {
       maintenanceMode: false,
       minPaymentAmount: 0,
       banners: [],
+      facebookLink: "",
+      zaloLink: "",
     }
   });
 
@@ -151,6 +154,41 @@ export default function SettingForm({ initialData }: SettingFormProps) {
                         <Input
                           {...field}
                           placeholder="Nhập meta description"
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="facebookLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Facebook</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Nhập link Facebook"
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="zaloLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Zalo</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Nhập link Zalo"
                           className="w-full"
                         />
                       </FormControl>

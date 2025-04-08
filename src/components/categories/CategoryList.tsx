@@ -8,9 +8,11 @@ import { ModalAction } from '@/components/widgets/modal-action';
 import { CategoryType } from '@/models/category.model';
 import { CategoryForm } from '@/components/categories/CategoryForm';
 import { toast } from 'react-hot-toast'
-import { deleteCategory } from '@/actions/categories.action';
+import { deleteCategory, getAllParentCategories } from '@/actions/categories.action';
 // import { SubcategoryForm } from '@/components/categories/SubcategoryForm';
 import ConfirmAction from '../widgets/confirm-action';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Loading from '../widgets/loading';
 
 enum ModalType {
   NONE,
@@ -20,7 +22,15 @@ enum ModalType {
   CONFORM_DELETE
 }
 
-const CategoryList = ({ data }: { data: CategoryType[] }) => {
+const CategoryList = () => {
+
+  const queryClient = useQueryClient();
+  const { isPending, isError, data, } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getAllParentCategories,
+    staleTime: 1000 * 60 * 5
+  });
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCategory: CategoryType | null
@@ -71,20 +81,33 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
     }))
   }
 
+  const deleteCategoryMutation = useMutation({
+    mutationFn: deleteCategory,
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success(result.message);
+        queryClient.invalidateQueries({ queryKey: ['categories'] });
+      } else {
+        toast.error(result.message);
+      }
+      setIsOpen(false);
+    },
+    onError: (error: unknown) => {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Đã xảy ra lỗi khi xóa danh mục");
+      }
+    }
+  });
+
   const confirmDelete = async () => {
     try {
       const { selectedCategory } = modal;
 
       if (!selectedCategory) return;
 
-      const result = await deleteCategory(selectedCategory._id);
-
-      if (!result.success) {
-        toast.error(result.message || "Đã xảy ra lỗi");
-      }
-      toast.success("Danh mục đã được xóa thành công");
-
-      setIsOpen(false);
+      deleteCategoryMutation.mutate(selectedCategory._id);
 
     } catch (error) {
       toast.error("Đã xảy ra lỗi khi xóa danh mục");
@@ -135,6 +158,8 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
         )
     }
   }
+  if (isPending) return <Loading />;
+  if (isError) return <div className="text-red-500">Không thể tải danh mục</div>;
 
   return (
     <>
@@ -147,7 +172,7 @@ const CategoryList = ({ data }: { data: CategoryType[] }) => {
         </Button>
       </div>
 
-      <CategoryTable columns={columnsFactory} data={data} />
+      <CategoryTable columns={columnsFactory} data={data || []} />
 
       {formBuilder()}
     </>

@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { IOrderDetails } from "@/types";
-import { formatMoney, getStatusStyle } from '@/lib/utils';
+import { formatDate, formatMoney, getStatusStyle } from '@/lib/utils';
 
 export const OrderColumn = (
     handleViewDetails: (order: IOrderDetails) => void,
@@ -16,6 +16,11 @@ export const OrderColumn = (
             accessorKey: "orderId",
             header: "Mã đơn hàng",
             cell: ({ row }) => <span>{row.getValue("orderId")}</span>,
+        },
+        {
+            accessorKey: "createdAt",
+            header: "Thời gian",
+            cell: ({ row }) => <span>{formatDate(row.getValue("createdAt"), true)}</span>,
         },
         {
             accessorKey: "name",
@@ -68,7 +73,7 @@ export const OrderColumn = (
                             Xem chi tiết
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-red-500" onClick={() => handleBanOrder(row.original.ipAddress, row.original.fingerprint)}>
-                            Thêm vào danh sách đen
+                            Chặn
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

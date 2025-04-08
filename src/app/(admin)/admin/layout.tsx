@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   }
 }
 
-const AdminLayout = async ({ children }: AdminLayoutProps) => {
+const AdminLayout = ({ children }: AdminLayoutProps) => {
 
   return (
     <MainLayout >

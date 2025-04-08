@@ -9,7 +9,11 @@ export const envSchema = z.object({
     CLOUDINARY_CLOUD_NAME: z.string(),
     CLOUDINARY_API_KEY: z.string(),
     CLOUDINARY_API_SECRET: z.string(),
+    RESEND_KEY: z.string(),
+    SENDER_EMAIL: z.string(),
     OTP_SECRET: z.string(),
+    NEXT_PUBLIC_TAWK_PROPERTY_ID: z.string(),
+    NEXT_PUBLIC_TAWK_WIDGET_ID: z.string(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

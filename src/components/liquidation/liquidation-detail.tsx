@@ -137,7 +137,7 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
                       <Mail size={14} /> Email
                     </label>
                     <div className="flex items-center gap-2">
-                      <p className="text-lg break-all">{liquidation.email}</p>
+                      <p className="text-lg break-all">{liquidation.email || '-'}</p>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -212,7 +212,7 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => copyToClipboard(liquidation.fingerprint || '', 'Fingerprint')}
+                        onClick={() => copyToClipboard(liquidation.fingerprint || '-', 'Fingerprint')}
                       >
                         {isCopied['Fingerprint'] ? <Check size={16} /> : <Copy size={16} />}
                       </Button>
@@ -228,7 +228,7 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => copyToClipboard(liquidation.ipAddress || '', 'Địa chỉ IP')}
+                        onClick={() => copyToClipboard(liquidation.ipAddress || '-', 'Địa chỉ IP')}
                       >
                         {isCopied['IP Address'] ? <Check size={16} /> : <Copy size={16} />}
                       </Button>
@@ -267,7 +267,7 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Mô tả
                     </label>
-                    <p className="text-lg">{liquidation.product.description}</p>
+                    <p className="text-lg">{liquidation.product.description || '-'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
@@ -285,31 +285,31 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Kích thước
                     </label>
-                    <p className="text-lg">{liquidation.product.dimensions}</p>
+                    <p className="text-lg">{liquidation.product.dimensions || '-'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Khuyết điểm
                     </label>
-                    <p className="text-lg">{liquidation.product.defects.join(", ")}</p>
+                    <p className="text-lg">{liquidation.product.defects.join(", ") || '-'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Màu sắc
                     </label>
-                    <p className="text-lg">{liquidation.product.color}</p>
+                    <p className="text-lg">{liquidation.product.color || '-'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Nguồn gốc
                     </label>
-                    <p className="text-lg">{liquidation.product.origin}</p>
+                    <p className="text-lg">{liquidation.product.origin || '-'}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500 flex items-center gap-1">
                       Chất liệu
                     </label>
-                    <p className="text-lg">{liquidation.product.material}</p>
+                    <p className="text-lg">{liquidation.product.material || '-'}</p>
                   </div>
                 </div>
               </div>

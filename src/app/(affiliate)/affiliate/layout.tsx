@@ -1,5 +1,5 @@
-import AffiliateLayout from './affiliate-provider';
 import type { Metadata } from 'next';
+import AffiliateLayout from './affiliate-provider';
 
 export const metadata: Metadata = {
   title: {
@@ -8,12 +8,13 @@ export const metadata: Metadata = {
   },
   description: 'Hệ thống cộng tác viên',
 }
-const Layout = async ({ children }: { children: React.ReactNode }) => {
+
+const Layout = ({ children }: { children: React.ReactNode }) => {
 
   return (
-    <AffiliateLayout>
-      {children}
-    </AffiliateLayout>
+      <AffiliateLayout>
+        {children}
+      </AffiliateLayout>
   );
 };
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from "react"
-import { WithdrawalRequestType } from "@/types"
 import {
   Table,
   TableBody,
@@ -15,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { formatMoney, formatDate } from "@/lib/utils"
+import type { WithdrawalRequestType } from "@/types"
 
 interface WithdrawalHistoryProps {
   history: WithdrawalRequestType[]
@@ -27,24 +27,24 @@ const statusConfig = {
 }
 
 export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
+  
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(5)
 
-  // Sort history by date (newest first)
   const historyOrdered = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  
+
   // Calculate pagination values
   const totalPages = Math.ceil(historyOrdered.length / itemsPerPage)
   const indexOfLastItem = currentPage * itemsPerPage
   const indexOfFirstItem = indexOfLastItem - itemsPerPage
   const currentItems = historyOrdered.slice(indexOfFirstItem, indexOfLastItem)
-  
+
   // Navigation functions
   const goToFirstPage = () => setCurrentPage(1)
   const goToPreviousPage = () => setCurrentPage((prev) => Math.max(prev - 1, 1))
   const goToNextPage = () => setCurrentPage((prev) => Math.min(prev + 1, totalPages))
   const goToLastPage = () => setCurrentPage(totalPages)
-  
+
   const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(Number(e.target.value))
     setCurrentPage(1) // Reset to first page when changing items per page
@@ -99,7 +99,7 @@ export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
             )}
           </TableBody>
         </Table>
-        
+
         {/* Pagination Controls */}
         {history.length > 0 && (
           <div className="flex items-center justify-between mt-4">
@@ -117,7 +117,6 @@ export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
                   </option>
                 ))}
               </select>
-              <span className="text-sm text-gray-700">mục trên mỗi trang</span>
             </div>
 
             {/* Page navigation */}

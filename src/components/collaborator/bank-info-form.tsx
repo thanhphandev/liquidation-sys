@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BankInfoSchema } from '@/lib/validator'
-import { BankInfoType } from '@/types'
+import type { BankInfoType } from '@/types'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -33,10 +33,9 @@ interface BankOrWallet {
 }
 
 interface BankInfoFormProps {
-  initialData?: BankInfoType
+  bankInfo?: BankInfoType
 }
-
-export function BankInfoForm({ initialData }: BankInfoFormProps) {
+export function BankInfoForm({ bankInfo }: BankInfoFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [banks, setBanks] = useState<BankOrWallet[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -45,7 +44,7 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
 
   const form = useForm<BankInfoType>({
     resolver: zodResolver(BankInfoSchema),
-    defaultValues: initialData || {
+    defaultValues: bankInfo || {
       accountNumber: '',
       bankName: '',
       accountHolder: '',
@@ -63,9 +62,9 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
 
           setBanks(allItems)
 
-          if (initialData?.bankName) {
+          if (bankInfo?.bankName) {
             const initialBank = allItems.find(
-              bank => bank.shortName.toLowerCase() === initialData.bankName.toLowerCase()
+              bank => bank.shortName.toLowerCase() === bankInfo?.bankName.toLowerCase()
             )
             if (initialBank) {
               setSelectedOption(initialBank)
@@ -79,7 +78,13 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
     }
 
     fetchBanksAndEwallets()
-  }, [initialData])
+  }, [bankInfo])
+  
+  useEffect(() => {
+    if (bankInfo) {
+      form.reset(bankInfo)
+    }
+  }, [bankInfo, form])
 
   async function onSubmit(data: BankInfoType) {
     setIsLoading(true)
@@ -102,7 +107,6 @@ export function BankInfoForm({ initialData }: BankInfoFormProps) {
     }
   }
 
-  // Lọc danh sách ngân hàng và ví điện tử theo từ khóa tìm kiếm
   const filteredOptions = banks.filter(
     option =>
       option.shortName.toLowerCase().includes(searchTerm.toLowerCase()) ||

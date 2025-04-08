@@ -68,4 +68,4 @@ export const DISTRICTS: District[] = [
 ]
 
 
-export const DEFAULT_IMAGE_URL = "/next.svg";
+export const DEFAULT_IMAGE_URL = "/default-product-image.png";

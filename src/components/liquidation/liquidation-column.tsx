@@ -17,6 +17,11 @@ export const LiquidationColumn = (
             cell: ({ row }) => <span>{row.getValue("liquidationId")}</span>,
         },
         {
+            accessorKey: "createdAt",
+            header: "Thời gian",
+            cell: ({ row }) => <span>{row.getValue("createdAt")}</span>
+        },
+        {
             accessorKey: "name",
             header: "Tên khách hàng",
             cell: ({ row }) => <span>{row.getValue("name")}</span>

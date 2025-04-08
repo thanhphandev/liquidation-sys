@@ -11,21 +11,21 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, formatMoney, getStatusStyle } from '@/lib/utils';
-import type { CommissionHistoryType } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import type { CommissionHistoryType } from '@/types';
 
 interface CommissionHistoryProps {
-  history: CommissionHistoryType[];
+  commissionHistory: CommissionHistoryType[];
 }
 
-const CommissionHistory = ({ history }: CommissionHistoryProps) => {
+const CommissionHistory = ({ commissionHistory }: CommissionHistoryProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  
+
   // Sort history by date (newest first)
-  const sortedHistory = history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const sortedHistory = commissionHistory.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   
   // Calculate total pages
   const totalPages = Math.ceil(sortedHistory.length / itemsPerPage);

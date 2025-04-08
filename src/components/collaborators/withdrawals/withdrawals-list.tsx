@@ -6,9 +6,17 @@ import WithdrawalsTable from './withdrawals-table';
 import WithdrawalsColumn from './withdrawals-column';
 import { WithdrawalStatusModal } from './withdrawal-status-modal';
 import { toast } from 'react-hot-toast';
-import { processWithdrawalRequest } from '@/actions/collaborator.action';
+import { getAllWithdrawalRequests, processWithdrawalRequest } from '@/actions/collaborator.action';
+import Loading from '@/components/widgets/loading';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 
-export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDetails[] }) {
+export default function WithdrawalsList() {
+    const queryClient = useQueryClient();
+    const { data, isPending } = useQuery({
+      queryKey: ["withdrawal"],
+      queryFn: getAllWithdrawalRequests
+    });
+
     const [selectedWithdrawal, setSelectedWithdrawal] = useState<IWithdrawalRequestDetails | null>(null);
     const [withdrawalStatusModalOpen, setWithdrawalStatusModalOpen] = useState(false);
     const [statusStyle, setStatusStyle] = useState<'completed' | 'rejected'>('completed');
@@ -19,24 +27,45 @@ export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDeta
         setStatusStyle(status);
     }
 
-    const handleProcessRequest = async (userId: string, withdrawalId: string, status: 'completed' | 'rejected', note?: string) => {
-        try {
-            const result = await processWithdrawalRequest(
-                userId,
-                withdrawalId,
-                status,
-                note);
+    const mutation = useMutation({
+        mutationFn: ({
+            userId,
+            withdrawalId,
+            status,
+            note
+        }: {
+            userId: string;
+            withdrawalId: string;
+            status: 'completed' | 'rejected';
+            note?: string;
+        }) => processWithdrawalRequest(userId, withdrawalId, status, note),
+
+        onSuccess: (result) => {
             if (result.success) {
                 toast.success(result.message);
-            }
-            else {
+                queryClient.invalidateQueries({ queryKey: ['withdrawal'] });
+            } else {
                 toast.error(result.message);
             }
+        },
 
-        } catch (error) {
-            console.log(`Error processing request: ${error}`);
+        onError: (error) => {
+            console.error('Mutation error:', error);
             toast.error('Có lỗi xảy ra khi xử lý yêu cầu rút tiền');
         }
+    });
+
+    const handleProcessRequest = async (
+        userId: string,
+        withdrawalId: string,
+        status: 'completed' | 'rejected',
+        note?: string
+    ) => {
+        mutation.mutate({ userId, withdrawalId, status, note });
+    };
+
+    if(isPending){
+        return <Loading />
     }
 
     return (
@@ -46,7 +75,7 @@ export default function WithdrawalsList({ data }: { data: IWithdrawalRequestDeta
             </div>
             <WithdrawalsTable
                 columns={WithdrawalsColumn(handleChangeStatus)}
-                data={data}
+                data={data || []}
             />
 
             {/* Modal xác nhận trạng thái rút tiền */}
