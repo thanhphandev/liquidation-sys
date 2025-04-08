@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
 import { Suspense } from "react";
 import Loading from "@/components/widgets/loading";
+import ReactQueryProvider from '@/components/react-query/react-query-provider'
+
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Chất Lượng Giá Rẻ",
     description:
-    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
+      "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
     url: "https://thanhlylongxuyen.com",
     type: "website",
     images: [
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
     site: "@thanhlylongxuyen",
     title: "Thanh Lý Long Xuyên | Mua Bán Hàng Thanh Lý Giá Rẻ",
     description:
-    "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
+      "Mua bán hàng thanh lý Long Xuyên: nội thất, điện máy, đồ gia dụng chất lượng cao, giá rẻ. Hàng hóa được cập nhật liên tục mỗi ngày. Dịch vụ thanh lý trọn gói uy tín, hỗ trợ tận nơi!",
     images: ["/banner.png"],
   }
 };
@@ -75,9 +77,11 @@ export default function RootLayout({
         className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
       >
         <Suspense fallback={<Loading />}>
-          <AppProvider>
-            {children}
-          </AppProvider>
+          <ReactQueryProvider>
+            <AppProvider>
+              {children}
+            </AppProvider>
+          </ReactQueryProvider>
         </Suspense>
       </body>
     </html>
