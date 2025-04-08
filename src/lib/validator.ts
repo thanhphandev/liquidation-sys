@@ -163,7 +163,7 @@ export const LiquidationInputSchema = z.object({
     phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().optional(),
+    address: z.string().min(5, {message: "Vui lòng nhập chi tiết địa chỉ"}),
     note: z.string().optional(),
     product: LiquidationProductInputSchema.optional()
 });

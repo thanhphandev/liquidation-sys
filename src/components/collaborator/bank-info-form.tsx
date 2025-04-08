@@ -79,6 +79,12 @@ export function BankInfoForm({ bankInfo }: BankInfoFormProps) {
 
     fetchBanksAndEwallets()
   }, [bankInfo])
+  
+  useEffect(() => {
+    if (bankInfo) {
+      form.reset(bankInfo)
+    }
+  }, [bankInfo, form])
 
   async function onSubmit(data: BankInfoType) {
     setIsLoading(true)

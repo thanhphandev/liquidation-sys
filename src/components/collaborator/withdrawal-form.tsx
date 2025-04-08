@@ -11,33 +11,52 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {  requestWithdrawal } from '@/actions/collaborator-profile.action'
+import { requestWithdrawal } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
-import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { formatMoney } from '@/lib/utils'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Loader2, Pencil } from 'lucide-react'
 import useSettingsStore from '@/stores/settings-store'
 import { useForm } from 'react-hook-form'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
+import Link from 'next/link'
 
 interface WithdrawalFormProps {
+  isPending: boolean
   balance: number
   bankInfoComplete: boolean
 }
 
-export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormProps) {
-  
- const [isLoading, setIsLoading] = useState(false)
+export function WithdrawalForm({ isPending, balance = 0, bankInfoComplete }: WithdrawalFormProps) {
+  const queryClient = useQueryClient()
   const { settings } = useSettingsStore()
   const minWithdrawalAmount = settings?.minPaymentAmount || 0
-  
+
   const form = useForm<IWithdrawalRequestInput>({
     defaultValues: {
       amount: 0
     }
   })
 
-  async function onSubmit(data: IWithdrawalRequestInput) {
+  const requestWithdrawalMutation = useMutation({
+    mutationFn: (data: IWithdrawalRequestInput) => requestWithdrawal(data.amount),
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success(result.message)
+        form.reset()
+        queryClient.invalidateQueries({ queryKey: ['collaboratorProfile'] })
+      } else {
+        toast.error(result.message)
+      }
+    },
+    onError: (error) => {
+      console.error('Error requesting withdrawal:', error)
+      toast.error('Có lỗi xảy ra khi gửi yêu cầu rút tiền')
+    }
+  })
+
+  function onSubmit(data: IWithdrawalRequestInput) {
     if (data.amount > balance) {
       return toast.error('Số dư không đủ để thực hiện yêu cầu')
     }
@@ -46,21 +65,28 @@ export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormP
       return toast.error(`Số tiền rút tối thiểu là ${formatMoney(minWithdrawalAmount)}`)
     }
 
-    setIsLoading(true)
-    try {
-      const result = await requestWithdrawal(data.amount)
-      if (result.success) {
-        toast.success(result.message)
-        form.reset()
-      } else {
-        toast.error(result.message)
-      }
-    } catch (error) {
-      console.log(`Error requesting withdrawal: ${error}`)
-      toast.error('Có lỗi xảy ra khi gửi yêu cầu rút tiền')
-    } finally {
-      setIsLoading(false)
-    }
+    requestWithdrawalMutation.mutate(data)
+  }
+
+  if (isPending) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-4 w-1/2 mt-2" />
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </CardContent>
+      </Card>
+    )
   }
 
   if (!bankInfoComplete) {
@@ -77,11 +103,24 @@ export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormP
             <AlertCircle className="h-5 w-5" />
             <p>Vui lòng cập nhật thông tin ngân hàng trước khi yêu cầu rút tiền</p>
           </div>
+          <div className="mt-4">
+            <Button
+              asChild
+              size="sm"
+              className="gap-2"
+            >
+              <Link href="/affiliate/profile">
+                <Pencil className="h-4 w-4" />
+                Cập nhật ngay
+              </Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
     )
   }
 
+  // Form rút tiền
   return (
     <Card>
       <CardHeader>
@@ -103,10 +142,13 @@ export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormP
                     <Input
                       type="number"
                       placeholder="Nhập số tiền muốn rút"
-                      {...field}
+                      value={field.value || ''}
                       onChange={(e) => {
-                        const value = e.target.value.trim() === "" ? 0 : Math.max(0, Number(e.target.value))
-                        field.onChange(value)
+                        const value = e.target.value
+                        form.setValue('amount', value === '' ? 0 : Number(value), {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
                       }}
                     />
                   </FormControl>
@@ -119,12 +161,24 @@ export function WithdrawalForm({ balance = 0, bankInfoComplete}: WithdrawalFormP
                 </FormItem>
               )}
             />
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={isLoading || balance <= 0 || form.watch('amount') < minWithdrawalAmount}
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={
+                requestWithdrawalMutation.isPending ||
+                balance <= 0 ||
+                form.watch('amount') <= 0 ||
+                form.watch('amount') < minWithdrawalAmount
+              }
             >
-              {isLoading ? 'Đang xử lý...' : 'Gửi yêu cầu rút tiền'}
+              {requestWithdrawalMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Đang xử lý...
+                </>
+              ) : (
+                'Gửi yêu cầu rút tiền'
+              )}
             </Button>
           </form>
         </Form>

@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getCollaboratorProfile } from '@/actions/collaborator-profile.action';
 
 export default function AffiliateWithdrawalsPage() {
-  const { data: profile } = useQuery({
+  const { data: profile, isPending } = useQuery({
     queryKey: ["collaboratorProfile"],
     queryFn: getCollaboratorProfile
   });
@@ -25,7 +25,7 @@ export default function AffiliateWithdrawalsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <WithdrawalForm balance={profile?.balance ?? 0} bankInfoComplete={bankInfoComplete}/>
+        <WithdrawalForm isPending={isPending} balance={profile?.balance ?? 0} bankInfoComplete={bankInfoComplete}/>
       </div>
 
       <div className="mt-6">

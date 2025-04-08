@@ -1,19 +1,18 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, 
   CreditCard, 
   ChevronLeft, 
   ChevronRight,
-  User,
-  Menu
+  User
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useRouter } from 'next/navigation'
 
 const navItems = [
   {
@@ -26,6 +25,11 @@ const navItems = [
     href: '/affiliate/withdrawals',
     icon: <CreditCard className="w-5 h-5" />
   },
+  // {
+  //   title: 'Phân tích',
+  //   href: '/affiliate/analytics',
+  //   icon: <BarChart className="w-5 h-5" />
+  // },
   {
     title: 'Cá nhân',
     href: '/affiliate/profile',
@@ -40,65 +44,53 @@ interface SidebarProps {
 }
 
 export function CollaboratorSidebar({ className, isMobile = false, onClose }: SidebarProps) {
-  const [expanded, setExpanded] = useState(!isMobile)
-  const pathname = usePathname()
+  const [expanded, setExpanded] = useState(true)
   const router = useRouter()
+  const pathname = usePathname()
   
-  // Set sidebar to expanded on desktop view by default
+  // Set sidebar to expanded on mobile view
   useEffect(() => {
-    setExpanded(!isMobile)
-  }, [isMobile])
-  
-  // Handle navigation item click
-  const handleNavClick = (href: string) => {
-    // If mobile, close the sidebar
-    if (isMobile && onClose) {
-      onClose()
+    if (isMobile) {
+      setExpanded(true)
     }
-    // If active link is clicked again, do nothing
-    if (pathname === href) return
-    
-    // Navigate to the link
+  }, [isMobile])
+
+  const handleCLickPath = (href: string) => {
+    onClose?.()
     router.push(href)
   }
   
   return (
     <div className={cn(
-      "h-full flex flex-col border-r bg-white transition-all duration-300",
+      "h-full flex flex-col border-r bg-white transition-all duration-300 shadow-sm",
       expanded ? "w-64" : "w-[70px]",
-      isMobile ? "shadow-lg" : "shadow-sm",
       className
     )}>
-      <div className="flex items-center justify-between p-4 border-b h-[68px] bg-blue-50">
-        {expanded ? (
-          <div className="font-semibold text-lg overflow-hidden text-blue-600 flex items-center">
-            <span className="mr-2">Cộng tác viên</span>
-          </div>
-        ) : (
-          <div className="w-full flex justify-center">
-            <Menu className="text-blue-600 h-5 w-5" />
+      <div className="flex items-center justify-between p-4 border-b h-[68px]">
+        {expanded && (
+          <div className="font-semibold text-lg overflow-hidden text-blue-600">
+            Cộng tác viên
           </div>
         )}
-        
         {isMobile ? (
           <Button 
             variant="ghost" 
             size="icon"
             onClick={onClose}
-            className="rounded-full hover:bg-blue-100"
+            className="rounded-full hover:bg-gray-100"
           >
-            <ChevronLeft className="h-5 w-5 text-blue-600" />
+            <ChevronLeft className="h-5 w-5" />
           </Button>
         ) : (
           <Button 
             variant="ghost" 
             size="icon"
             onClick={() => setExpanded(!expanded)}
-            className="rounded-full hover:bg-blue-100"
+            className="rounded-full hover:bg-gray-100"
           >
             {expanded ? 
-              <ChevronLeft className="h-5 w-5 text-blue-600" /> : 
-              <ChevronRight className="h-5 w-5 text-blue-600" />
+              <ChevronLeft className="h-5 w-5" /> : 
+              <ChevronRight className="h-5 w-5" />
             }
           </Button>
         )}
@@ -110,25 +102,24 @@ export function CollaboratorSidebar({ className, isMobile = false, onClose }: Si
             {navItems.map((item) => (
               <Tooltip key={item.href}>
                 <TooltipTrigger asChild>
-                  <div 
-                    onClick={() => handleNavClick(item.href)}
-                    className={cn(
-                      "flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all cursor-pointer",
+                  <div onClick={() => handleCLickPath(item.href)}>
+                    <div className={cn(
+                      "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
                       pathname === item.href ? 
-                        "bg-blue-100 text-blue-700 shadow-sm" : 
+                        "bg-blue-50 text-blue-600" : 
                         "text-gray-700 hover:bg-gray-50 hover:text-blue-600",
                       !expanded && "justify-center"
-                    )}
-                  >
-                    <div className={cn(
-                      "flex items-center justify-center",
-                      pathname === item.href ? "text-blue-700" : "text-gray-500"
                     )}>
-                      {item.icon}
+                      <div className={cn(
+                        "flex items-center justify-center",
+                        pathname === item.href ? "text-blue-600" : "text-gray-500"
+                      )}>
+                        {item.icon}
+                      </div>
+                      {expanded && (
+                        <span className="ml-3 truncate">{item.title}</span>
+                      )}
                     </div>
-                    {expanded && (
-                      <span className="ml-3 truncate">{item.title}</span>
-                    )}
                   </div>
                 </TooltipTrigger>
                 {!expanded && (
@@ -143,10 +134,10 @@ export function CollaboratorSidebar({ className, isMobile = false, onClose }: Si
       </div>
       
       {/* Footer component */}
-      <div className="border-t p-4 bg-gray-50">
+      <div className="border-t p-4">
         {expanded ? (
           <div className="text-xs text-gray-500 truncate">
-            v1.0.0 | © 2025 TLLX
+            v1.0.0 | © 2025
           </div>
         ) : (
           <div className="flex justify-center text-xs text-gray-500">

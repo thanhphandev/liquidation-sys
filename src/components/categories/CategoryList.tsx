@@ -30,7 +30,7 @@ const CategoryList = () => {
     queryFn: getAllParentCategories,
     staleTime: 1000 * 60 * 5
   });
-  
+
   const [modal, setModal] = useState<{
     isOpen: boolean,
     selectedCategory: CategoryType | null
@@ -83,9 +83,13 @@ const CategoryList = () => {
 
   const deleteCategoryMutation = useMutation({
     mutationFn: deleteCategory,
-    onSuccess: () => {
-      toast.success("Danh mục đã được xóa thành công");
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success(result.message);
+        queryClient.invalidateQueries({ queryKey: ['categories'] });
+      } else {
+        toast.error(result.message);
+      }
       setIsOpen(false);
     },
     onError: (error: unknown) => {
@@ -94,7 +98,7 @@ const CategoryList = () => {
       } else {
         toast.error("Đã xảy ra lỗi khi xóa danh mục");
       }
-    }    
+    }
   });
 
   const confirmDelete = async () => {

@@ -73,7 +73,7 @@ export const OrderColumn = (
                             Xem chi tiết
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-red-500" onClick={() => handleBanOrder(row.original.ipAddress, row.original.fingerprint)}>
-                            Thêm vào danh sách đen
+                            Chặn
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

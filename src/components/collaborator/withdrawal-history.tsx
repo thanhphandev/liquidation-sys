@@ -117,7 +117,6 @@ export function WithdrawalHistory({ history }: WithdrawalHistoryProps) {
                   </option>
                 ))}
               </select>
-              <span className="text-sm text-gray-700">mục trên mỗi trang</span>
             </div>
 
             {/* Page navigation */}
