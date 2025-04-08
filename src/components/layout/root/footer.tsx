@@ -50,8 +50,7 @@ const Footer = () => {
                             >
                                 <Image src="/zalo.svg" alt="Zalo" width={40} height={40} className="w-8 h-8" />
                             </Link>}
-
-                        </div>}
+                        </div>
                     </div>
 
                     {/* Column 2: Links */}
