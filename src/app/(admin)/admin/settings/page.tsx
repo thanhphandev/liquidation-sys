@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   description: 'Cài đặt hệ thống',
 }
 
-export const dynamic = 'force-dynamic'
-
 export default async function Page() {
 
   const settingsResult = await getSettings();
