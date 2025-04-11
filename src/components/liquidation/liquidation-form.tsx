@@ -44,7 +44,7 @@ export default function LiquidationForm({ type }: Props) {
         name: "",
         description: "",
         price: 0,
-        quantity: 0,
+        quantity: 1,
         media: [],
         dimensions: "",
         defects: [],
@@ -81,7 +81,8 @@ export default function LiquidationForm({ type }: Props) {
         toast.error(response.message || 'Có lỗi xảy ra.');
         return;
       }
-
+      form.reset();
+      setAcceptedTerms(false);
       toast.success('Gửi thông tin thanh lý thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/thanh-ly-thanh-cong`);
     } catch (error) {

@@ -235,8 +235,6 @@ function MediaUploader<T extends FieldValues>({
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium">Hình ảnh & Video</h3>
-
       <div
         {...getRootProps()}
         className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors 
@@ -294,12 +292,6 @@ function MediaUploader<T extends FieldValues>({
         </div>
       ))}
 
-
-      {/* Display form errors if any */}
-      {form.formState.errors.media && (
-        <p className="text-sm text-red-500 mt-1">{form.formState.errors.media.message as string}</p>
-      )}
-
       {/* Display uploaded media */}
       {uploadedUrls.length > 0 && (
         <div className="mt-4">
@@ -333,7 +325,7 @@ function MediaUploader<T extends FieldValues>({
                   variant="destructive"
                   size="sm"
                   onClick={() => removeMedia(url)}
-                  className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1 right-1"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

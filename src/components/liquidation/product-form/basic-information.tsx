@@ -1,6 +1,5 @@
 import { UseFormReturn } from "react-hook-form";
 import { ILiquidationInfo } from "@/types";
-
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,7 +63,6 @@ const BasicInformation = ({ form }: BasicInformationProps) => {
                 <Input
                   type="number"
                   {...field}
-                  // onChange={(e) => field.onChange(Number(e.target.value))}
                   min={0}
                   onChange={event => {
                     if (event.target.value === "") {
@@ -74,10 +72,7 @@ const BasicInformation = ({ form }: BasicInformationProps) => {
                   }}
                 />
               </FormControl>
-                <XCircle size={18} className="absolute right-2 bottom-2 cursor-pointer stroke-gray-600" onClick={() => {
-                  form.setValue("product.price", 0)
-                  setIsDisplayPrice(false)
-                }}/>
+                <XCircle size={18} className="absolute right-2 bottom-2 cursor-pointer stroke-gray-600"/>
               <FormMessage />
             </FormItem>
           )}
@@ -99,7 +94,7 @@ const BasicInformation = ({ form }: BasicInformationProps) => {
                 <Input
                   type="number"
                   {...field}
-                  min={0}
+                  min={1}
                   onChange={event => {
                     if (event.target.value === "") {
                       return field.onChange(event.target.value);
