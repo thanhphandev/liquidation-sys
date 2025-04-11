@@ -38,7 +38,7 @@ export default function QuantityTransactionModal({
 }: QuantityTransactionModalProps) {
   const queryClient = useQueryClient()
   const [quantity, setQuantity] = useState<number>(0)
-  const [transactionType, setTransactionType] = useState<'purchase' | 'sale'>('purchase')
+  const [transactionType, setTransactionType] = useState<'purchase' | 'sale'>('sale')
 
   useEffect(() => {
     if (isOpen) {
@@ -46,22 +46,6 @@ export default function QuantityTransactionModal({
     }
   }, [isOpen])
 
-  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value)
-    if (!isNaN(value) && value >= 0) {
-      setQuantity(value)
-    }
-  }
-
-  const incrementQuantity = () => {
-    setQuantity(prev => prev + 1)
-  }
-
-  const decrementQuantity = () => {
-    if (quantity > 0) {
-      setQuantity(prev => prev - 1)
-    }
-  }
   const changeQuantityMutation = useMutation({
     mutationFn: ({ productId, quantity, transactionType }: { productId: string; quantity: number; transactionType: 'purchase' | 'sale' }) =>
       changeQuantityProduct(productId, quantity, transactionType),
@@ -187,31 +171,21 @@ export default function QuantityTransactionModal({
                 {transactionType === 'sale' ? 'Số lượng bán' : 'Số lượng nhập'}
               </Label>
               <div className="flex items-center space-x-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={decrementQuantity}
-                  disabled={quantity <= 0}
-                >
-                  <MinusIcon className="h-4 w-4" />
-                </Button>
+                
                 <Input
                   id="transactionQuantity"
                   type="number"
                   min={0}
-                  value={quantity}
-                  onChange={handleQuantityChange}
+                  onChange={event => {
+                    if (event.target.value === "") {
+                      setQuantity(0);
+                    } else {
+                      setQuantity(parseInt(event.target.value));
+                    }
+                  }}
                   className="flex-1"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={incrementQuantity}
-                >
-                  <PlusIcon className="h-4 w-4" />
-                </Button>
+               
               </div>
             </div>
           </div>
