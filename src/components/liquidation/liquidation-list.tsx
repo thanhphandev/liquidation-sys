@@ -10,6 +10,7 @@ import { deleteLiquidation, getLiquidations } from '@/actions/liquidation.action
 import toast from 'react-hot-toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Loading from '../widgets/loading';
+import { addToBlacklist } from '@/actions/blacklist.action'
 
 
 const LiquidationList = () => {
@@ -74,13 +75,28 @@ const LiquidationList = () => {
       console.error(error);
     }
   };
-  if(isPending){
+
+  const handleBanOrder = async (ipAddress: string, fingerprint: string) => {
+    try {
+      const result = await addToBlacklist(ipAddress, fingerprint)
+      if (result.success) {
+        toast.success("Đã cấm người tạo yêu cầu này.")
+      } else {
+        toast.error(result.message || "Có lỗi xảy ra khi cấm người này gửi yêu cầu.")
+      }
+    } catch (error) {
+      console.log(`❌ Failed to ban order: `, error)
+      toast.error("Có lỗi xảy ra khi cấm đơn hàng này.")
+    }
+  }
+
+  if (isPending) {
     return <Loading />
   }
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Danh sách đơn thanh lí</h1>
-      <LiquidationTable data={data || []} columns={LiquidationColumn(handleViewDetails, handleDelete)} />
+      <h1 className="text-2xl font-semibold">Danh sách đơn thanh lý</h1>
+      <LiquidationTable data={data || []} columns={LiquidationColumn(handleViewDetails, handleDelete, handleBanOrder)} />
       <ConfirmAction
         isOpen={modal.isOpen}
         setIsOpen={setIsOpen}

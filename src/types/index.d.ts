@@ -219,6 +219,7 @@ export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema>
 export type ILiquidationDetail = ILiquidationInfo & {
     _id: string;
     liquidationId: string,
+    type: 'san_pham' | 'tron_goi',
     status: 'pending' | 'completed' | 'cancelled';
     ipAddress: string;
     fingerprint: string;

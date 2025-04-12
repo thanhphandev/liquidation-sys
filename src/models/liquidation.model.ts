@@ -10,6 +10,7 @@ export interface LiquidationType extends Document, ILiquidationDetail {
 const LiquidationSchema = new Schema<LiquidationType>(
     {
         liquidationId: { type: String, required: true },
+        type: { type: String, enum: ['san_pham', 'tron_goi'], required: true },
         name: { type: String, required: true },
         phone: { type: String, required: true },
         email: { type: String },

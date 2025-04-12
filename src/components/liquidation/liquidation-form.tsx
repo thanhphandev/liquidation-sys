@@ -16,13 +16,14 @@ import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
+import { ILiquidationDetail } from "@/types";
 
 
-type Props = {
-  type: "san_pham" | "tron_goi"
+interface LiquidationFormProps {
+  type: ILiquidationDetail["type"]
 }
 
-export default function LiquidationForm({ type }: Props) {
+export default function LiquidationForm({ type }: LiquidationFormProps) {
   const [provinces, setProvinces] = useState<Province[]>([])
   const [districts, setDistricts] = useState<District[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -72,6 +73,7 @@ export default function LiquidationForm({ type }: Props) {
       const selectedDistrict = districts.find(d => d.code === data.district);
       const newData = {
         ...data,
+        type: type,
         province: selectedProvince ? selectedProvince.name : "",
         district: selectedDistrict ? selectedDistrict.name : ""
       }
@@ -79,7 +81,6 @@ export default function LiquidationForm({ type }: Props) {
       const response = await createLiquidation(newData, fingerprint);
       if (!response.success) {
         toast.error(response.message || 'Có lỗi xảy ra.');
-        return;
       }
       form.reset();
       setAcceptedTerms(false);
