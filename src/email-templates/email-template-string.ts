@@ -129,7 +129,7 @@ export const templateResetPassword = (url: string) => `
 <body>
     <div class="container">
         <div class="header">
-            <img src="https://www.thanhlylongxuyen.com/logo-banner.png" alt="Thanh Lý Long Xuyên" class="logo">
+            <img src="https://www.thanhlylongxuyen.com/logo.png" alt="Thanh Lý Long Xuyên" class="logo">
         </div>
         <div class="cont                                                                                                                                                                    ent">
             <h2>Đặt Lại Mật Khẩu Của Bạn</h2>

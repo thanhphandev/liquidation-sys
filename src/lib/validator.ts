@@ -11,6 +11,15 @@ export const PhoneSchema = z
         message: "Số điện thoại không hợp lệ.",
     });
 
+export const CustomerInfoSchema = z.object({
+    name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
+    email: z.string().email().optional().or(z.literal("")),
+    phone: PhoneSchema,
+    province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
+    district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
+    address: z.string().min(5, { message: "Vui lòng nhập chi tiết địa chỉ" })
+});
+
 export const CategoryInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên danh mục phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
@@ -98,13 +107,7 @@ export const CollaboratorUpdateSchema = UserUpdateSchema.extend({
         .max(100, { message: 'Tỷ lệ hoa hồng không thể lớn hơn 100' }),
 }).omit({ role: true });
 
-export const OrderInputSchema = z.object({
-    name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
-    email: z.string().email().optional().or(z.literal("")),
-    phone: PhoneSchema,
-    province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
-    district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().min(5, { message: "Vui lòng nhập chi tiết địa chỉ" }),
+export const OrderInputSchema = CustomerInfoSchema.extend({
     note: z.string().optional(),
     referralCode: z.string()
         .optional()
@@ -113,7 +116,7 @@ export const OrderInputSchema = z.object({
             const validCodes = await getAvailableReferralCodes();
             return validCodes.includes(code);
         }, { message: "Mã giới thiệu không hợp lệ." }),
-});
+})
 
 export const SettingInputSchema = z.object({
     siteName: z.string().min(3, { message: 'Tên site phải có ít nhất 3 kí tự' }),
@@ -159,14 +162,7 @@ export const LiquidationProductInputSchema = z.object({
     defects: z.string().array(),
 });
 
-export const LiquidationInputSchema = z.object({
-    name: z.string().min(3, { message: "Tên phải có ít nhất 3 ký tự." }),
-    email: z.string().email().optional().or(z.literal("")),
-    phone: PhoneSchema,
-    province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
-    district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().min(5, { message: "Vui lòng nhập chi tiết địa chỉ" }),
+export const LiquidationInputSchema = CustomerInfoSchema.extend({
     note: z.string().optional(),
-    product: LiquidationProductInputSchema.optional()
+    product: LiquidationProductInputSchema.optional(),
 });
-

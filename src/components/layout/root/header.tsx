@@ -63,7 +63,7 @@ const Header = ({ categories }: Props) => {
         <div className='flex items-center justify-between'>
           <Link href="/" className="flex flex-col items-center justify-center space-y-1">
             <Image
-              src={"/logo-banner.png"}
+              src={"/logo.png"}
               width={250}
               height={250}
               priority

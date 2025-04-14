@@ -13,7 +13,8 @@ import {
     SettingInputSchema,
     BlacklistSchema,
     ForgotPasswordSchema,
-    LiquidationInputSchema
+    LiquidationInputSchema,
+    CustomerInfoSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -224,3 +225,5 @@ export type ILiquidationDetail = ILiquidationInfo & {
     ipAddress: string;
     fingerprint: string;
 } & IDate;
+
+export type ICustomerInfo = z.infer<typeof CustomerInfoSchema>;
