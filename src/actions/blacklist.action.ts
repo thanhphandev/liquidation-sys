@@ -5,6 +5,38 @@ import { connectDb } from "@/lib/mongodb";
 import { Blacklists, BlacklistType } from "@/models/blacklist.model";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { FilterQuery } from "mongoose";
+
+export const removeFromBlacklist = async (ipAddress?: string, fingerprint?: string) => {
+    try {
+        const isSuccess = await canDoBlacklistAction("delete");
+        if (!isSuccess) {
+            return { success: false, message: "Không đủ quyền hạn" };
+        }
+
+        if (!ipAddress && !fingerprint) {
+            return { success: false, message: "Phải cung cấp IP hoặc fingerprint để xóa" };
+        }
+
+        await connectDb();
+
+        const query: FilterQuery<BlacklistType> = {};
+        if (ipAddress) query.ipAddress = ipAddress;
+        if (fingerprint) query.fingerprint = fingerprint;
+
+        const result = await Blacklists.deleteMany(query);
+
+        if (result.deletedCount === 0) {
+            return { success: false, message: "Không tìm thấy dữ liệu phù hợp để xóa" };
+        }
+
+        revalidatePath("/admin/settings");
+        return { success: true, message: "Đã xóa khỏi danh sách chặn" };
+    } catch (error) {
+        console.error("Error in removeFromBlacklist:", error);
+        return { success: false, message: "Có lỗi xảy ra khi xóa khỏi blacklist" };
+    }
+};
 
 export const addToBlacklist = async (ipAddress: string, fingerprint?: string) => {
     try {
@@ -13,6 +45,10 @@ export const addToBlacklist = async (ipAddress: string, fingerprint?: string) =>
             return { success: false, message: "Không đủ quyền hạn" };
         }
         await connectDb();
+        const existingBlacklist = await Blacklists.findOne({ ipAddress, ...(fingerprint ? { fingerprint } : {}) });
+        if (existingBlacklist) {
+            return { success: false, message: "IP này đã tồn tại trong danh sách chặn" };
+        }
         await Blacklists.create({ ipAddress, ...(fingerprint ? { fingerprint } : {}) });
         revalidatePath("/admin/settings");
         return { success: true, message: "Đã thêm IP vào danh sách chặn" };
@@ -21,22 +57,6 @@ export const addToBlacklist = async (ipAddress: string, fingerprint?: string) =>
         return { success: false, message: "Có lỗi xảy ra khi thêm IP" };
     }
 };
-
-export const removeFromBlacklist = async (ipAddress: string) => {
-    try {
-        const isSuccess = await canDoBlacklistAction("delete");
-        if (!isSuccess) {
-            return { success: false, message: "Không đủ quyền hạn" };
-        }
-        await connectDb();
-        await Blacklists.deleteOne({ ipAddress });
-        revalidatePath("/admin/settings");
-        return { success: true, message: "Đã xóa IP khỏi danh sách chặn" };
-    } catch (error) {
-        console.error("Error in removeFromBlacklist:", error);
-        return { success: false, message: "Có lỗi xảy ra khi xóa IP" };
-    }
-}
 
 export const getBlacklist = async () => {
     try {

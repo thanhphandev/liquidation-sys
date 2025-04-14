@@ -63,7 +63,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
     }
   };
 
-  const handleRemoveIp = async (ipAddress: string) => {
+  const handleRemoveIp = async (ipAddress: string, fingerprinter?: string) => {
     setIsLoading(true);
 
     try {
@@ -193,7 +193,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleRemoveIp(item.ipAddress)}
+                            onClick={() => handleRemoveIp(item.ipAddress, item.fingerprint)}
                             disabled={isLoading}
                             className="hover:bg-red-50"
                           >

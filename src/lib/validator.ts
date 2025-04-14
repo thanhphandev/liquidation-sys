@@ -23,14 +23,16 @@ export const ProductInputSchema = z.object({
     name: z.string().min(3, { message: 'Tên sản phẩm phải có ít nhất 3 ký tự.' }),
     description: z.string().optional(),
     slug: z.string(),
-    price: z.number(),
+    price: z.number({ message: 'Giá sản phẩm phải là một số.' }).min(0, { message: 'Giá sản phẩm không được âm.' }),
     quantity: z.number().int().positive({ message: 'Số lượng sản phẩm phải là số dương.' }),
     media: z.string().array().min(1, { message: 'Vui lòng tải lên ít nhất 1 hình ảnh.' }),
     category: z.string().array().min(1, { message: 'Vui lòng chọn ít nhất 1 danh mục.' }),
     subcategory: z.string({ required_error: 'Danh mục không được để trống.' }).nullish(),
     priority: z.boolean(),
     dimensions: z.string(),
-    original_price: z.number().optional(),
+    original_price: z.number({ message: 'Giá sản phẩm phải là một số.' })
+        .min(0, { message: 'Giá sản phẩm không được âm.' })
+        .optional(),
     color: z.string().optional(),
     origin: z.string().optional(),
     material: z.string().optional(),
@@ -102,7 +104,7 @@ export const OrderInputSchema = z.object({
     phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().min(5, {message: "Vui lòng nhập chi tiết địa chỉ"}),
+    address: z.string().min(5, { message: "Vui lòng nhập chi tiết địa chỉ" }),
     note: z.string().optional(),
     referralCode: z.string()
         .optional()
@@ -163,7 +165,7 @@ export const LiquidationInputSchema = z.object({
     phone: PhoneSchema,
     province: z.string().min(1, { message: "Vui lòng chọn Tỉnh/Thành phố." }),
     district: z.string().min(1, { message: "Vui lòng chọn Quận/Huyện." }),
-    address: z.string().min(5, {message: "Vui lòng nhập chi tiết địa chỉ"}),
+    address: z.string().min(5, { message: "Vui lòng nhập chi tiết địa chỉ" }),
     note: z.string().optional(),
     product: LiquidationProductInputSchema.optional()
 });

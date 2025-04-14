@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select'
 import { changeQuantityProduct } from '@/actions/products.action'
 import toast from 'react-hot-toast'
-import { MinusIcon, PlusIcon, ShoppingCartIcon, PackageIcon } from 'lucide-react'
+import { ShoppingCartIcon, PackageIcon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface QuantityTransactionModalProps {
