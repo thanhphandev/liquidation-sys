@@ -67,7 +67,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
     setIsLoading(true);
 
     try {
-      const result = await removeFromBlacklist(ipAddress);
+      const result = await removeFromBlacklist(ipAddress, fingerprinter);
 
       if (result.success) {
         form.reset();

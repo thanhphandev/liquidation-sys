@@ -90,6 +90,7 @@ export default function LiquidationForm({ type }: LiquidationFormProps) {
       const response = await createLiquidation(newData, fingerprint);
       if (!response.success) {
         toast.error(response.message || 'Có lỗi xảy ra.');
+        return;
       }
       form.reset();
       setAcceptedTerms(false);

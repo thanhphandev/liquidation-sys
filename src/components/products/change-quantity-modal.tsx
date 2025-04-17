@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -22,7 +23,7 @@ import {
 } from '@/components/ui/select'
 import { changeQuantityProduct } from '@/actions/products.action'
 import toast from 'react-hot-toast'
-import { ShoppingCartIcon, PackageIcon } from 'lucide-react'
+import { ShoppingCartIcon, PackageIcon, ClipboardIcon, BanknoteIcon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface QuantityTransactionModalProps {
@@ -38,18 +39,40 @@ export default function QuantityTransactionModal({
 }: QuantityTransactionModalProps) {
   const queryClient = useQueryClient()
   const [quantity, setQuantity] = useState<number>(0)
+  const [salePrice, setSalePrice] = useState<number>(0)
+  const [note, setNote] = useState<string>('')
   const [transactionType, setTransactionType] = useState<'purchase' | 'sale'>('sale')
+  const [isPriceEditable, setIsPriceEditable] = useState<boolean>(false)
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && product) {
       setQuantity(0)
+      setSalePrice(product.price || 0)
+      setNote('')
+      setIsPriceEditable(false)
     }
-  }, [isOpen])
+  }, [isOpen, product])
 
   const changeQuantityMutation = useMutation({
-    mutationFn: ({ productId, quantity, transactionType }: { productId: string; quantity: number; transactionType: 'purchase' | 'sale' }) =>
-      changeQuantityProduct(productId, quantity, transactionType),
-    onSuccess: () => {
+    mutationFn: ({ 
+      productId, 
+      quantity, 
+      transactionType, 
+      note, 
+      salePrice 
+    }: { 
+      productId: string; 
+      quantity: number; 
+      transactionType: 'purchase' | 'sale';
+      note?: string;
+      salePrice?: number; 
+    }) =>
+      changeQuantityProduct(productId, quantity, transactionType, note, salePrice),
+    onSuccess: (result) => {
+      if(!result.success) {
+        toast.error(result.message || "Đã xảy ra lỗi khi cập nhật số lượng sản phẩm")
+        return
+      }
       toast.success("Số lượng sản phẩm đã được cập nhật thành công");
       queryClient.invalidateQueries({ queryKey: ['products'] });
     },
@@ -77,11 +100,22 @@ export default function QuantityTransactionModal({
       return
     }
 
+    // For sales, ensure sale price is set
+    if (transactionType === 'sale' && (!salePrice || salePrice <= 0)) {
+      toast.error("Giá bán phải lớn hơn 0")
+      return
+    }
+
     try {
+      const finalSalePrice = transactionType === 'sale' ? salePrice : undefined;
+      const finalNote = transactionType === 'sale' || note.trim() !== '' ? note : undefined;
+
       changeQuantityMutation.mutate({
         productId: product._id,
         quantity,
-        transactionType
+        transactionType,
+        note: finalNote,
+        salePrice: finalSalePrice
       })
 
       setIsOpen(false)
@@ -93,24 +127,29 @@ export default function QuantityTransactionModal({
 
   const getTransactionTitle = () => {
     return transactionType === 'sale'
-      ? 'Nhập số lượng đã bán'
-      : 'Nhập số lượng nhập kho'
+      ? 'Bán hàng offline'
+      : 'Nhập kho sản phẩm'
   }
 
   const getDescriptionText = () => {
     return transactionType === 'sale'
-      ? `Cập nhật số lượng đã bán cho sản phẩm ${product?.name || ""}`
+      ? `Tạo giao dịch bán offline cho sản phẩm ${product?.name || ""}`
       : `Cập nhật số lượng nhập kho cho sản phẩm ${product?.name || ""}`
   }
 
   const getButtonText = () => {
     if (changeQuantityMutation.isPending) return "Đang xử lý..."
-    return transactionType === 'sale' ? "Xác nhận bán" : "Xác nhận nhập kho"
+    return transactionType === 'sale' ? "Xác nhận bán hàng" : "Xác nhận nhập kho"
+  }
+
+  // Calculate total amount
+  const getTotalAmount = () => {
+    return quantity * salePrice;
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>{getTransactionTitle()}</DialogTitle>
           <DialogDescription>
@@ -170,22 +209,83 @@ export default function QuantityTransactionModal({
               <Label htmlFor="transactionQuantity">
                 {transactionType === 'sale' ? 'Số lượng bán' : 'Số lượng nhập'}
               </Label>
+              <Input
+                id="transactionQuantity"
+                type="number"
+                min={1}
+                value={quantity || ''}
+                onChange={event => {
+                  if (event.target.value === "") {
+                    setQuantity(0);
+                  } else {
+                    setQuantity(parseInt(event.target.value));
+                  }
+                }}
+              />
+            </div>
+
+            {transactionType === 'sale' && (
+              <>
+                <div className="flex flex-col space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="salePrice">Giá bán</Label>
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => setIsPriceEditable(!isPriceEditable)}
+                      className="h-8 px-2 text-xs"
+                    >
+                      {isPriceEditable ? "Dùng giá mặc định" : "Thay đổi giá"}
+                    </Button>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <BanknoteIcon className="h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="salePrice"
+                      type="number"
+                      min={0}
+                      value={salePrice || ''}
+                      disabled={!isPriceEditable}
+                      className={!isPriceEditable ? "bg-muted" : ""}
+                      onChange={event => {
+                        if (event.target.value === "") {
+                          setSalePrice(0);
+                        } else {
+                          setSalePrice(parseFloat(event.target.value));
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {quantity > 0 && salePrice > 0 && (
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="totalAmount">Tổng tiền</Label>
+                    <div className="flex items-center space-x-2">
+                      <Input
+                        id="totalAmount"
+                        value={`${getTotalAmount().toLocaleString('vi-VN')} đ`}
+                        disabled
+                        className="bg-muted font-medium text-right"
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            <div className="flex flex-col space-y-1.5">
+              <Label htmlFor="note">Ghi chú</Label>
               <div className="flex items-center space-x-2">
-                
-                <Input
-                  id="transactionQuantity"
-                  type="number"
-                  min={0}
-                  onChange={event => {
-                    if (event.target.value === "") {
-                      setQuantity(0);
-                    } else {
-                      setQuantity(parseInt(event.target.value));
-                    }
-                  }}
-                  className="flex-1"
+                <ClipboardIcon className="h-4 w-4 text-muted-foreground" />
+                <Textarea
+                  id="note"
+                  placeholder={transactionType === 'sale' ? "Thông tin khách hàng, lý do thay đổi giá..." : "Lý do nhập hàng, nguồn gốc..."}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="min-h-[80px]"
                 />
-               
               </div>
             </div>
           </div>
@@ -202,9 +302,10 @@ export default function QuantityTransactionModal({
             </Button>
             <Button
               type="submit"
-              className="bg-blue-500 text-white hover:bg-blue-600"
+              className={transactionType === 'sale' 
+                ? "bg-green-600 hover:bg-green-700 text-white" 
+                : "bg-blue-500 hover:bg-blue-600 text-white"}
               disabled={changeQuantityMutation.isPending}
-              variant={transactionType === 'sale' ? 'default' : 'secondary'}
             >
               {getButtonText()}
             </Button>

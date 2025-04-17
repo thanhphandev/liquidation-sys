@@ -1,6 +1,5 @@
 'use server'
 
-import { OrderInputSchema } from "@/lib/validator"
 import { Order } from "@/models/order.model"
 import { headers } from "next/headers"
 import { ICartProduct, IOrderDetails, IOrderInput } from "@/types"
@@ -11,6 +10,7 @@ import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
 import { Product } from "@/models/product.model"
 import { processAffiliateCommission } from "./collaborator.action"
+import { getSession } from "./auth.action"
 
 export const createOrder = async (
     order: IOrderInput,
@@ -19,6 +19,7 @@ export const createOrder = async (
     fingerprint: string
 ) => {
     try {
+
         await connectDb();
 
         const headersList = await headers();
@@ -30,13 +31,9 @@ export const createOrder = async (
             return { success: false, message: "Bạn đã bị chặn do hành vi bất thường! Vui lòng liên hệ Admin." };
         }
 
-        const validation = await OrderInputSchema.safeParseAsync(order);
-        if (!validation.success) {
-            return {
-                success: false,
-                message: "Dữ liệu không hợp lệ!",
-                errors: validation.error.flatten()
-            };
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "Bạn phải đăng nhập để thao tác" };
         }
 
         const orderId = uuidv4().replace(/\D/g, "").slice(0, 8);
@@ -75,7 +72,7 @@ export const getOrders = async () => {
 export const getOrderById = async (id: string) => {
     try {
         const order = await Order.findById(id).lean()
-        if(!order){
+        if (!order) {
             return null
         }
         return JSON.parse(JSON.stringify(order)) as IOrderDetails
@@ -88,7 +85,7 @@ export const getOrderById = async (id: string) => {
 export const updateOrderStatus = async (id: string, updatedStatus: IOrderDetails["status"], order: IOrderDetails, note: string) => {
     try {
         await connectDb();
-        
+
         const updatedOrder = await Order.findByIdAndUpdate(id, { status: updatedStatus }, { new: true }).lean() as IOrderDetails;
 
         if (updatedStatus === "completed") {
