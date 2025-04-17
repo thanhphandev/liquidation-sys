@@ -217,8 +217,10 @@ export const getRelatedProducts = async ({
     try {
         await connectDb()
 
+        const filteredSlugs = categorySlugs.filter(slug => slug !== 'tong-hop')
+        if (filteredSlugs.length === 0) return []
         const query = {
-            category: { $in: categorySlugs },
+            category: { $in: filteredSlugs },
             quantity: { $gt: 0 },
             _id: { $ne: excludeProductId }, // loại trừ sản phẩm hiện tại
         }
