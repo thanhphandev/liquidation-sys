@@ -2,7 +2,7 @@
 import PersonalInfoForm from "@/components/liquidation/personal-info-form";
 import ProductForm from "@/components/liquidation/product-form";
 import { LiquidationInputSchema } from "@/lib/validator";
-import { District, ILiquidationInfo, Province } from "@/types";
+import { District, ICustomerInfo, ILiquidationInfo, Province } from "@/types";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -16,19 +16,21 @@ import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
+import { ILiquidationDetail } from "@/types";
+import { useCustomerInfoStore } from '@/stores/customer-info-store'
 
-
-type Props = {
-  type: "san_pham" | "tron_goi"
+interface LiquidationFormProps {
+  type: ILiquidationDetail["type"]
 }
 
-export default function LiquidationForm({ type }: Props) {
+export default function LiquidationForm({ type }: LiquidationFormProps) {
   const [provinces, setProvinces] = useState<Province[]>([])
   const [districts, setDistricts] = useState<District[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
   const router = useRouter()
+  const { setCustomerInfo } = useCustomerInfoStore();
 
   const form = useForm<ILiquidationInfo>({
     resolver: zodResolver(LiquidationInputSchema),
@@ -44,14 +46,14 @@ export default function LiquidationForm({ type }: Props) {
         name: "",
         description: "",
         price: 0,
-        quantity: 0,
+        quantity: 1,
         media: [],
         dimensions: "",
         defects: [],
         color: "",
         material: "",
         origin: "",
-      } : undefined 
+      } : undefined
     }
   });
 
@@ -65,15 +67,24 @@ export default function LiquidationForm({ type }: Props) {
       toast.error('Vui lòng đồng ý với điều khoản và chính sách của chúng tôi');
       return;
     }
-    
+
     setIsSubmitting(true)
     try {
       const selectedProvince = provinces.find(p => p.code === data.province);
       const selectedDistrict = districts.find(d => d.code === data.district);
-      const newData = {
-        ...data,
+      const customerInfo = {
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
         province: selectedProvince ? selectedProvince.name : "",
-        district: selectedDistrict ? selectedDistrict.name : ""
+        district: selectedDistrict ? selectedDistrict.name : "",
+        address: data.address
+      } as ICustomerInfo
+      setCustomerInfo(customerInfo);
+      
+      const newData = {
+        ...customerInfo,
+        type: type,
       }
       const fingerprint = await getFingerprint();
       const response = await createLiquidation(newData, fingerprint);
@@ -81,7 +92,8 @@ export default function LiquidationForm({ type }: Props) {
         toast.error(response.message || 'Có lỗi xảy ra.');
         return;
       }
-
+      form.reset();
+      setAcceptedTerms(false);
       toast.success('Gửi thông tin thanh lý thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
       router.push(`/thanh-ly-thanh-cong`);
     } catch (error) {
@@ -97,7 +109,7 @@ export default function LiquidationForm({ type }: Props) {
       {showGuide && (
         <div className="mb-8 bg-white p-6 rounded-lg shadow-md">
           <h2 className="text-2xl font-bold text-blue-700 mb-4">Hướng Dẫn Thanh Lý Sản Phẩm</h2>
-          
+
           <div className="space-y-4">
             <Alert className="bg-blue-50 border-blue-200">
               <AlertTitle className="text-blue-700">Quy trình thanh lý sản phẩm</AlertTitle>
@@ -136,9 +148,9 @@ export default function LiquidationForm({ type }: Props) {
               </AlertDescription>
             </Alert>
           </div>
-          
-          <Button 
-            className="mt-4 bg-gray-200 text-gray-700 hover:bg-gray-300" 
+
+          <Button
+            className="mt-4 bg-gray-200 text-gray-700 hover:bg-gray-300"
             onClick={() => setShowGuide(false)}
           >
             Ẩn hướng dẫn
@@ -147,8 +159,8 @@ export default function LiquidationForm({ type }: Props) {
       )}
 
       {!showGuide && (
-        <Button 
-          className="mb-4 bg-gray-200 text-gray-700 hover:bg-gray-300" 
+        <Button
+          className="mb-4 bg-gray-200 text-gray-700 hover:bg-gray-300"
           onClick={() => setShowGuide(true)}
         >
           Hiển thị hướng dẫn
@@ -172,21 +184,21 @@ export default function LiquidationForm({ type }: Props) {
 
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
             <div className="flex items-start space-x-2">
-              <Checkbox 
-                id="terms" 
+              <Checkbox
+                id="terms"
                 checked={acceptedTerms}
                 onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
                 className="mt-1"
               />
               <div>
-                <Label 
-                  htmlFor="terms" 
+                <Label
+                  htmlFor="terms"
                   className="font-medium text-gray-700"
                 >
-                  Tôi đã đọc và đồng ý với 
+                  Tôi đã đọc và đồng ý với
                   <a href="/dieu-khoan-su-dung" className="text-blue-600 hover:underline mx-1" target="_blank">
                     Điều khoản sử dụng
-                  </a> 
+                  </a>
                   và
                   <a href="/chinh-sach-bao-mat" className="text-blue-600 hover:underline mx-1" target="_blank">
                     Chính sách bảo mật
@@ -194,7 +206,7 @@ export default function LiquidationForm({ type }: Props) {
                   của dịch vụ thanh lý sản phẩm
                 </Label>
                 <p className="text-xs text-gray-500 mt-1">
-                  Khi đồng ý, bạn cho phép chúng tôi sử dụng thông tin cung cấp để xử lý yêu cầu thanh lý 
+                  Khi đồng ý, bạn cho phép chúng tôi sử dụng thông tin cung cấp để xử lý yêu cầu thanh lý
                   và liên hệ về các dịch vụ liên quan.
                 </p>
               </div>
@@ -202,8 +214,8 @@ export default function LiquidationForm({ type }: Props) {
           </div>
 
           <div className="flex justify-end">
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={isSubmitting || !acceptedTerms}
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2"
             >

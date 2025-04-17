@@ -37,12 +37,12 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
 
         const validation = CollaboratorInputSchema.safeParse(collaborator);
         if (!validation.success) {
-            return { success: false, message: "Invalid collaborator data.", errors: validation.error.format() };
+            return { success: false, message: `Dữ`, errors: validation.error.format() };
         }
 
         const [existingUser, existingReferral] = await Promise.all([
             User.findOne({ email: collaborator.email }).lean(),
-            Collaborator.findOne({ referralCode: collaborator.referralCode }).lean()
+            Collaborator.findOne({ referralCode: collaborator.referralCode.toUpperCase() }).lean()
         ]);
 
         if (existingUser) {
@@ -54,7 +54,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
 
         const passwordStatus = await checkBreachedPassword(collaborator.password);
         if (passwordStatus === "pwned") {
-            return { success: false, message: "Mật khẩu đã bị rò rỉ, vui lòng chọn mật khẩu khác." };
+            return { success: false, message: "Mật khẩu của bạn không bảo mật, vui lòng chọn mật khẩu khác." };
         }
 
         const userData = {
@@ -74,7 +74,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
 
         await Collaborator.create({
             userId: user.id,
-            referralCode: collaborator.referralCode,
+            referralCode: collaborator.referralCode.toUpperCase(),
             commissionRate: collaborator.commissionRate,
             commissionHistory: []
         });
@@ -113,7 +113,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
 
         const [existingUser, existingReferral] = await Promise.all([
             User.findOne({ email: updatedData.email, _id: { $ne: _id } }).lean(),
-            Collaborator.findOne({ referralCode: updatedData.referralCode, userId: { $ne: _id } }).lean()
+            Collaborator.findOne({ referralCode: updatedData.referralCode.toUpperCase(), userId: { $ne: _id } }).lean()
         ]);
 
         if (existingUser && String(existingUser._id) !== _id) {
@@ -131,7 +131,7 @@ export const updateCollaborator = async (_id: string, updatedData: ICollaborator
                 name: updatedData.name,
             }, { new: true }),
             Collaborator.findOneAndUpdate({ userId: _id }, {
-                referralCode: updatedData.referralCode,
+                referralCode: updatedData.referralCode.toUpperCase(),
                 commissionRate: updatedData.commissionRate
             })
         ]);

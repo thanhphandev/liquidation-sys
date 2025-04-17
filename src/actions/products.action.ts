@@ -3,12 +3,14 @@
 import { connectDb } from '@/lib/mongodb';
 import { ProductInputSchema } from '@/lib/validator';
 import { Product, ProductType } from '@/models/product.model';
-import type { IProductDetails, IProductInput } from '@/types';
+import type { ICartProduct, IOrderInput, IProductDetails, IProductInput } from '@/types';
 import { revalidatePath } from 'next/cache';
 import mongoose from 'mongoose';
 import { getSession } from './auth.action';
 import { Category } from '@/models/category.model';
 import { nanoid } from 'nanoid';
+import { createOrder } from './order.action';
+import { Order } from '@/models/order.model';
 
 export const createProduct = async (product: IProductInput) => {
     try {
@@ -207,34 +209,36 @@ export const getRelatedProducts = async ({
     categorySlugs,
     excludeProductId,
     limit = 4,
-  }: {
+}: {
     categorySlugs: string[]
     excludeProductId?: string
     limit?: number
-  }) => {
+}) => {
     try {
-      await connectDb()
-  
-      const query = {
-        category: { $in: categorySlugs },
-        quantity: { $gt: 0 },
-        _id: { $ne: excludeProductId }, // loại trừ sản phẩm hiện tại
-      }
-  
-      const products = await Product.find(query)
-        .sort({ createdAt: -1 })
-        .limit(limit)
-        .lean()
-        .populate("category")
-  
-      return JSON.parse(JSON.stringify(products)) as IProductDetails[]
+        await connectDb()
+
+        const filteredSlugs = categorySlugs.filter(slug => slug !== 'tong-hop')
+        if (filteredSlugs.length === 0) return []
+        const query = {
+            category: { $in: filteredSlugs },
+            quantity: { $gt: 0 },
+            _id: { $ne: excludeProductId }, // loại trừ sản phẩm hiện tại
+        }
+
+        const products = await Product.find(query)
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .lean()
+            .populate("category")
+
+        return JSON.parse(JSON.stringify(products)) as IProductDetails[]
     } catch (error) {
-      console.error('getRelatedProducts error:', error)
-      return []
+        console.error('getRelatedProducts error:', error)
+        return []
     }
 
-  }
-  
+}
+
 
 export const getProductsBySubcategory = async (slug: string, page: number = 1, limit: number = 20) => {
     try {
@@ -379,54 +383,103 @@ export const updateProductQuantity = async (productId: string, quantity: number)
     }
 };
 
-export const searchProducts = async (query: string) => {
-    if (!query.trim()) return []
-
-    await connectDb()
-
-    const products = await Product.find(
-        {
-            $text: { $search: query },
-            quantity: { $gt: 0 }
-        },
-        { score: { $meta: "textScore" } }
-    )
-        .sort({ score: { $meta: "textScore" } })
-        .limit(10)
+export const searchProducts = async ({
+    query,
+    limit,
+  }: { query: string; limit?: number }) => {
+    if (!query) return [];
+  
+    try {
+      await connectDb();
+  
+      const filter = {
+        $text: { $search: query },
+        quantity: { $gt: 0 },
+      };
+  
+      let queryBuilder = Product.find(filter, {
+        score: { $meta: 'textScore' },
+      })
+        .populate('category')
+        .sort({ score: { $meta: 'textScore' } })
         .lean();
-
-
-    return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
-}
+  
+      if (limit) {
+        queryBuilder = queryBuilder.limit(limit);
+      }
+  
+      const products = await queryBuilder;
+      return JSON.parse(JSON.stringify(products)) as IProductDetails[];
+    } catch (error) {
+      console.error('searchProducts error:', error);
+      return [];
+    }
+  };
+  
 
 export const changeQuantityProduct = async (
     productId: string,
     quantity: number,
-    transactionType: 'purchase' | 'sale'
+    transactionType: 'purchase' | 'sale',
+    note?: string,
+    salePrice?: number
 ) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(productId)) {
-            return { success: false, message: "Invalid product ID." };
+            return { success: false, message: 'Invalid product ID.' };
+        }
+
+        if (quantity <= 0) {
+            return { success: false, message: 'Quantity must be greater than 0.' };
         }
 
         await connectDb();
 
         const product = await Product.findById(productId).lean();
         if (!product) {
-            return { success: false, message: "Product not found." };
+            return { success: false, message: 'Product not found.' };
         }
 
-        // Calculate new quantity based on transaction type
-        const currentQuantity = product.quantity || 0;
-        let newQuantity: number;
+        const currentQuantity = product.quantity ?? 0;
+        let newQuantity = currentQuantity;
 
         if (transactionType === 'purchase') {
-            newQuantity = currentQuantity + quantity;
-        } else { // sale
+            newQuantity += quantity;
+        } else {
             if (quantity > currentQuantity) {
-                return { success: false, message: "Insufficient inventory for sale." };
+                return { success: false, message: 'Insufficient inventory for sale.' };
             }
-            newQuantity = currentQuantity - quantity;
+
+            const orderData: IOrderInput = {
+                name: 'Khách Offline',
+                phone: '-',
+                province: 'OFFLINE',
+                district: 'OFFLINE',
+                address: 'OFFLINE',
+                note: note || '',
+            };
+
+            const productCart: ICartProduct[] = [
+                {
+                    _id: product._id,
+                    name: product.name,
+                    slug: product.slug,
+                    quantity,
+                    price: salePrice ?? product.price,
+                    image: product.media?.[0] ?? '',
+                },
+            ];
+
+            const totalPrice = productCart.reduce((sum, p) => sum + p.price * p.quantity, 0);
+
+            const result = await createOrder(orderData, productCart, totalPrice, 'ADMIN');
+            if (!result.success) {
+                return { success: false, message: `${result.message}` || 'Failed to create order.' };
+            }
+            if (result.data) {
+                await Order.findByIdAndUpdate(result.data._id, { status: 'completed' });
+            }
+            newQuantity -= quantity;
         }
 
         const updatedProduct = await Product.findByIdAndUpdate(
@@ -436,12 +489,13 @@ export const changeQuantityProduct = async (
         ).lean();
 
         revalidatePath('/admin/products/list');
+
         return {
             success: true,
-            data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType
+            data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType,
         };
     } catch (error) {
         console.error(error);
-        return { success: false, message: "Failed to update product quantity." };
+        return { success: false, message: 'Failed to update product quantity.' };
     }
 };

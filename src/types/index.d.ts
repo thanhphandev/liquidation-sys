@@ -13,7 +13,8 @@ import {
     SettingInputSchema,
     BlacklistSchema,
     ForgotPasswordSchema,
-    LiquidationInputSchema
+    LiquidationInputSchema,
+    CustomerInfoSchema
 } from '@/lib/validator';
 import { z } from 'zod';
 
@@ -219,7 +220,10 @@ export type ILiquidationInfo = z.infer<typeof LiquidationInputSchema>
 export type ILiquidationDetail = ILiquidationInfo & {
     _id: string;
     liquidationId: string,
+    type: 'san_pham' | 'tron_goi',
     status: 'pending' | 'completed' | 'cancelled';
     ipAddress: string;
     fingerprint: string;
 } & IDate;
+
+export type ICustomerInfo = z.infer<typeof CustomerInfoSchema>;

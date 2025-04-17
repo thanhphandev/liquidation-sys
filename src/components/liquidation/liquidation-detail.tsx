@@ -73,8 +73,10 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
         </div>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 
-          <div>
-            <h1 className="text-2xl font-bold">Đơn thanh lí #{liquidation.liquidationId}</h1>
+          <div className='flex flex-col gap-2'>
+            <h1 className="text-2xl font-bold">Đơn thanh lý #{liquidation.liquidationId}</h1>
+            <span className="text-sm text-gray-500 font-bold">Loại: {liquidation.type === 'san_pham' ? 'Thanh lý sản phẩm': 'Thanh lý trọn gói'}</span>
+            <span className="text-sm text-gray-500">Ngày tạo: {formatDate(liquidation.createdAt || new Date(), true)}</span>
           </div>
 
           {!isFinalStatus && <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
@@ -245,7 +247,7 @@ const LiquidationDetails = ({ liquidation }: LiquidationDetailsProps) => {
             </CardContent>
           </Card>
         </div>
-        {liquidation.product &&
+        {liquidation.product && liquidation.type === 'san_pham' &&
           <Card className="w-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

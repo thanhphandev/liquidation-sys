@@ -5,11 +5,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ILiquidationDetail } from "@/types";
-import { getStatusStyle } from '@/lib/utils';
+import { getStatusStyle, formatDate } from '@/lib/utils';
 
 export const LiquidationColumn = (
     handleViewDetails: (order: ILiquidationDetail) => void,
     handleDelete: (order: ILiquidationDetail) => void,
+    handleBanOrder: (ipAddress: string, fingerprint: string) => void
 ): ColumnDef<ILiquidationDetail>[] => [
         {
             accessorKey: "liquidationId",
@@ -17,9 +18,14 @@ export const LiquidationColumn = (
             cell: ({ row }) => <span>{row.getValue("liquidationId")}</span>,
         },
         {
+            accessorKey: "type",
+            header: "Loại đơn hàng",
+            cell: ({ row }) => <span>{row.getValue("type") === 'san_pham' ? 'Sản Phẩm' : 'Trọn Gói'}</span>,
+        },
+        {
             accessorKey: "createdAt",
             header: "Thời gian",
-            cell: ({ row }) => <span>{row.getValue("createdAt")}</span>
+            cell: ({ row }) => <span>{formatDate(row.getValue("createdAt"), true)}</span>,
         },
         {
             accessorKey: "name",
@@ -57,6 +63,9 @@ export const LiquidationColumn = (
                     <DropdownMenuContent>
                         <DropdownMenuItem onClick={() => handleViewDetails(row.original)}>
                             Xem chi tiết
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-500" onClick={() => handleBanOrder(row.original.ipAddress, row.original.fingerprint)}>
+                            Chặn
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
                             Xóa

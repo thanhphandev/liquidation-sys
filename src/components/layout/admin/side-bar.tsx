@@ -71,7 +71,7 @@ const menuItems: MenuItemType[] = [
   },
   {
     id: 'liquidations',
-    title: 'Khách thanh lí',
+    title: 'Khách thanh lý',
     icon: ListOrdered,
     link: '/admin/liquidations',
   },

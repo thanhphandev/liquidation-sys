@@ -99,7 +99,7 @@ const BasicInformation = ({ form }: BasicInformationProps) => {
                 <Input
                   type="number"
                   {...field}
-                  min={0}
+                  min={1}
                   onChange={event => {
                     if (event.target.value === "") {
                       return field.onChange(event.target.value);

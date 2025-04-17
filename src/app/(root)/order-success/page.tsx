@@ -1,7 +1,6 @@
 'use client'
 
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { CheckCircle, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useSettingsStore from "@/stores/settings-store";
@@ -11,7 +10,6 @@ const OrderConfirmation = () => {
   const router = useRouter();
   const { settings } = useSettingsStore();
   return (
-
     <div className="container mx-auto p-4">
       <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg">
         <div className="text-center">
@@ -40,15 +38,14 @@ const OrderConfirmation = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              variant="destructive"
-              className="flex items-center justify-center"
+            <button
+              className="inline-flex justify-center items-center px-5 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors"
               onClick={() => router.push("/")}
+              type="button"
             >
               <Home className="mr-2 h-4 w-4" />
               Tiếp tục mua sắm
-            </Button>
-
+            </button>
           </div>
         </div>
       </div>

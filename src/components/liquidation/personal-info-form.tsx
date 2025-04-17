@@ -6,6 +6,7 @@ import { UseFormReturn } from 'react-hook-form'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useCustomerInfoStore } from '@/stores/customer-info-store'
 
 interface PersonalInfoFormProps {
   form: UseFormReturn<ILiquidationInfo>;
@@ -16,16 +17,30 @@ interface PersonalInfoFormProps {
 
 export default function PersonalInfoForm({ form, districts, provinces }: PersonalInfoFormProps) {
   const [filteredDistricts, setFilteredDistricts] = useState<District[]>([])
-  const watchedProvince = form.watch('province');
+  const { customerInfo, clearCustomerInfo } = useCustomerInfoStore();
+  const watchedProvince = form.watch('province')
+  useEffect(() => {
+    if (customerInfo) {
+      const matchedProvince = provinces.find(p => p.name === customerInfo.province)
+      const matchedDistrict = districts.find(d => d.name === customerInfo.district)
+
+      form.setValue('name', customerInfo.name)
+      form.setValue('email', customerInfo.email || '')
+      form.setValue('phone', customerInfo.phone)
+      form.setValue('province', matchedProvince?.code || '') // set code
+      form.setValue('district', matchedDistrict?.code || '') // set code
+      form.setValue('address', customerInfo.address)
+    }
+  }, [customerInfo, form, provinces, districts])
 
   useEffect(() => {
     if (watchedProvince) {
-      const filtered = districts.filter(district => district.province_code === watchedProvince);
-      setFilteredDistricts(filtered);
-      form.setValue('district', '');
+      const filtered = districts.filter(d => d.province_code === watchedProvince)
+      setFilteredDistricts(filtered)
+    } else {
+      setFilteredDistricts([])
     }
-  }, [watchedProvince, districts, form]);
-
+  }, [watchedProvince, districts])
 
   return (
     <div className="max-w-4xl mx-auto w-full md:flex-1">
@@ -154,7 +169,7 @@ export default function PersonalInfoForm({ form, districts, provinces }: Persona
                 <FormLabel>Ghi Chú</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Ghi chú về hàng"
+                    placeholder="Ghi chú chi tiết thêm thông tin"
                     className="min-h-[100px]"
                     {...field}
                   />
@@ -164,6 +179,18 @@ export default function PersonalInfoForm({ form, districts, provinces }: Persona
             )}
           />
         </div>
+        {customerInfo && (
+          <div className="mt-6 bg-green-50 border border-green-300 text-green-800 p-4 rounded-lg text-sm flex items-center justify-between">
+            <span>Đã lưu thông tin. Bạn có thể xoá để cập nhật lại.</span>
+            <button
+              onClick={clearCustomerInfo}
+              className="text-red-600 hover:underline ml-4 whitespace-nowrap"
+              type="button"
+            >
+              Xoá
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

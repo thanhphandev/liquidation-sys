@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
 // Actions and Models
 import { createProduct, updateProduct } from "@/actions/products.action";
@@ -39,7 +40,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
       description: "",
       slug: "",
       price: 0,
-      quantity: 0,
+      quantity: 1,
       media: [],
       priority: false,
       dimensions: "",
@@ -61,18 +62,18 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
         toast.error("Slug không hợp lệ. Chỉ chứa chữ thường, số và dấu gạch ngang.");
         return;
       }
-  
+
       if (!data.slug) {
         data.slug = generateSlug(data.name);
       }
-  
+
       let result;
       if (initialData && productId) {
         result = await updateProduct(productId, data);
       } else {
         result = await createProduct(data);
       }
-  
+
       if (result.success) {
         if (!initialData || !productId) {
           form.reset();
@@ -86,7 +87,7 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
       toast.error("Có lỗi xảy ra khi tạo sản phẩm.");
     }
   };
-  
+
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -111,12 +112,23 @@ const ProductForm = ({ initialData, productId }: ProductFormProps) => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             {/* Media Upload Section */}
-            <MediaUploader
-              form={form}
-              initialMedia={initialData?.media}
-              field="media"
+            <FormField
+              control={form.control}
+              name="media"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Hình ảnh & Video</FormLabel>
+                  <FormControl>
+                    <MediaUploader
+                      form={form}
+                      initialMedia={initialData?.media}
+                      field={field.name}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-
             <Separator />
 
             {/* Basic Information Section */}

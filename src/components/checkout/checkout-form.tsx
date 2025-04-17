@@ -1,7 +1,7 @@
 'use client'
 
 import { OrderInputSchema } from '@/lib/validator'
-import type { ICartProduct, IOrderInput } from '@/types'
+import type { ICartProduct, IOrderInput, ICustomerInfo } from '@/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -17,6 +17,7 @@ import { useCartStore } from '@/stores/cart-store'
 import { getProductById } from '@/actions/products.action'
 import { getFingerprint } from '@/lib/utils'
 import { useReferralCodeStore } from '@/stores/referral-code-store'
+import { useCustomerInfoStore } from '@/stores/customer-info-store'
 
 interface CheckoutFormProps {
   cartProducts: ICartProduct[]
@@ -31,10 +32,11 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
   const { referralCode } = useReferralCodeStore();
+  const { customerInfo, setCustomerInfo, clearCustomerInfo } = useCustomerInfoStore();
 
   const form = useForm<IOrderInput>({
     resolver: zodResolver(OrderInputSchema),
-    defaultValues: {
+    defaultValues: customerInfo || {
       name: '',
       phone: '',
       email: '',
@@ -54,12 +56,27 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   }, []);
 
   useEffect(() => {
+    if (customerInfo) {
+      const matchedProvince = provinces.find(p => p.name === customerInfo.province);
+      const matchedDistrict = districts.find(d => d.name === customerInfo.district);
+
+      form.setValue('name', customerInfo.name || '');
+      form.setValue('phone', customerInfo.phone || '');
+      form.setValue('email', customerInfo.email || '');
+      form.setValue('province', matchedProvince?.code || '');
+      form.setValue('district', matchedDistrict?.code || '');
+      form.setValue('address', customerInfo.address || '');
+    }
+  }, [customerInfo, provinces, districts, form]);
+
+  useEffect(() => {
     if (watchedProvince) {
       const filtered = districts.filter(district => district.province_code === watchedProvince);
       setFilteredDistricts(filtered);
-      form.setValue('district', '');
+    } else {
+      setFilteredDistricts([])
     }
-  }, [watchedProvince, districts, form]);
+  }, [watchedProvince, districts]);
 
   const onSubmit = async (data: IOrderInput) => {
     setIsSubmitting(true)
@@ -71,7 +88,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
 
       for (const product of cartProducts) {
         const productData = await getProductById(product._id);
-        if(!productData){
+        if (!productData) {
           toast.error(`Sản phẩm "${product.name}" không còn được kinh doanh nữa!.`);
           setIsSubmitting(false);
           return;
@@ -83,14 +100,19 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
         }
       }
 
-      const orderData = {
+      const customerInfo = {
         name: data.name,
         phone: data.phone,
         email: data.email,
         province: selectedProvince?.name || '',
         district: selectedDistrict?.name || '',
+        address: data.address
+      } as ICustomerInfo
+      setCustomerInfo(customerInfo);
+
+      const orderData = {
+        ...customerInfo,
         referralCode: data.referralCode?.toUpperCase(),
-        address: data.address,
         note: data.note,
       };
 
@@ -266,6 +288,18 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
                 )}
               />
             </div>
+            {customerInfo && (
+              <div className="mt-6 bg-green-50 border border-green-300 text-green-800 p-4 rounded-lg text-sm flex items-center justify-between">
+                <span>Đã lưu thông tin. Bạn có thể xoá để cập nhật lại.</span>
+                <button
+                  onClick={clearCustomerInfo}
+                  className="text-red-600 hover:underline ml-4 whitespace-nowrap"
+                  type="button"
+                >
+                  Xoá
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end">
