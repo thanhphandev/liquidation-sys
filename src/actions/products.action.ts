@@ -409,7 +409,6 @@ export const searchProducts = async ({
       }
   
       const products = await queryBuilder;
-      console.log('searchProducts products:', products);
       return JSON.parse(JSON.stringify(products)) as IProductDetails[];
     } catch (error) {
       console.error('searchProducts error:', error);

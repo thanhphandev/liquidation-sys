@@ -90,8 +90,13 @@ export const UserInputSchema = z.object({
 
 export const UserUpdateSchema = UserInputSchema.omit({ password: true });
 
-export const ReferralCodeSchema = z.string().min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
+export const ReferralCodeSchema = z
+    .string()
+    .min(8, { message: 'Mã cộng tác viên phải có ít nhất 8 kí tự' })
     .max(16, { message: 'Mã cộng tác viên tối đa 16 kí tự' })
+    .regex(/^[a-zA-Z0-9_-]+$/, {
+        message: 'Mã chỉ được chứa chữ không dấu, số, dấu gạch dưới hoặc gạch ngang',
+    })
 
 export const CollaboratorInputSchema = UserInputSchema.extend({
     referralCode: ReferralCodeSchema,

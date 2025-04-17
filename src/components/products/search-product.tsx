@@ -17,7 +17,7 @@ const SearchProductFilter = ({ initialProducts, query = "" }: SearchProductFilte
   useEffect(() => {
     const filtered = applyFilters(initialProducts, filters)
     setFilteredProducts(filtered)
-  }, [query, initialProducts])
+  }, [query, initialProducts, filters])
 
   const applyFilters = (productsToFilter: IProductDetails[], filterOptions: IFilterOptions | null) => {
     if (!filterOptions) return productsToFilter
