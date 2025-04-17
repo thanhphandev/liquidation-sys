@@ -45,8 +45,6 @@ export default function ProductCard({ product }: ProductCardProps) {
           text: `Xem sản phẩm ${product.name} ngay!`,
           url: shareLink,
         })
-        .then(() => toast.success("Đã chia sẻ sản phẩm!"))
-        .catch(() => toast.error("Bạn đã hủy chia sẻ"));
     } else {
       navigator.clipboard
         .writeText(shareLink)

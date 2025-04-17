@@ -383,25 +383,40 @@ export const updateProductQuantity = async (productId: string, quantity: number)
     }
 };
 
-export const searchProducts = async (query: string) => {
-    if (!query.trim()) return []
-
-    await connectDb()
-
-    const products = await Product.find(
-        {
-            $text: { $search: query },
-            quantity: { $gt: 0 }
-        },
-        { score: { $meta: "textScore" } }
-    )
-        .sort({ score: { $meta: "textScore" } })
-        .limit(10)
+export const searchProducts = async ({
+    query,
+    limit,
+  }: { query: string; limit?: number }) => {
+    if (!query) return [];
+  
+    try {
+      await connectDb();
+  
+      const filter = {
+        $text: { $search: query },
+        quantity: { $gt: 0 },
+      };
+  
+      let queryBuilder = Product.find(filter, {
+        score: { $meta: 'textScore' },
+      })
+        .populate('category')
+        .sort({ score: { $meta: 'textScore' } })
         .lean();
-
-
-    return JSON.parse(JSON.stringify(products)) as IProductDetails[] || [];
-}
+  
+      if (limit) {
+        queryBuilder = queryBuilder.limit(limit);
+      }
+  
+      const products = await queryBuilder;
+      console.log('searchProducts products:', products);
+      return JSON.parse(JSON.stringify(products)) as IProductDetails[];
+    } catch (error) {
+      console.error('searchProducts error:', error);
+      return [];
+    }
+  };
+  
 
 export const changeQuantityProduct = async (
     productId: string,
@@ -409,80 +424,79 @@ export const changeQuantityProduct = async (
     transactionType: 'purchase' | 'sale',
     note?: string,
     salePrice?: number
-  ) => {
+) => {
     try {
-      if (!mongoose.Types.ObjectId.isValid(productId)) {
-        return { success: false, message: 'Invalid product ID.' };
-      }
-  
-      if (quantity <= 0) {
-        return { success: false, message: 'Quantity must be greater than 0.' };
-      }
-  
-      await connectDb();
-  
-      const product = await Product.findById(productId).lean();
-      if (!product) {
-        return { success: false, message: 'Product not found.' };
-      }
-  
-      const currentQuantity = product.quantity ?? 0;
-      let newQuantity = currentQuantity;
-  
-      if (transactionType === 'purchase') {
-        newQuantity += quantity;
-      } else {
-        if (quantity > currentQuantity) {
-          return { success: false, message: 'Insufficient inventory for sale.' };
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return { success: false, message: 'Invalid product ID.' };
         }
-  
-        const orderData: IOrderInput = {
-          name: 'Khách Offline',
-          phone: '-',
-          province: 'OFFLINE',
-          district: 'OFFLINE',
-          address: 'OFFLINE',
-          note: note || '',
+
+        if (quantity <= 0) {
+            return { success: false, message: 'Quantity must be greater than 0.' };
+        }
+
+        await connectDb();
+
+        const product = await Product.findById(productId).lean();
+        if (!product) {
+            return { success: false, message: 'Product not found.' };
+        }
+
+        const currentQuantity = product.quantity ?? 0;
+        let newQuantity = currentQuantity;
+
+        if (transactionType === 'purchase') {
+            newQuantity += quantity;
+        } else {
+            if (quantity > currentQuantity) {
+                return { success: false, message: 'Insufficient inventory for sale.' };
+            }
+
+            const orderData: IOrderInput = {
+                name: 'Khách Offline',
+                phone: '-',
+                province: 'OFFLINE',
+                district: 'OFFLINE',
+                address: 'OFFLINE',
+                note: note || '',
+            };
+
+            const productCart: ICartProduct[] = [
+                {
+                    _id: product._id,
+                    name: product.name,
+                    slug: product.slug,
+                    quantity,
+                    price: salePrice ?? product.price,
+                    image: product.media?.[0] ?? '',
+                },
+            ];
+
+            const totalPrice = productCart.reduce((sum, p) => sum + p.price * p.quantity, 0);
+
+            const result = await createOrder(orderData, productCart, totalPrice, 'ADMIN');
+            if (!result.success) {
+                return { success: false, message: `${result.message}` || 'Failed to create order.' };
+            }
+            if (result.data) {
+                await Order.findByIdAndUpdate(result.data._id, { status: 'completed' });
+            }
+            newQuantity -= quantity;
+        }
+
+        const updatedProduct = await Product.findByIdAndUpdate(
+            productId,
+            { quantity: newQuantity },
+            { new: true }
+        ).lean();
+
+        revalidatePath('/admin/products/list');
+
+        return {
+            success: true,
+            data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType,
         };
-  
-        const productCart: ICartProduct[] = [
-          {
-            _id: product._id,
-            name: product.name,
-            slug: product.slug,
-            quantity,
-            price: salePrice ?? product.price,
-            image: product.media?.[0] ?? '',
-          },
-        ];
-  
-        const totalPrice = productCart.reduce((sum, p) => sum + p.price * p.quantity, 0);
-  
-        const result = await createOrder(orderData, productCart, totalPrice, 'ADMIN');
-        if(!result.success) {
-            return { success: false, message: `${result.message}` || 'Failed to create order.' };
-        }
-        if (result.data) {
-            await Order.findByIdAndUpdate(result.data._id, { status: 'completed' });
-        }
-        newQuantity -= quantity;
-      }
-      
-      const updatedProduct = await Product.findByIdAndUpdate(
-        productId,
-        { quantity: newQuantity },
-        { new: true }
-      ).lean();
-  
-      revalidatePath('/admin/products/list');
-  
-      return {
-        success: true,
-        data: JSON.parse(JSON.stringify(updatedProduct)) as ProductType,
-      };
     } catch (error) {
-      console.error(error);
-      return { success: false, message: 'Failed to update product quantity.' };
+        console.error(error);
+        return { success: false, message: 'Failed to update product quantity.' };
     }
-  };
-  
+};

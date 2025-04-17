@@ -24,10 +24,10 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const debouncedSearch = useCallback(
         debounce(async (searchQuery: string) => {
-            if (searchQuery.trim().length > 2) {
+            if (searchQuery.trim().length > 1) {
                 setIsLoading(true)
                 try {
-                    const results = await searchProducts(searchQuery)
+                    const results = await searchProducts({query: searchQuery, limit: 5})
                     setSuggestions(results)
                 } catch (error) {
                     console.error('Lỗi khi tìm kiếm:', error)
@@ -112,7 +112,17 @@ const SearchBar = ({ onClose }: SearchBarProps) => {
             {query.trim().length > 1 && (
                 <div className="absolute z-10 mt-2 w-full bg-white rounded-md shadow-lg max-h-60 overflow-auto border border-gray-200">
                     {isLoading ? (
-                        <p className="p-4 text-gray-500 text-center">Đang tìm kiếm...</p>
+                        <div className="p-3 space-y-2">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                          <div key={i} className="flex items-center space-x-3 animate-pulse">
+                            <div className="w-12 h-12 bg-gray-200 rounded-md" />
+                            <div className="flex-1 space-y-1">
+                              <div className="h-4 bg-gray-200 rounded w-3/4" />
+                              <div className="h-3 bg-gray-100 rounded w-1/2" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     ) : suggestions.length > 0 ? (
                         suggestions.map(product => (
                             <div

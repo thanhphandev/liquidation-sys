@@ -10,7 +10,7 @@ import { connectDb } from "@/lib/mongodb"
 import { revalidatePath } from "next/cache"
 import { Product } from "@/models/product.model"
 import { processAffiliateCommission } from "./collaborator.action"
-import { getSession } from "./auth.action"
+
 
 export const createOrder = async (
     order: IOrderInput,
@@ -29,11 +29,6 @@ export const createOrder = async (
         const isBlacklisted = await Blacklists.findOne({ $or: [{ ipAddress }, { fingerprint }] });
         if (isBlacklisted) {
             return { success: false, message: "Bạn đã bị chặn do hành vi bất thường! Vui lòng liên hệ Admin." };
-        }
-
-        const session = await getSession();
-        if (!session) {
-            return { success: false, message: "Bạn phải đăng nhập để thao tác" };
         }
 
         const orderId = uuidv4().replace(/\D/g, "").slice(0, 8);

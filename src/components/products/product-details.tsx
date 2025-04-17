@@ -51,7 +51,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     }
 
     if (totalQuantityInCart > product.quantity) {
-      toast.error(`Chỉ còn ${product.quantity} sản phẩm trong kho.`);
+      toast.error(`Sản phẩm đã có trong giỏ hàng.`);
       return;
     }
 
@@ -77,7 +77,7 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
     };
 
     if (totalQuantityInCart > product.quantity) {
-      toast.error(`Chỉ còn ${product.quantity} sản phẩm trong kho.`);
+      toast.error(`Sản phẩm đã có trong giỏ hàng.`);
       return;
     }
 
@@ -104,8 +104,6 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
         text: `Xem sản phẩm ${product.name} ngay!`,
         url: shareLink
       })
-        .then(() => toast.success('Sản phẩm đã được chia sẻ'))
-        .catch(() => toast.error('Bạn đã hủy chia sẻ'));
     } else {
       navigator.clipboard.writeText(shareLink)
         .then(() => toast.success('Đã sao chép link sản phẩm!'))
