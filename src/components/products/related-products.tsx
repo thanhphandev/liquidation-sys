@@ -1,8 +1,8 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { getRelatedProducts } from '@/actions/products.action'
 import { IProductDetails } from '@/types'
-import React, { useState, useEffect, useCallback } from 'react'
 import ProductCard from './product-card'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,45 +15,30 @@ interface RelatedProductsProps {
 }
 
 const RelatedProducts = ({ currentProductId, categorySlugs, limit = 4 }: RelatedProductsProps) => {
-  const [relatedProducts, setRelatedProducts] = useState<IProductDetails[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const fetchRelatedProducts = useCallback(async () => {
-    if (!categorySlugs || categorySlugs.length === 0) return
-
-    setIsLoading(true)
-    setError(null)
-
-    try {
-      const products = await getRelatedProducts({
+  const {
+    data: relatedProducts = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<IProductDetails[]>({
+    queryKey: ['related-products', currentProductId, categorySlugs, limit],
+    queryFn: async () => {
+      if (!categorySlugs || categorySlugs.length === 0) return []
+      return await getRelatedProducts({
         categorySlugs,
         excludeProductId: currentProductId,
         limit,
       })
-      setRelatedProducts(products)
-    } catch (error) {
-      console.error("Failed to fetch related products", error)
-      setError("Không thể tải sản phẩm liên quan. Vui lòng thử lại.")
-    } finally {
-      setIsLoading(false)
-    }
-  }, [categorySlugs, currentProductId, limit])
-
-  useEffect(() => {
-    fetchRelatedProducts()
-  }, [fetchRelatedProducts])
-
-  const handleRetry = () => {
-    fetchRelatedProducts()
-  }
+    },
+    enabled: categorySlugs.length > 0,
+  })
 
   return (
     <div className="mt-10">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Sản Phẩm Liên Quan</h2>
-        {error && (
-          <Button variant="outline" onClick={handleRetry} className="flex items-center gap-2">
+        {isError && (
+          <Button variant="outline" onClick={() => refetch()} className="flex items-center gap-2">
             <RefreshCw size={16} /> Thử lại
           </Button>
         )}
@@ -65,7 +50,7 @@ const RelatedProducts = ({ currentProductId, categorySlugs, limit = 4 }: Related
             <Skeleton key={i} className="h-80 w-full rounded-lg" />
           ))}
         </div>
-      ) : error ? (
+      ) : isError ? (
         <p className="text-red-500">Không thể tải sản phẩm liên quan.</p>
       ) : relatedProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6">
