@@ -171,17 +171,11 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
                 />
 
                 {/* Product Status Badge */}
-                <div className="absolute right-3 top-3 z-10">
-                  {product.quantity > 0 ? (
-                    <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded-full">
-                      Còn hàng
-                    </span>
-                  ) : (
-                    <span className="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-1 rounded-full">
-                      Hết hàng
-                    </span>
-                  )}
-                </div>
+                {product.priority && (
+                  <div className="absolute top-0 left-0 bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-br-lg shadow-md transform -rotate-0 z-10">
+                    HÀNG MỚI NHẬP
+                  </div>
+                )}
               </div>
             </div>
 

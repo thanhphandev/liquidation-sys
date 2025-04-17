@@ -77,6 +77,11 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
+        {product.priority && (
+          <div className="absolute top-0 left-0 bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-br-lg shadow-md transform -rotate-0 z-10">
+            HÀNG MỚI NHẬP
+          </div>
+        )}
       </Link>
 
       {/* Product info */}
