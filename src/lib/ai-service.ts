@@ -97,6 +97,5 @@ ${additionalInfo || 'Không có'}
         contents: prompt,
     });
 
-    console.log("AI Response:", response.text);
     return response.text || "<p>Không có mô tả nào được tạo ra.</p>";
 }
