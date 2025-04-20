@@ -57,8 +57,8 @@ ${productData?.defects && productData.defects.length > 0 ? `- **Lỗi/Khuyết �
 ${additionalInfo || 'Không có'}
 
 ## 🎯 YÊU CẦU NÂNG CAO
-- **Độ dài:** 200-300 từ
-- **Ngôn ngữ:** Tiếng Việt chuẩn mực
+- **Độ dài:** 150 từ
+- **Ngôn ngữ:** Tiếng Việt
 - **Văn phong:** Chuyên nghiệp, hấp dẫn, thuyết phục
 - **SEO:** Sử dụng từ khóa liên quan đến sản phẩm một cách tự nhiên
 - **Tối ưu:** Áp dụng đầy đủ thuộc tính Quill đã nêu
