@@ -28,6 +28,11 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
     return () => subscription.unsubscribe();
   }, [form]);
 
+  const getProductData = () => {
+    const values = form.getValues();
+    return values as IProductInput;
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium">Thông Tin Cơ Bản</h3>
@@ -94,7 +99,12 @@ const BasicInformation = ({ form, categories }: BasicInformationProps) => {
         render={({ field }) => (
           <>
             <FormLabel>Mô tả sản phẩm</FormLabel>
-            <Editor value={field.value} onChange={field.onChange} placeholder="" />
+            <Editor 
+              value={field.value} 
+              onChange={field.onChange} 
+              placeholder="" 
+              productData={getProductData()}
+            />
           </>
         )}
       />
