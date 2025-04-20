@@ -404,7 +404,10 @@ const ProductDetails = ({ product }: IProductDetailsProps) => {
             {activeTab === 'description' && (
               <div className="prose max-w-none">
                 {htmlContent ? (
-                  <div dangerouslySetInnerHTML={{ __html: htmlContent }} className="text-gray-700 leading-relaxed" />
+                  <div
+                    className="ql-editor text-gray-700 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: htmlContent }}
+                  />
                 ) : (
                   <p className="text-gray-500 italic">Không có mô tả chi tiết cho sản phẩm này.</p>
                 )}
