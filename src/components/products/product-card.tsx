@@ -28,7 +28,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       slug: product.slug,
       quantity: 1,
       price: product.price,
-      image: product.media?.[0] || '',
+      image: product.media?.[0] || '/default-product-image.png',
     }
 
     addToCart(cartProduct);

@@ -75,7 +75,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Thanh Lý Long Xuyên" />
       </head>
       <body
-        className={cn(`antialiased`, geistSans.variable, geistMono.variable)}
+        className={cn(`antialiased`, geistSans.variable, geistMono.variable)} suppressHydrationWarning
       >
         <Suspense fallback={<Loading />}>
           <ReactQueryProvider>
