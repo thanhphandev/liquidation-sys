@@ -4,17 +4,32 @@ import { create } from 'zustand'
 
 interface SettingsStore {
     settings: SettingType | null;
-    fetchSettings: () => Promise<void>;
+    isLoading: boolean;
 }
 
-const useSettingsStore = create<SettingsStore>((set) => ({
+let settingsInitialized = false;
+
+const useSettingsStore = create<SettingsStore>(() => ({
     settings: null,
-    fetchSettings: async () => {
-        const settingData = await getSettings();
-        if (settingData) {
-            set(() => ({ settings: settingData }));
-        }
-    },
+    isLoading: true,
 }));
+
+const initializeSettings = async () => {
+    if (!settingsInitialized) {
+        settingsInitialized = true;
+        try {
+            const settingData = await getSettings();
+            useSettingsStore.setState({ 
+                settings: settingData, 
+                isLoading: false 
+            });
+        } catch (error) {
+            console.error("❌ Lỗi tự khởi tạo settings:", error);
+            useSettingsStore.setState({ isLoading: false });
+        }
+    }
+};
+
+initializeSettings();
 
 export default useSettingsStore;

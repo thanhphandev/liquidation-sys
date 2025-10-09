@@ -12,22 +12,37 @@ interface ICollaborator {
 interface SessionState {
     user: (IUserWithRole & Partial<ICollaborator>) | null;
     isLoading: boolean;
-    fetchSession: () => Promise<void>;
     signOut: () => Promise<void>;
     reset: () => void;
 }
 
-export const useSessionStore = create<SessionState>((set) => ({
+let sessionInitialized = false;
+
+export const useSessionStore = create<SessionState>((set, get) => ({
     user: null,
     isLoading: true,
 
-    fetchSession: async () => {
-        set({ isLoading: true });
+    signOut: async () => {
+        try {
+            await authClient.signOut();
+            set({ user: null, isLoading: false });
+        } catch (error) {
+            console.error("❌ Lỗi đăng xuất:", error);
+        }
+    },
 
+    reset: () => {
+        set({ user: null, isLoading: false });
+    }
+}));
+
+const initializeSession = async () => {
+    if (!sessionInitialized) {
+        sessionInitialized = true;
         try {
             const user = await getCurrentUser();
             if (!user) {
-                set({ user: null, isLoading: false });
+                useSessionStore.setState({ user: null, isLoading: false });
                 return;
             }
 
@@ -47,29 +62,15 @@ export const useSessionStore = create<SessionState>((set) => ({
                 }
             }
 
-            set((prevState) => ({
-                user: { ...prevState.user, ...user, ...collaboratorData },
-                isLoading: false,
-            }));
+            useSessionStore.setState({ 
+                user: { ...user, ...collaboratorData }, 
+                isLoading: false 
+            });
         } catch (error) {
-            console.error("❌ Lỗi lấy session:", error);
-            set((prevState) => ({
-                user: prevState.user, // Giữ nguyên user cũ nếu lỗi
-                isLoading: false,
-            }));
+            console.error("❌ Lỗi tự khởi tạo session:", error);
+            useSessionStore.setState({ isLoading: false });
         }
-    },
-
-    signOut: async () => {
-        try {
-            await authClient.signOut();
-            set({ user: null, isLoading: false });
-        } catch (error) {
-            console.error("❌ Lỗi đăng xuất:", error);
-        }
-    },
-
-    reset: () => {
-        set({ user: null, isLoading: false });
     }
-}));
+};
+
+initializeSession();
