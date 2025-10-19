@@ -3,7 +3,7 @@ import Loading from '@/components/widgets/loading'
 
 const page = () => {
   return (
-    <div>
+    <div className="w-full h-screen flex items-center justify-center">
       <Loading />
     </div>
   )

@@ -24,7 +24,6 @@ const PriorityProductsSlider = ({ products } : PriorityProductsSliderProps) => {
 
   return (
     <section className="w-full py-8 bg-gray-50">
-      <div className="container mx-auto px-4">
         <h2 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500">Sản phẩm nổi bật</h2>
         <p className="text-gray-600 mb-6">Khám phá những sản phẩm nổi bật nhất của chúng tôi</p>
         <Carousel
@@ -59,7 +58,6 @@ const PriorityProductsSlider = ({ products } : PriorityProductsSliderProps) => {
             className="right-2 z-10 bg-white/70 hover:bg-white shadow-md"
           />
         </Carousel>
-      </div>
     </section>
   );
 };

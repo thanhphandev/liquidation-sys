@@ -8,14 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "https-server": "next dev --experimental-https",
-    "setup-env": "node setupEnvVar.mjs env",
-    "jwt-key": "node setupEnvVar.mjs jwt",
-    "db:create-admin": "node scripts/migrations/001-create-first-admin.mjs",
-    "db:seed": "node scripts/seed-database.mjs",
-    "db:seed:categories": "node scripts/seeders/categories.seeder.mjs",
-    "db:seed:products": "node scripts/seeders/products.seeder.mjs",
-    "db:seed:collaborators": "node scripts/seeders/collaborators.seeder.mjs",
-    "db:seed:orders": "node scripts/seeders/orders.seeder.mjs"
+    "setup-env": "node ./Scripts/setupEnvVar.mjs env",
+    "jwt-key": "node ./Scripts/setupEnvVar.mjs jwt",
+    "otp-key": "node ./Scripts/setupEnvVar.mjs otp",
+    "seed:categories": "node ./Scripts/categories.seeder.mjs"
   },
   "dependencies": {
     "@better-fetch/fetch": "^1.1.18",
@@ -49,7 +45,7 @@
     "cmdk": "^1.1.1",
     "dotenv": "^17.2.3",
     "embla-carousel-react": "^8.5.2",
-    "framer-motion": "^12.6.2",
+    "framer-motion": "^12.23.22",
     "jose": "^6.0.8",
     "lucide-react": "^0.477.0",
     "mongodb": "^6.20.0",

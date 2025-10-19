@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import ProductCard from '@/components/products/product-card';
 import { getProductsByCategory } from '@/actions/products.action';
 import { IProductDetails } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 
 interface CategoryProductListProps {
     categorySlug: string;
@@ -31,28 +33,37 @@ const CategoryProductList: React.FC<CategoryProductListProps> = ({
     };
 
     return (
-        <div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4 gap-1">
+        <div className="space-y-6">
+            {/* Products Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
                 {products.map(product => (
                     <ProductCard key={product._id} product={product} />
                 ))}
             </div>
+
+            {/* Load More Button */}
             {products.length < total && (
-                <div className="mt-6 text-center">
-                    <button
+                <div className="flex justify-center pt-4">
+                    <Button
                         onClick={loadMore}
                         disabled={isLoading}
-                        className={`
-                            px-6 py-1.5 rounded-sm overflow-hidden
-                            bg-gradient-to-r from-purple-600 to-indigo-700 
-                            text-white font-medium shadow-lg
-                            hover:shadow-xl hover:from-purple-700 hover:to-indigo-800
-                            transform hover:-translate-y-0.5 transition-all duration-300
-                            ${isLoading ? 'opacity-70 cursor-not-allowed' : 'animate-pulse-subtle'}
-                          `}
+                        variant="outline"
+                        size="lg"
+                        className="group relative overflow-hidden bg-gradient-to-r from-primary/10 to-primary/5 hover:from-primary hover:to-primary/90 border-2 border-primary/20 hover:border-primary transition-all duration-300 hover:shadow-lg"
                     >
-                        {isLoading ? 'Đang tải...' : 'Xem thêm'}
-                    </button>
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Đang tải...
+                            </>
+                        ) : (
+                            <>
+                                <span className="font-semibold group-hover:text-white transition-colors">
+                                    Xem thêm ({total - products.length} sản phẩm)
+                                </span>
+                            </>
+                        )}
+                    </Button>
                 </div>
             )}
         </div>
