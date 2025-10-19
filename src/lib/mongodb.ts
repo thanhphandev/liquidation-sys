@@ -2,6 +2,7 @@
 
 import mongoose from 'mongoose';
 import { env } from '@/env';
+import { MongoClient } from 'mongodb';
 
 const MONGO_URI = env.MONGO_URI;
 
@@ -38,9 +39,3 @@ export const connectDb = async () => {
         console.error('❌ MongoDB connection failed:', error);
     }
 };
-
-
-export async function getMongoDbClient() {
-    await connectDb();
-    return globalWithMongoose.mongoose!.conn!.getClient();
-}
