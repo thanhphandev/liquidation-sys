@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   description: 'Cài đặt hệ thống',
 };
 
-
 export default async function Page() {
 
   return (
