@@ -25,9 +25,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
         }
         fetchSession();
         const refCode = searchParams.get('ref')?.toUpperCase().trim();
-        console.log(`refCode from search params:`, refCode);
         if (refCode) {
-            console.log(`Setting referral code:`, refCode);
             setReferralCode(refCode);
         }
     }, [searchParams, setReferralCode, fetchSession, isSuccess, settings, setSettings]);
