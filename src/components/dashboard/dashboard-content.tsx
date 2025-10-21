@@ -22,6 +22,7 @@ import {
 import { formatMoney } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import Loading from '../widgets/loading';
 
 export function DashboardContent() {
     const [period, setPeriod] = useState<'today' | '7days' | '30days'>('7days');
@@ -41,12 +42,7 @@ export function DashboardContent() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">Đang tải dữ liệu...</p>
-                </div>
-            </div>
+            <Loading />
         );
     }
 

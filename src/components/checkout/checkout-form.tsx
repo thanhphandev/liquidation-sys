@@ -84,7 +84,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
     } else {
       form.setValue('referralCode', '');
     }
-  }, [referralCode, customerInfo, form.setValue]); // Chạy khi mã URL hoặc customerInfo thay đổi
+  }, [referralCode, customerInfo, form]);
 
   useEffect(() => {
     if (watchedProvince) {

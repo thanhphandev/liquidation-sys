@@ -156,6 +156,7 @@ const Header = ({ categories }: Props) => {
           <Link href="/checkout" className="relative">
             <Button variant="ghost" size="icon" aria-label="Giỏ hàng">
               <ShoppingBag className="size-5 text-foreground" />
+              <span className="sr-only">Giỏ hàng</span>
             </Button>
             {cartCount > 0 && (
               <span className="absolute top-1 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-medium text-white">

@@ -1,5 +1,6 @@
-"use client"
-import React, { useState, useEffect } from "react";
+"use client";
+
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -9,69 +10,72 @@ import toast from "react-hot-toast";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useForm } from "react-hook-form";
-import { zodResolver } from '@hookform/resolvers/zod';
-import { BlacklistSchema } from '@/lib/validator';
-import type { IBlacklistInput } from '@/types';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { BlacklistSchema } from "@/lib/validator";
+import type { IBlacklistInput } from "@/types";
 import { BlacklistType } from "@/models/blacklist.model";
-import { addToBlacklist, removeFromBlacklist } from "@/actions/blacklist.action";
+import { addToBlacklist, getBlacklist, removeFromBlacklist } from "@/actions/blacklist.action";
 import { formatDate } from "@/lib/utils";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface BlacklistFormProps {
   initialData: BlacklistType[];
 }
 
 export default function BlacklistForm({ initialData }: BlacklistFormProps) {
-  const [blacklistItems, setBlacklistItems] = useState<BlacklistType[]>(initialData || []);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    setBlacklistItems(initialData || []);
-  }, [initialData]);
+  const { data: blacklists = [], isFetching } = useQuery({
+    queryKey: ["blacklist"],
+    queryFn: getBlacklist,
+    initialData,
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const form = useForm<IBlacklistInput>({
     resolver: zodResolver(BlacklistSchema),
     defaultValues: {
       ipAddress: "",
-      fingerprint: ""
-    }
+      fingerprint: "",
+    },
   });
 
   const onSubmit = async (data: IBlacklistInput) => {
-    // Check if IP already exists in the blacklist
-    if (blacklistItems.some(item => item.ipAddress === data.ipAddress)) {
-      form.setError("ipAddress", {
-        message: "IP này đã tồn tại trong danh sách chặn"
-      });
+    const ipAddress = data.ipAddress.trim();
+    const fingerprint = data.fingerprint?.trim();
+
+    if (blacklists.some((item) => item.ipAddress === ipAddress)) {
+      form.setError("ipAddress", { message: "IP này đã tồn tại trong danh sách chặn" });
       return;
     }
 
     setIsSubmitting(true);
-
     try {
-      const result = await addToBlacklist(data.ipAddress, data.fingerprint);
+      const result = await addToBlacklist(ipAddress, fingerprint);
       if (result.success) {
-        form.reset();
         toast.success(result.message);
+        form.reset();
+        queryClient.invalidateQueries({ queryKey: ["blacklist"] });
       } else {
         toast.error(result.message);
       }
     } catch (error) {
       console.error("Error adding IP to blacklist:", error);
+      toast.error("Lỗi khi thêm IP vào danh sách chặn");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleRemoveIp = async (ipAddress: string, fingerprinter?: string) => {
-    setIsLoading(true);
-
+  const handleRemoveIp = async (ipAddress: string, fingerprint?: string) => {
+    setIsDeleting(true);
     try {
-      const result = await removeFromBlacklist(ipAddress, fingerprinter);
-
+      const result = await removeFromBlacklist(ipAddress, fingerprint);
       if (result.success) {
-        form.reset();
         toast.success(result.message);
+        queryClient.invalidateQueries({ queryKey: ["blacklist"] });
       } else {
         toast.error(result.message);
       }
@@ -79,7 +83,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
       console.error("Error removing IP from blacklist:", error);
       toast.error("Có lỗi xảy ra khi xóa IP");
     } finally {
-      setIsLoading(false);
+      setIsDeleting(false);
     }
   };
 
@@ -136,11 +140,7 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
             </div>
 
             <div className="flex justify-end">
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="whitespace-nowrap"
-              >
+              <Button type="submit" disabled={isSubmitting} className="whitespace-nowrap">
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -160,7 +160,12 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
         <div className="mt-6">
           <h3 className="text-lg font-medium mb-3">Danh sách đã chặn</h3>
 
-          {blacklistItems.length === 0 ? (
+          {isFetching ? (
+            <Alert className="bg-gray-50 border-gray-200">
+              <Loader2 className="h-4 w-4 animate-spin text-gray-500" />
+              <AlertDescription className="text-sm text-gray-700">Đang tải danh sách...</AlertDescription>
+            </Alert>
+          ) : blacklists.length === 0 ? (
             <Alert className="bg-blue-50 border-blue-200">
               <AlertCircle className="h-4 w-4 text-blue-500" />
               <AlertDescription className="text-sm text-blue-700">
@@ -180,11 +185,11 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {blacklistItems.map((item) => (
+                    {blacklists.map((item) => (
                       <TableRow key={item._id}>
                         <TableCell className="font-medium">{item.ipAddress}</TableCell>
                         <TableCell className="hidden md:table-cell text-gray-600 truncate">
-                          {item.fingerprint ? item.fingerprint : '-'}
+                          {item.fingerprint || "-"}
                         </TableCell>
                         <TableCell className="text-sm text-gray-600">
                           {formatDate(item.createdAt, true)}
@@ -194,10 +199,14 @@ export default function BlacklistForm({ initialData }: BlacklistFormProps) {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleRemoveIp(item.ipAddress, item.fingerprint)}
-                            disabled={isLoading}
+                            disabled={isDeleting}
                             className="hover:bg-red-50"
                           >
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                            {isDeleting ? (
+                              <Loader2 className="h-4 w-4 animate-spin text-red-500" />
+                            ) : (
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            )}
                           </Button>
                         </TableCell>
                       </TableRow>
