@@ -13,7 +13,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BlacklistSchema } from "@/lib/validator";
 import type { IBlacklistInput } from "@/types";
-import { BlacklistType } from "@/models/blacklist.model";
 import { addToBlacklist, getBlacklist, removeFromBlacklist } from "@/actions/blacklist.action";
 import { formatDate } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
