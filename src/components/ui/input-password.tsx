@@ -2,7 +2,7 @@
 
 import { ComponentProps, useState } from "react"
 import { cn } from "@/lib/utils"
-import { EyeClosedIcon, EyeIcon } from "lucide-react";
+import { LucideEyeOff, EyeIcon} from "lucide-react";
 
 function InputPassword({ className, ...props }: ComponentProps<"input">) {
   const [isHidden, setIsHidden] = useState(true);
@@ -28,7 +28,7 @@ function InputPassword({ className, ...props }: ComponentProps<"input">) {
         {
           isHidden
             ?
-            <EyeClosedIcon />
+            <LucideEyeOff />
             :
             <EyeIcon />
         }

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Mail, Phone, MapPin } from 'lucide-react'
 import React, { useMemo } from 'react'
 import Image from 'next/image'
-import useSettingsStore from '@/stores/settings-store'
+import { useSettingsStore } from '@/stores/settings-store'
 
 const currentYear = new Date().getFullYear();
 
@@ -25,8 +25,8 @@ const Footer = () => {
     const zaloLink = useMemo(() => settings?.zaloLink || 'https://zalo.me/0974059437', [settings]);
 
     return (
-        <footer className="bg-[#61504C] text-white">
-            <div className="container pt-12 pb-6 px-4 sm:px-6">
+        <footer className="bg-primary-light text-white">
+            <div className="pt-12 pb-6 px-4 lg:px-8">
                 {/* Main Footer Content */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {/* Column 1: About */}

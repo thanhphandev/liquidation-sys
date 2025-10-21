@@ -12,16 +12,16 @@ import { Check, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { createOrUpdateSettings } from '@/actions/setting.action';
 import BannerUploader from './banner-uploader';
+import { useQueryClient } from '@tanstack/react-query'
+import { useSettingsQuery } from "@/hooks/use-setting-query";
+import { useEffect } from "react";
 
-interface SettingFormProps {
-  initialData: ISetting | null;
-}
-
-export default function SettingForm({ initialData }: SettingFormProps) {
-
+export default function SettingForm() {
+  const queryClient = useQueryClient();
+  const { data: settingsData } = useSettingsQuery();
   const form = useForm<ISetting>({
     resolver: zodResolver(SettingInputSchema),
-    defaultValues: initialData || {
+    defaultValues: {
       siteName: "",
       siteLogo: "",
       metaTitle: "",
@@ -44,11 +44,21 @@ export default function SettingForm({ initialData }: SettingFormProps) {
         return;
       }
       toast.success(result.message);
+
+      queryClient.invalidateQueries({ queryKey: ['settings'] })
+
     } catch (error) {
       console.error("Error update setting:", error);
       toast.error("Có lỗi xảy ra khi cập nhật thông tin");
     }
   };
+
+  useEffect(() =>{
+    if (settingsData) {
+      form.reset(settingsData);
+    }
+  }, [settingsData, form]);
+
 
   return (
     <Card className="w-full">

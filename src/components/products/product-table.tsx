@@ -198,7 +198,7 @@ export function ProductTable({ data, categories }: ProductTableProps) {
                       {category.name}
                     </DropdownMenuCheckboxItem>
                     {
-                      category.subcategories.length > 0
+                      category.subcategories?.length > 0
                       &&
                       category.subcategories.map((subcategory) => (
                         <DropdownMenuCheckboxItem

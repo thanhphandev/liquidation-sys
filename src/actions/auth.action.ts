@@ -1,13 +1,12 @@
 'use server';
 
 import { ISignIn, ISignUp } from "@/types";
-import { hash, verify } from "@node-rs/argon2";
-import { sha1 } from "@oslojs/crypto/sha1"
-import { encodeHexLowerCase } from "@oslojs/encoding";
 import { auth } from "@/lib/auth";
 import { headers } from 'next/headers';
 import { APIError } from "better-call";
 import { verifyOTP } from '../lib/google-2fa';
+import { encodeHexLowerCase } from '@oslojs/encoding';
+import { sha1 } from '@oslojs/crypto/sha1';
 
 export const checkBreachedPassword = async (password: string) => {
     const hash = encodeHexLowerCase(sha1(new TextEncoder().encode(password)))
@@ -25,19 +24,6 @@ export const checkBreachedPassword = async (password: string) => {
         }
     }
     return "safe"
-}
-
-export async function hashPassword(password: string): Promise<string> {
-    return await hash(password, {
-        memoryCost: 65536,
-        timeCost: 3,
-        outputLen: 32,
-        parallelism: 1,
-    });
-}
-
-export async function verifyPassword(hashedPassword: string, inputPassword: string): Promise<boolean> {
-    return await verify(hashedPassword, inputPassword);
 }
 
 export const signUpAction = async (data: ISignUp) => {

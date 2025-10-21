@@ -1,66 +1,69 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { betterFetch } from "@better-fetch/fetch";
 import { auth } from './lib/auth';
+import { headers } from 'next/headers';
 
-type Session = typeof auth.$Infer.Session;
+const AUTH_PATHS = ['/auth'];
+const PROTECTED_PATHS = ['/admin', '/affiliate'];
+const ADMIN_ROOT = '/admin';
+const AFFILIATE_ROOT = '/affiliate';
 
-// Cache session trong memory với TTL
-const sessionCache = new Map<string, { session: Session | null; expires: number }>();
-const CACHE_TTL = 30 * 1000; // 30 giây
+const ADMIN_DASHBOARD = '/admin/dashboard';
+const AFFILIATE_DASHBOARD = '/affiliate/dashboard';
+const SIGN_IN_URL = '/auth/sign-in';
+
+const isPath = (paths: string[], pathname: string) =>
+    paths.some(path => pathname.startsWith(path));
 
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
-    const protectedPaths = ['/admin', '/affiliate', '/auth'];
-    const authPaths = ['/auth'];
 
-    if (!protectedPaths.some(path => pathname.startsWith(path))) {
+    const originUrl = req.url;
+
+    if (!isPath([...PROTECTED_PATHS, ...AUTH_PATHS], pathname)) {
         return NextResponse.next();
     }
 
-    if (pathname === "/admin") return NextResponse.redirect(new URL('/admin/dashboard', req.url));
-    if (pathname === "/affiliate") return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
-
-    // Lấy cookie string để dùng làm cache key
-    const cookieStr = req.headers.get("cookie") || "";
-    const cacheKey = `${cookieStr}:${pathname}`;
-    
-    // Check cache trước
-    const cached = sessionCache.get(cacheKey);
-    if (cached && cached.expires > Date.now()) {
-        const session = cached.session;
-        return handleSessionRedirect(session, pathname, req, authPaths);
+     const session = await auth.api.getSession({
+        headers: await headers()
+    })
+    if (pathname === ADMIN_ROOT) {
+        return NextResponse.redirect(new URL(ADMIN_DASHBOARD, originUrl));
+    }
+    if (pathname === AFFILIATE_ROOT) {
+        return NextResponse.redirect(new URL(AFFILIATE_DASHBOARD, originUrl));
     }
 
-    const { data: session } = await betterFetch<Session>("/api/auth/get-session", {
-        baseURL: req.nextUrl.origin,
-        headers: { cookie: cookieStr },
-        cache: 'no-store',
-    });
+    if (session) {
+        const userRole = session.user.role;
+        const isAdminOrStaff = userRole === "admin" || userRole === "staff";
+        const isCollaborator = userRole === "collaborator";
 
-    sessionCache.set(cacheKey, {
-        session,
-        expires: Date.now() + CACHE_TTL
-    });
+        if (isPath(AUTH_PATHS, pathname)) {
+            if (isAdminOrStaff) {
+                return NextResponse.redirect(new URL(ADMIN_DASHBOARD, originUrl));
+            }
+            if (isCollaborator) {
+                return NextResponse.redirect(new URL(AFFILIATE_DASHBOARD, originUrl));
+            }
+        }
 
-    return handleSessionRedirect(session, pathname, req, authPaths);
-}
+        if (isCollaborator && pathname.startsWith(ADMIN_ROOT)) {
+            return NextResponse.redirect(new URL(AFFILIATE_DASHBOARD, originUrl));
+        }
 
-function handleSessionRedirect(session: Session | null, pathname: string, req: NextRequest, authPaths: string[]) {
-    if (!session && !authPaths.some(path => pathname.startsWith(path))) {
-        return NextResponse.redirect(new URL('/auth/sign-in', req.url));
+        if (isAdminOrStaff && pathname.startsWith(AFFILIATE_ROOT)) {
+            return NextResponse.redirect(new URL(ADMIN_DASHBOARD, originUrl));
+        }
+
+        return NextResponse.next();
     }
 
-    if (!session) return NextResponse.next();
+    if (!session) {
+        if (isPath(PROTECTED_PATHS, pathname)) {
+            return NextResponse.redirect(new URL(SIGN_IN_URL, originUrl));
+        }
 
-    // Xử lý redirect dựa trên role
-    if (session.user.role === "collaborator" && 
-        (pathname.startsWith("/admin") || authPaths.some(path => pathname.startsWith(path)))) {
-        return NextResponse.redirect(new URL('/affiliate/dashboard', req.url));
-    }
-
-    if ((session.user.role === "admin" || session.user.role === "staff") &&
-        (pathname.startsWith("/affiliate") || authPaths.some(path => pathname.startsWith(path)))) {
-        return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+        return NextResponse.next();
     }
 
     return NextResponse.next();
@@ -68,4 +71,5 @@ function handleSessionRedirect(session: Session | null, pathname: string, req: N
 
 export const config = {
     matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+    runtime: "nodejs",
 };

@@ -63,71 +63,71 @@ export default function ProductCard({ product }: ProductCardProps) {
   const productImage = product.media?.[0] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e';
 
   return (
-    <div className="group bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col">
-      {/* Product image with hover zoom effect */}
+    <div className="group relative bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+      {/* Product image */}
       <Link href={`/product/${product.slug}`} className="block relative overflow-hidden">
         <div className="aspect-square bg-gray-50">
           <Image
             src={productImage}
             alt={product.name}
-            width={200}
-            height={200}
+            width={300}
+            height={300}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+            priority={true}
           />
         </div>
         {product.priority && (
-          <div className="absolute top-0 left-0 bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-br-lg shadow-md transform -rotate-0 z-10">
+          <div className="absolute top-2 left-2 bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-md z-10">
             HÀNG MỚI NHẬP
+          </div>
+        )}
+        {discount > 0 && (
+          <div className="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-md z-10">
+            -{discount}%
           </div>
         )}
       </Link>
 
       {/* Product info */}
-      <div className="p-2 flex flex-col flex-grow">
+      <div className="p-4 flex flex-col flex-grow">
         {/* Product name */}
-        <Link href={`/product/${product.slug}`} className="block mb-1">
-          <h3 className="text-xs sm:text-sm text-gray-800 font-medium line-clamp-2 min-h-8 hover:text-blue-600 transition-colors">
+        <Link href={`/product/${product.slug}`} className="block mb-2">
+          <h3 className="text-sm sm:text-base text-gray-800 font-semibold line-clamp-2 min-h-[40px] hover:text-blue-600 transition-colors duration-200">
             {product.name}
           </h3>
         </Link>
 
         {/* Price section */}
-        <div className="mt-auto">
-          <p className={`text-sm sm:text-base font-bold ${discount > 0 ? 'text-red-600' : 'text-gray-900'}`}>
+        <div className="mt-auto mb-3">
+          {discount > 0 && (
+            <p className="text-xs text-gray-500 line-through mb-1">
+              {formatMoney(product.original_price || 0)}
+            </p>
+          )}
+          <p className={`text-base sm:text-lg font-bold ${discount > 0 ? 'text-red-600' : 'text-gray-900'}`}>
             {product.price === 0 ? 'Miễn Phí' : formatMoney(product.price)}
           </p>
-
-          {discount > 0 && (
-            <div className="flex items-center gap-2 mt-1">
-              <p className="text-xs text-gray-500 line-through">
-                {formatMoney(product.original_price || 0)}
-              </p>
-              <span className='bg-red-500 text-white text-sm rounded-xl px-2 py-0.5'>
-                {'-'}{discount}{'%'}
-              </span>
-            </div>
-
-          )}
-
         </div>
 
-        {/* Action buttons */}
-        <div className="flex justify-between items-center mt-2">
+        {/* Action buttons - Always visible with "Thêm vào giỏ hàng" text */}
+        <div className="flex items-center gap-2">
           <button
             onClick={handleAddToCart}
-            className="bg-blue-500 hover:bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors duration-200 shadow-md"
             title="Thêm vào giỏ hàng"
           >
-            <ShoppingCart size={14} />
+            <ShoppingCart size={18} />
+            Thêm vào giỏ
           </button>
 
           {isCollaborator && (
             <button
               onClick={handleShareProduct}
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-600 transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-600 transition-colors duration-200 shadow-sm"
               title="Chia sẻ sản phẩm"
             >
-              <Share2 size={14} />
+              <Share2 size={18} />
             </button>
           )}
         </div>

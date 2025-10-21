@@ -38,9 +38,3 @@ export const connectDb = async () => {
         console.error('❌ MongoDB connection failed:', error);
     }
 };
-
-
-export async function getMongoDbClient() {
-    await connectDb();
-    return globalWithMongoose.mongoose!.conn!.getClient();
-}

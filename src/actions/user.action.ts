@@ -160,3 +160,61 @@ export const deleteUser = async (_id: string) => {
         return { success: false, message: "Failed to delete collaborator." };
     }
 }
+
+export const banUser = async ({ userId }: { userId: string }) => {
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to ban user." };
+        }
+
+        if (session.user.role !== "admin") {
+            return { success: false, message: "Không đủ quyền hạn" };
+        }
+
+        await connectDb();
+
+        const updated =await auth.api.banUser({
+            headers: await headers(),
+            body:{
+                userId: userId
+            }
+        })
+
+        revalidatePath("/admin/users");
+
+        return { success: true, data: JSON.parse(JSON.stringify(updated)) };
+    } catch (error) {
+        console.error(`❌ Failed to ban user:`, error);
+        return { success: false, message: "Failed to ban user." };
+    }
+};
+
+export const unbanUser = async ({ userId }: { userId: string }) => {
+    try {
+        const session = await getSession();
+        if (!session) {
+            return { success: false, message: "You must be logged in to unban user." };
+        }
+
+        if (session.user.role !== "admin") {
+            return { success: false, message: "Không đủ quyền hạn" };
+        }
+
+        await connectDb();
+
+        const updated = await auth.api.unbanUser({
+            headers: await headers(),
+            body:{
+                userId: userId
+            }
+        });
+
+        revalidatePath("/admin/users");
+
+        return { success: true, data: JSON.parse(JSON.stringify(updated)) };
+    } catch (error) {
+        console.error(`❌ Failed to unban user:`, error);
+        return { success: false, message: "Failed to unban user." };
+    }
+};

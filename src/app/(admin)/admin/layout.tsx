@@ -1,6 +1,7 @@
 import MainLayout from '@/components/layout/admin/MainLayout';
 import { Metadata } from 'next';
 
+
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
@@ -12,10 +13,9 @@ export const metadata: Metadata = {
   }
 }
 
-const AdminLayout = ({ children }: AdminLayoutProps) => {
-
+const AdminLayout = async ({ children }: AdminLayoutProps) => {
   return (
-    <MainLayout >
+    <MainLayout>
       {children}
     </MainLayout>
   );

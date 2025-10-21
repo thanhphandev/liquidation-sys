@@ -1,17 +1,18 @@
 import { betterAuth } from 'better-auth'
 import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { nextCookies } from 'better-auth/next-js'
-import { getMongoDbClient } from './mongodb';
 import { admin } from "better-auth/plugins"
 import { ac, admin as adminRole, staff, collaborator } from './permissions';
 import { env } from '@/env';
 import { resend } from './email/resend';
 import { templateResetPassword } from '@/email-templates/email-template-string';
+import { MongoClient } from 'mongodb';
 
-const client = await getMongoDbClient();
+export const clientMongoDB = new MongoClient(env.MONGO_URI);
+const db = clientMongoDB.db();
 
 export const auth = betterAuth({
-    database: mongodbAdapter(client.db()),
+    database: mongodbAdapter(db, { client: clientMongoDB }),
     emailAndPassword: {
         enabled: true,
         sendResetPassword: async ({ user, url }) => {
@@ -35,11 +36,19 @@ export const auth = betterAuth({
             }
         }
     },
+    socialProviders: {
+        google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+            disableSignUp: true,
+        }
+    },
     plugins: [
         nextCookies(),
         admin({
             ac: ac,
             defaultRole: "staff",
+            adminRoles: ["admin"],
             roles: {
                 admin: adminRole,
                 staff,
@@ -53,8 +62,9 @@ export const auth = betterAuth({
             maxAge: 60 * 60 * 24,
         }
     },
-    rateLimit: {
-        enabled: false
-    }
+    onAPIError: {
+        throw: true,
+        errorURL: "/auth/sign-in" // Redirect đến trang sign-in của bạn
+    },
 });
 
