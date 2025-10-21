@@ -18,17 +18,12 @@ import { addToBlacklist, getBlacklist, removeFromBlacklist } from "@/actions/bla
 import { formatDate } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-interface BlacklistFormProps {
-  initialData: BlacklistType[];
-}
-
-export default function BlacklistForm({ initialData }: BlacklistFormProps) {
+export default function BlacklistForm() {
   const queryClient = useQueryClient();
 
   const { data: blacklists = [], isFetching } = useQuery({
     queryKey: ["blacklist"],
     queryFn: getBlacklist,
-    initialData,
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
