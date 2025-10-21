@@ -44,8 +44,9 @@ const LoginForm = () => {
         errorMessage = "Đăng ký qua Google hiện không được phép.";
       } else if (error === 'OAuthAccountNotLinked') {
         errorMessage = "Tài khoản Google này chưa được liên kết.";
+      } else if(error === 'banned') {
+        errorMessage = "Tài khoản của bạn đã bị cấm truy cập! Vui lòng liên hệ quản trị viên.";
       }
-      
       toast.error(errorMessage);
       router.replace('/auth/sign-in', { scroll: false });
     }

@@ -1,10 +1,9 @@
 import { getAllParentCategories } from '@/actions/categories.action';
 import { getPriorityProducts, getProductsByCategory } from '@/actions/products.action';
 import Banner from '@/components/layout/root/banner'
-import Link from 'next/link'
 import CategoryProductList from '@/components/products/category-product-list';
-import { ArrowRight, Package } from 'lucide-react';
 import PriorityProductsSlider from '@/components/products/product-form/priority-products-slide';
+import { Package } from 'lucide-react';
 import type { Metadata } from 'next'
 
 export const revalidate = 30
@@ -59,33 +58,24 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      <Banner />
-
+      <section className="w-full px-0 md:px-2 lg:px-4">
+        <Banner />
+      </section>
       {priorityProducts.length > 0 && (
         <PriorityProductsSlider products={priorityProducts} />
       )}
 
-      {/* Categories Products Sections */}
       {categoryData.map(({ category, products, total }) => (
         products.length > 0 ? (
-          <section key={category._id} className="space-y-6 p-3">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold">{category.name}</h2>
-              <Link href={`/category/${category.slug}`} className="flex items-center text-primary hover:text-primary-dark">
-                <span className="font-bold">Xem tất cả</span>
-                <ArrowRight className="ml-2" size={16} />
-              </Link>
-            </div>
-            <CategoryProductList
-              categorySlug={category.slug || ""}
-              initialProducts={products}
-              total={total}
-            />
-          </section>
+          <CategoryProductList
+            key={category._id}
+            category={category}
+            initialProducts={products}
+            total={total}
+          />
         ) : null
       ))}
 
-      {/* No Categories with Products */}
       {categoryData.every(({ products }) => products.length === 0) && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="relative mb-6">

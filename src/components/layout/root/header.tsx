@@ -1,296 +1,199 @@
 'use client'
 
-import { cn } from '@/lib/utils';
-import { CategoryType } from '@/models/category.model';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
-import { Search, X, ShoppingBag, Menu, ChevronDown } from 'lucide-react';
-import SearchBar from './search-bar';
+import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils'
+import { CategoryType } from '@/models/category.model'
 import { useCartStore } from '@/stores/cart-store'
-import useSettingsStore from '@/stores/settings-store';
-import formatPhoneNumber from '@/helpers/formatPhoneNumber';
-import Image from "next/image"
-import HeaderAvatar from '@/components/dashboard/HeaderAvatar';
+import formatPhoneNumber from '@/helpers/formatPhoneNumber'
+// Import thêm Menu icon và Sheet components
+import { Search, ShoppingBag, Menu } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetClose,
+} from '@/components/ui/sheet'
+import HeaderAvatar from '@/components/dashboard/HeaderAvatar'
+import SearchDialog from './search-bar'
+import { useSettingsStore } from '@/stores/settings-store'
 
 type Props = {
   categories: CategoryType[]
 }
 
 const Header = ({ categories }: Props) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const { cartProducts } = useCartStore();
-  const { settings } = useSettingsStore();
-  const pathname = usePathname();
+  const pathname = usePathname()
+  const { cartProducts } = useCartStore()
+  const { settings } = useSettingsStore()
+  const [openSearch, setOpenSearch] = useState(false)
+  const [openSheet, setOpenSheet] = useState(false) // State cho Sheet
 
-  const cartNotification = cartProducts.reduce((acc, item) => acc + item.quantity, 0);
+  const cartCount = cartProducts.reduce((a, b) => a + b.quantity, 0)
 
-  const toggleSubcategory = (categoryId: string) => {
-    if (activeCategory === categoryId) {
-      setActiveCategory(null);
-    } else {
-      setActiveCategory(categoryId);
-    }
-  };
+  const isActive = (slug?: string) =>
+    !!slug &&
+    (pathname === `/category/${slug}` || pathname.startsWith(`/category/${slug}/`))
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest('.category-dropdown') && !target.closest('.mobile-category')) {
-        setActiveCategory(null);
-      }
-    };
+    const handleEsc = (e: KeyboardEvent) => e.key === 'Escape' && setOpenSearch(false)
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [])
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-
-  const isActivePath = (categorySlug: string, subcategorySlug?: string) => {
-    if (subcategorySlug) {
-      return pathname === `/category/${categorySlug}/${subcategorySlug}`;
-    }
-    return pathname === `/category/${categorySlug}` || pathname.startsWith(`/category/${categorySlug}/`);
-  };
+  const handleMobileSearchClick = () => {
+    setOpenSheet(false) 
+    setOpenSearch(true)
+  }
 
   return (
-    <header className={cn('sticky md:static top-0 z-50 transition-all duration-300 bg-white shadow-md')}>
-      <div className='mx-auto py-1 px-4'>
-        <div className='flex items-center justify-between'>
-          <Link href="/" className="flex flex-col items-center justify-center space-y-1">
-            <Image
-              src={"/logo.png"}
-              width={250}
-              height={250}
-              priority
-              alt="Logo"
-              className="w-[120px] sm:w-[150px] md:w-[200px] h-auto object-contain"
-            />
-            {settings?.contactPhone && <span className="text-xs font-medium text-gray-700 hover:text-black transition">
-              Hotline: {formatPhoneNumber(settings?.contactPhone)}
-            </span>}
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className='hidden md:flex items-center space-x-6'>
-            {categories.slice(0, 3).map(category => (
-              <div
-                key={category._id}
-                className='relative category-dropdown'
-                onMouseEnter={() => setActiveCategory(category._id)}
-                onMouseLeave={() => setActiveCategory(null)}
-                onClick={() => setActiveCategory(category._id)}
-              >
-                <div className='flex items-center space-x-1 cursor-pointer py-2'>
-                  <Link
-                    href={`/category/${category.slug}`}
-                    className={cn(
-                      'text-sm font-semibold bg-amber-100 transition-colors rounded-md px-4 py-2',
-                      isActivePath(category.slug ?? "")
-                        ? 'text-white font-semibold bg-amber-500'
-                        : 'text-gray-700 hover:bg-amber-100 hover:text-primary'
-                    )}
-                  >
-                    {category.name}
-                  </Link>
-                  {/*
-                    category.subcategories && category.subcategories.length > 0 && (
-                    <ChevronDown
-                      size={16}
-                      className={cn(
-                        'transition-colors',
-                        isActivePath(category.slug ?? "") ? 'text-primary' : 'text-gray-500 group-hover:text-primary'
-                      )}
-                    />
-                  )*/}
-                </div>
-
-                {/*
-                category.subcategories && category.subcategories.length > 0 && (
-                  <div
-                    className={cn(
-                      'absolute top-full left-0 mt-0 bg-amber-50 rounded-md shadow-lg overflow-hidden transition-all duration-200 transform origin-top-left z-50',
-                      activeCategory === category._id ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
-                    )}
-                  >
-                    <div className='p-2 w-48'>
-                      {category.subcategories.map(subcat => (
-                        <Link
-                          key={subcat._id}
-                          href={`/category/${category.slug}/${subcat.slug}`}
-                          className={cn(
-                            'block px-3 py-2 text-sm rounded-md transition-colors',
-                            isActivePath(category.slug ?? "", subcat.slug)
-                              ? 'bg-gray-100 text-primary font-medium'
-                              : 'text-gray-700 hover:bg-gray-100 hover:text-primary'
-                          )}
-                        >
-                          {subcat.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )*/}
+    <header className="top-0 z-50 w-full border-b bg-background shadow-sm">
+      <div className="container mx-auto flex items-center justify-between py-3 px-4">
+        <div className="flex items-center">
+          <Sheet open={openSheet} onOpenChange={setOpenSheet}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Mở menu">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex w-[300px] flex-col p-4">
+              <div className="border-b pb-4">
+                <Link
+                  href="/"
+                  className="flex flex-col items-center space-y-1"
+                  onClick={() => setOpenSheet(false)}
+                >
+                  <Image
+                    src="/logo.png"
+                    alt="Logo"
+                    width={140}
+                    height={140}
+                    className="w-[140px] object-contain"
+                  />
+                </Link>
               </div>
-            ))}
-            <div className='group relative w-max'>
-              <div
-                className='cursor-pointer flex flex-row items-center gap-1 text-sm font-semibold transition-colors rounded-md px-4 py-2 text-gray-700 hover:bg-amber-100 hover:text-primary uppercase'
+
+              {/* Sheet Search */}
+              <Button
+                onClick={handleMobileSearchClick}
+                variant="outline"
+                className="mt-4 flex items-center justify-start gap-2 w-full rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                Xem thêm
-                <ChevronDown
-                  size={16}
-                  className={
-                    'transition-colors'
-                  }
-                />
-              </div>
-              <ul className='p-0 bg-white shadow-2xl rounded-2xl hidden group-hover:flex flex-col absolute top-full left-0 z-50 w-max '>
-                {categories.slice(3).map(category => (
-                  <li
-                    key={category._id}
-                    className={cn(
-                      'text-sm font-semibold transition-colors py-3 px-4 w-full first:rounded-t-2xl last:rounded-b-2xl',
-                      isActivePath(category.slug ?? "")
-                        ? 'text-white font-semibold bg-amber-500'
-                        : 'text-gray-700 hover:bg-amber-100 hover:text-primary '
-                    )}
-                  >
+                <Search className="size-4" />
+                <span>Tìm sản phẩm...</span>
+              </Button>
+
+              {/* Sheet Navigation (Categories) */}
+              <nav className="mt-4 flex-1 flex-col space-y-1 overflow-y-auto">
+                {categories.map((cat) => (
+                  <SheetClose asChild key={cat._id}>
                     <Link
-                      href={`/category/${category.slug}`}
+                      href={`/category/${cat.slug}`}
+                      className={cn(
+                        'block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        isActive(cat.slug)
+                          ? 'bg-primary text-primary-foreground font-semibold'
+                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                      )}
                     >
-                      {category.name}
+                      {cat.name}
                     </Link>
-                  </li>
+                  </SheetClose>
                 ))}
-              </ul>
-            </div>
-          </nav>
+              </nav>
 
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-4">
-            <button
-              onClick={() => {
-                setIsSearchOpen(!isSearchOpen);
-                setIsMenuOpen(false);
-              }}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-              aria-label="Tìm kiếm"
-            >
-              <Search className="text-primary" size={20} />
-            </button>
-            <Link
-              href="/checkout"
-              className={cn(
-                "p-2 rounded-full text-primary hover:bg-gray-100 transition-colors relative flex flex-col items-center")}
-              aria-label="Giỏ hàng"
-            >
-              <ShoppingBag className={"text-primary"} size={20} />
-              <span className='text-sm'>Giỏ hàng</span>
-              {cartNotification > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{cartNotification}</span>}
-            </Link>
-            <button
-              className="md:hidden p-2 rounded-full hover:bg-gray-100 transition-colors"
-              onClick={() => {
-                setIsMenuOpen(!isMenuOpen);
-                setIsSearchOpen(false);
-              }}
-              aria-label={isMenuOpen ? "Đóng menu" : "Mở menu"}
-            >
-              {isMenuOpen ? (
-                <X className="text-primary" size={24} />
-              ) : (
-                <Menu className="text-primary" size={24} />
-              )}
-            </button>
+              {/* Sheet Footer: Avatar */}
+              <div className="mt-auto border-t pt-4">
+                <HeaderAvatar />
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Desktop Logo */}
+          <Link href="/" className="hidden md:flex flex-col items-center space-y-1">
+            <Image
+              src="/logo.png"
+              alt="Logo"
+              width={160}
+              height={160}
+              className="w-[140px] object-contain md:w-[160px]"
+            />
+            {settings?.contactPhone && (
+              <span className="text-xs text-muted-foreground">
+                Hotline: {formatPhoneNumber(settings.contactPhone)}
+              </span>
+            )}
+          </Link>
+        </div>
+
+        {/* ====== CENTER: Mobile Logo + Desktop Search ====== */}
+        {/* Mobile Logo */}
+        <Link href="/" className="flex flex-col items-center space-y-1 md:hidden">
+          <Image
+            src="/logo.png"
+            alt="Logo"
+            width={120}
+            height={120}
+            className="w-[120px] object-contain"
+          />
+        </Link>
+
+        {/* Desktop Search Trigger */}
+        <Button
+          onClick={() => setOpenSearch(true)}
+          variant="outline"
+          className="hidden md:flex items-center justify-start gap-2 w-1/3 rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Search className="size-4" />
+          <span>Tìm sản phẩm...</span>
+        </Button>
+
+        {/* ====== RIGHT: Cart (all screens) + Avatar (desktop) ====== */}
+        <div className="flex items-center gap-2 md:gap-5">
+          <Link href="/checkout" className="relative">
+            <Button variant="ghost" size="icon" aria-label="Giỏ hàng">
+              <ShoppingBag className="size-5 text-foreground" />
+            </Button>
+            {cartCount > 0 && (
+              <span className="absolute top-1 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-medium text-white">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+          {/* Desktop Avatar */}
+          <div className="hidden md:block">
             <HeaderAvatar />
           </div>
         </div>
+      </div>
 
-        {/* Search Panel */}
-        {
-          isSearchOpen && (
-            <div className="py-3">
-              <SearchBar onClose={() => setIsSearchOpen(false)} />
-            </div>
-          )
-        }
+      {/* CATEGORY BAR (Desktop only) */}
+      <div className="hidden w-full bg-primary text-primary-foreground md:block">
+        <div className="container mx-auto flex items-center overflow-x-auto px-4 py-2 scrollbar-hide">
+          {categories.map((cat) => (
+            <Link
+              key={cat._id}
+              href={`/category/${cat.slug}`}
+              className={cn(
+                'whitespace-nowrap px-3 py-1 text-sm font-medium transition-colors',
+                isActive(cat.slug)
+                  ? 'underline underline-offset-4 text-accent font-semibold'
+                  : 'text-primary-foreground/80 hover:text-primary-foreground'
+              )}
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
+      </div>
 
-        {/* Mobile Menu */}
-        {
-          isMenuOpen && (
-            <nav className="md:hidden py-4 border-b border-gray-200 animate-slideDown">
-              <ul className="space-y-0">
-                {categories.map(category => (
-                  <li key={category._id} className="border-b border-primary last:border-b-0 mobile-category">
-                    <div className="flex flex-col">
-                      <div className="flex items-center justify-between">
-                        <Link
-                          href={`/category/${category.slug}`}
-                          className={cn(
-                            "block px-2 py-3 transition-colors",
-                            isActivePath(category.slug ?? "")
-                              ? "text-primary font-bold"
-                              : "text-gray-700 hover:text-primary"
-                          )}
-                          onClick={() => category.subcategories?.length === 0 && setIsMenuOpen(false)}
-                        >
-                          {category.name}
-                        </Link>
-                        {category.subcategories && category.subcategories.length > 0 && (
-                          <button
-                            onClick={() => toggleSubcategory(category._id)}
-                            className={cn(
-                              "p-2",
-                              isActivePath(category.slug ?? "") ? "text-primary" : "text-gray-500"
-                            )}
-                            aria-label={`Toggle ${category.name} subcategories`}
-                          >
-                            <ChevronDown
-                              size={18}
-                              className={cn(
-                                'transition-transform duration-200',
-                                activeCategory === category._id ? 'transform rotate-180' : ''
-                              )}
-                            />
-                          </button>
-                        )}
-                      </div>
+      {/* Search Dialog */}
+      <SearchDialog open={openSearch} setOpen={setOpenSearch} />
+    </header>
+  )
+}
 
-                      {/* Mobile Subcategories */}
-                      {category.subcategories && category.subcategories.length > 0 && activeCategory === category._id && (
-                        <div className={cn("rounded-md my-1 py-1 px-2 ml-4 animate-fadeIn bg-white")}>
-                          {category.subcategories.map(subcat => (
-                            <Link
-                              key={subcat._id}
-                              href={`/category/${category.slug}/${subcat.slug}`}
-                              className={cn(
-                                "block px-3 py-2 text-sm transition-colors",
-                                isActivePath(category.slug ?? "", subcat.slug)
-                                  ? "text-primary font-bold"
-                                  : "text-gray-600 hover:text-black"
-                              )}
-                              onClick={() => setIsMenuOpen(false)}
-                            >
-                              {subcat.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
-      </div >
-    </header >
-  );
-};
-
-export default Header;
+export default Header

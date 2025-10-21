@@ -15,7 +15,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/stores/cart-store'
 import { useSessionStore } from '@/stores/session-store'
-import useSettingsStore from '@/stores/settings-store'
+import { useSettingsStore } from '@/stores/settings-store'
 
 interface IProductDetailsProps {
   product: IProductDetails

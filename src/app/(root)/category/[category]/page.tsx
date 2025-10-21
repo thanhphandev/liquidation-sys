@@ -36,7 +36,7 @@ const CategoryPage = async ({ params }: { params: Promise<{ category: string }> 
 
     const { products, total, category } = await getProductsByCategory(categorySlug, 1, 30);
     return (
-        <div className='container py-4'>
+        <div className='p-4'>
             <nav className="p-4 text-sm">
                 <ol className="flex items-center space-x-1">
                     <li><Link href="/" className="text-gray-500 font-bold hover:text-primary">Trang chủ</Link></li>

@@ -48,7 +48,7 @@ const ForgotPasswordForm = () => {
 
   if (isSubmitted) {
     return (
-      <Card className="w-full max-w-md mx-auto shadow-lg">
+      <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">Email đã gửi</CardTitle>
           <CardDescription className="text-center">
@@ -72,7 +72,7 @@ const ForgotPasswordForm = () => {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto shadow-lg">
+    <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">Quên mật khẩu</CardTitle>
         <CardDescription className="text-center">

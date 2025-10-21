@@ -14,7 +14,7 @@ export const ac = createAccessControl(statement);
 export const staff = ac.newRole({
     user: ["list"],
     collaborator: [],
-    setting: [],
+    setting: ["update"],
     order: [],
     blacklist: []
 });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCookieCache } from "better-auth/cookies";
+import { auth } from './lib/auth';
+import { headers } from 'next/headers';
 
 const AUTH_PATHS = ['/auth'];
 const PROTECTED_PATHS = ['/admin', '/affiliate'];
@@ -22,7 +23,9 @@ export async function middleware(req: NextRequest) {
         return NextResponse.next();
     }
 
-    const session = await getCookieCache(req);
+     const session = await auth.api.getSession({
+        headers: await headers()
+    })
     if (pathname === ADMIN_ROOT) {
         return NextResponse.redirect(new URL(ADMIN_DASHBOARD, originUrl));
     }
@@ -68,4 +71,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
     matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+    runtime: "nodejs",
 };

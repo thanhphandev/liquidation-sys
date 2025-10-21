@@ -3,7 +3,7 @@
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
-import useSettingsStore from '@/stores/settings-store';
+import { useSettingsStore } from '@/stores/settings-store';
 import formatPhoneNumber from '@/helpers/formatPhoneNumber';
 
 export const ContactButtons = ({ className = '' }) => {

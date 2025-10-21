@@ -2,7 +2,6 @@
 
 import mongoose from 'mongoose';
 import { env } from '@/env';
-import { MongoClient } from 'mongodb';
 
 const MONGO_URI = env.MONGO_URI;
 

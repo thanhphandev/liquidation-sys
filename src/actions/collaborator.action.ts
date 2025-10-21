@@ -61,7 +61,7 @@ export const createCollaborator = async (collaborator: ICollaboratorInput) => {
             name: collaborator.name,
             email: collaborator.email,
             password: collaborator.password,
-            role: "collaborator",
+            role: "collaborator" as const,
             data: {
                 phone: collaborator.phone
             }

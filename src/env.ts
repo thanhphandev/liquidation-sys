@@ -13,7 +13,7 @@ export const envSchema = z.object({
     CLOUDINARY_API_SECRET: z.string(),
     RESEND_KEY: z.string(),
     SENDER_EMAIL: z.string(),
-    OTP_SECRET: z.string().optional(),
+    OTP_SECRET: z.string(),
     NEXT_PUBLIC_TAWK_PROPERTY_ID: z.string().optional(),
     NEXT_PUBLIC_TAWK_WIDGET_ID: z.string().optional(),
 });

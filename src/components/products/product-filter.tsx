@@ -76,7 +76,7 @@ const ProductFilter = ({ initialProducts, total, categorySlug, subcategorySlug }
   }
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="px-4">
       <CategoryFilter onFilterChange={handleFilterChange} />
 
       <div className="mb-4 text-gray-600">

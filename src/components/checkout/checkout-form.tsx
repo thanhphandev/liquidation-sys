@@ -36,7 +36,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
 
   const form = useForm<IOrderInput>({
     resolver: zodResolver(OrderInputSchema),
-    defaultValues: customerInfo || {
+    defaultValues: {
       name: '',
       phone: '',
       email: '',
@@ -55,6 +55,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
     setDistricts(DISTRICTS);
   }, []);
 
+  // BẮT ĐẦU TỪ DÒNG 65
   useEffect(() => {
     if (customerInfo) {
       const matchedProvince = provinces.find(p => p.name === customerInfo.province);
@@ -66,8 +67,24 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
       form.setValue('province', matchedProvince?.code || '');
       form.setValue('district', matchedDistrict?.code || '');
       form.setValue('address', customerInfo.address || '');
+    } else {
+      form.setValue('name', '');
+      form.setValue('phone', '');
+      form.setValue('email', '');
+      form.setValue('province', '');
+      form.setValue('district', '');
+      form.setValue('address', '');
+      form.setValue('note', '');
     }
   }, [customerInfo, provinces, districts, form]);
+
+  useEffect(() => {
+    if (referralCode) {
+      form.setValue('referralCode', referralCode);
+    } else {
+      form.setValue('referralCode', '');
+    }
+  }, [referralCode, customerInfo, form.setValue]); // Chạy khi mã URL hoặc customerInfo thay đổi
 
   useEffect(() => {
     if (watchedProvince) {

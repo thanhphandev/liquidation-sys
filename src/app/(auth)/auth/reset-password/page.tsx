@@ -19,7 +19,7 @@ const ResetPasswordPage = async({
 
   if (!token) {
     return (
-      <div className="container flex flex-col items-center justify-center min-h-screen py-12">
+      <div className="flex flex-col items-center justify-center min-h-screen py-12">
         <Card className="w-full max-w-md mx-auto shadow-lg">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl font-bold text-center">Liên kết không hợp lệ</CardTitle>

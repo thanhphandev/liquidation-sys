@@ -7,8 +7,6 @@ import { env } from '@/env';
 import { resend } from './email/resend';
 import { templateResetPassword } from '@/email-templates/email-template-string';
 import { MongoClient } from 'mongodb';
-import page from '../app/loading';
-import { signIn } from '@/lib/auth-client';
 
 export const clientMongoDB = new MongoClient(env.MONGO_URI);
 const db = clientMongoDB.db();
@@ -50,6 +48,7 @@ export const auth = betterAuth({
         admin({
             ac: ac,
             defaultRole: "staff",
+            adminRoles: ["admin"],
             roles: {
                 admin: adminRole,
                 staff,
@@ -65,10 +64,6 @@ export const auth = betterAuth({
     },
     onAPIError: {
         throw: true,
-        onError: (error, ctx) => {
-            // Custom error handling
-            console.error("Auth error:", error);
-        },
         errorURL: "/auth/sign-in" // Redirect đến trang sign-in của bạn
     },
 });

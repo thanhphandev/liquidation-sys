@@ -54,7 +54,7 @@ const UserColumn = (
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleBan(row.original)}>
-              Cấm tài khoản
+              {row.original.banned ? 'Bỏ cấm' : 'Cấm tài khoản'}
             </DropdownMenuItem>
             <DropdownMenuItem className="text-red-500" onClick={() => handleDelete(row.original)}>
               Xóa

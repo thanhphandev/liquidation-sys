@@ -3,7 +3,7 @@
 import React from "react";
 import { CheckCircle, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
-import useSettingsStore from "@/stores/settings-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import formatPhoneNumber from "@/helpers/formatPhoneNumber";
 
 const OrderConfirmation = () => {

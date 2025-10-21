@@ -11,7 +11,7 @@ export async function generateStaticParams() {
     const staticParams = [];
 
     for (const category of categories) {
-        if (category.subcategories.length > 0) {
+        if (category.subcategories?.length > 0) {
             for (const subcategory of category.subcategories) {
                 staticParams.push({
                     category: category.slug,

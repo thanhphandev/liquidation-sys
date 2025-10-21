@@ -12,12 +12,14 @@ import { Check, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { createOrUpdateSettings } from '@/actions/setting.action';
 import BannerUploader from './banner-uploader';
+import { useQueryClient } from '@tanstack/react-query'
 
 interface SettingFormProps {
   initialData: ISetting | null;
 }
 
 export default function SettingForm({ initialData }: SettingFormProps) {
+  const queryClient = useQueryClient()
 
   const form = useForm<ISetting>({
     resolver: zodResolver(SettingInputSchema),
@@ -44,6 +46,9 @@ export default function SettingForm({ initialData }: SettingFormProps) {
         return;
       }
       toast.success(result.message);
+
+      queryClient.invalidateQueries({ queryKey: ['settings'] })
+
     } catch (error) {
       console.error("Error update setting:", error);
       toast.error("Có lỗi xảy ra khi cập nhật thông tin");
