@@ -55,7 +55,6 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
     setDistricts(DISTRICTS);
   }, []);
 
-  // BẮT ĐẦU TỪ DÒNG 65
   useEffect(() => {
     if (customerInfo) {
       const matchedProvince = provinces.find(p => p.name === customerInfo.province);

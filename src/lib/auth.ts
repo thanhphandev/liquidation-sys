@@ -62,6 +62,7 @@ export const auth = betterAuth({
             maxAge: 60 * 60 * 24,
         }
     },
+    trustedOrigins: ["https://thanhlylongxuyen.com", "http://localhost:3000", "https://www.thanhlylongxuyen.com"],
     onAPIError: {
         throw: true,
         errorURL: "/auth/sign-in" // Redirect đến trang sign-in của bạn
