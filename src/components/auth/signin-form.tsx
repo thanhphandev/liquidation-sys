@@ -17,7 +17,7 @@ import { InputPassword } from '../ui/input-password';
 import { FcGoogle } from "react-icons/fc";
 import { signIn } from '@/lib/auth-client';
 import { APIError } from 'better-auth';
-import { Spinner } from '../ui/spinner'; // Đảm bảo bạn đã import Spinner
+import { Spinner } from '@/components/ui/spinner';
 
 const LoginForm = () => {
   const router = useRouter();
@@ -41,7 +41,7 @@ const LoginForm = () => {
       let errorMessage = "Đã xảy ra lỗi không xác định";
 
       if (error === 'signup_disabled') {
-        errorMessage = "Đăng ký qua Google hiện không được phép.";
+        errorMessage = "Chỉ hỗ trợ tài khoản được cấp phép. Vui lòng sử dụng email thuộc hệ thống.";
       } else if (error === 'OAuthAccountNotLinked') {
         errorMessage = "Tài khoản Google này chưa được liên kết.";
       } else if(error === 'banned') {
@@ -52,7 +52,6 @@ const LoginForm = () => {
     }
   }, [searchParams, router]);
 
-  // [GIỮ NGUYÊN] Logic đăng nhập bằng Email/Password qua Server Action
   const onSubmit = async (values: ISignIn) => {
     try {
       const loadingToast = toast.loading("Đang đăng nhập...");
@@ -67,13 +66,12 @@ const LoginForm = () => {
       }
 
     } catch (error) {
-      toast.dismiss(); // Đảm bảo tắt mọi loading toast nếu có lỗi
+      toast.dismiss();
       console.error("❌ Failed to login:", error);
       toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau.");
     }
   };
 
-  // [HOÀN THIỆN] Logic đăng nhập Google với đầy đủ loading state
   async function handleGoogleSignIn() {
     setIsProviderLoading(true);
     const loadingToast = toast.loading("Đang chuyển hướng đến Google...");
@@ -91,7 +89,7 @@ const LoginForm = () => {
       } else {
         toast.error("Đã xảy ra lỗi! Vui lòng thử lại sau.");
       }
-      setIsProviderLoading(false); // Chỉ set false khi có lỗi ở client
+      setIsProviderLoading(false);
     }
   }
 
@@ -120,7 +118,6 @@ const LoginForm = () => {
           Đăng nhập với Google
         </Button>
 
-        {/* 2. VẠCH NGĂN CÁCH */}
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t"></span>
@@ -132,7 +129,6 @@ const LoginForm = () => {
           </div>
         </div>
 
-        {/* 3. FORM EMAIL/PASSWORD */}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField

@@ -95,7 +95,7 @@ const CommissionHistory = ({ commissionHistory }: CommissionHistoryProps) => {
         </Table>
         
         {/* Pagination Controls */}
-        {history.length > 0 && (
+        {commissionHistory.length > 0 && (
           <div className="flex items-center justify-between mt-4">
             {/* Page size selector */}
             <div className="flex items-center space-x-2">
