@@ -21,6 +21,7 @@ import { updateBankInfo } from '@/actions/collaborator-profile.action'
 import { toast } from 'react-hot-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { CreditCard, User, Search, ChevronDown } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 
 interface BankOrWallet {
   id: string
@@ -36,6 +37,7 @@ interface BankInfoFormProps {
   bankInfo?: BankInfoType
 }
 export function BankInfoForm({ bankInfo }: BankInfoFormProps) {
+  const queryClient = useQueryClient()
   const [isLoading, setIsLoading] = useState(false)
   const [banks, setBanks] = useState<BankOrWallet[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -96,6 +98,8 @@ export function BankInfoForm({ bankInfo }: BankInfoFormProps) {
       const result = await updateBankInfo(data)
       if (result.success) {
         toast.success(result.message)
+        // Invalidate queries to refetch updated data
+        queryClient.invalidateQueries({ queryKey: ['collaborator-profile'] })
       } else {
         toast.error(result.message)
       }

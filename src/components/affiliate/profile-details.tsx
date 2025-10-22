@@ -14,7 +14,8 @@ import { toast } from 'react-hot-toast'
 import { ReferralCodeSchema } from '@/lib/validator'
 import { ModalAction } from '../widgets/modal-action'
 import UpdatePasswordModal from '../auth/update-password-modal'
-import type { ICollaboratorDetails } from "@/types";
+import type { ICollaboratorDetails } from "@/types"
+import { useQueryClient } from '@tanstack/react-query'
 // Form data type
 type ReferralFormData = {
   referralCode: string
@@ -25,6 +26,7 @@ interface ProfileDetailsProps {
 }
 
 export function ProfileDetails({ profile } : ProfileDetailsProps) {
+  const queryClient = useQueryClient()
   
   const initialReferralCode = profile ? profile.referralCode : "";
   const [isEditing, setIsEditing] = useState(false)
@@ -64,6 +66,7 @@ export function ProfileDetails({ profile } : ProfileDetailsProps) {
         form.reset({ referralCode: cleanedReferralCode });
         toast.success('Cập nhật mã giới thiệu thành công');
         setIsEditing(false);
+        queryClient.invalidateQueries({ queryKey: ['collaborator-profile'] });
       }else {
         toast.error(result.message || 'Có lỗi xảy ra khi cập nhật mã giới thiệu');
       }
@@ -241,9 +244,6 @@ export function ProfileDetails({ profile } : ProfileDetailsProps) {
                 ) : (
                   <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 flex items-center justify-between mt-2">
                     <span className="font-medium text-indigo-800">{referralCode}</span>
-                    <span className={`text-xs px-2 py-1 rounded ${referralCode.length >= 10 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                      {referralCode.length >= 10 ? 'Mã mạnh' : 'Mã cơ bản'}
-                    </span>
                   </div>
                 )}
               </div>

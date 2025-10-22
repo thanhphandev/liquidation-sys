@@ -45,7 +45,8 @@ export function WithdrawalForm({ isPending, balance = 0, bankInfoComplete }: Wit
       if (result.success) {
         toast.success(result.message)
         form.reset()
-        queryClient.invalidateQueries({ queryKey: ['collaboratorProfile'] })
+        queryClient.invalidateQueries({ queryKey: ['collaborator-profile'] })
+        queryClient.invalidateQueries({ queryKey: ['collaborator-stats'] })
       } else {
         toast.error(result.message)
       }
