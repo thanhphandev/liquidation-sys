@@ -5,8 +5,8 @@ import { admin } from "better-auth/plugins"
 import { ac, admin as adminRole, staff, collaborator } from './permissions';
 import { env } from '@/env';
 import { resend } from './email/resend';
-import { templateResetPassword } from '@/email-templates/email-template-string';
 import { MongoClient } from 'mongodb';
+import ResetPasswordEmail from '@/email-templates/reset-password';
 
 export const clientMongoDB = new MongoClient(env.MONGO_URI);
 const db = clientMongoDB.db();
@@ -20,12 +20,12 @@ export const auth = betterAuth({
                 from: `Thanh Lý Long Xuyên <${env.SENDER_EMAIL}>`,
                 to: user.email,
                 subject: "Password Reset",
-                html: templateResetPassword(url)
+                react: ResetPasswordEmail({ email: user.email!, resetUrl: url }),
             });
             if (error) {
                 return console.error({ error });
             }
-        }
+        },
     },
     user: {
         additionalFields: {
@@ -65,7 +65,7 @@ export const auth = betterAuth({
     trustedOrigins: ["https://thanhlylongxuyen.com", "http://localhost:3000", "https://www.thanhlylongxuyen.com"],
     onAPIError: {
         throw: true,
-        errorURL: "/auth/sign-in" // Redirect đến trang sign-in của bạn
+        errorURL: "/auth/sign-in" 
     },
 });
 
