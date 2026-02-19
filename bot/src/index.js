@@ -9,30 +9,42 @@ import { registerSearchHandler } from './handlers/search.js';
 import { registerEditHandler } from './handlers/edit.js';
 import { clearSession } from './utils/state.js';
 
-console.log('🤖 Khởi động Telegram Bot...');
-console.log(`📡 App URL: ${config.appUrl}`);
-console.log(`👥 Admin IDs: ${config.adminIds.join(', ')}`);
-
+// ─── Bot Instance ─────────────────────────────────────────────
 const bot = new TelegramBot(config.botToken, { polling: true });
 
 bot.on('polling_error', (err) => console.error('❌ Polling error:', err.message));
 bot.on('error', (err) => console.error('❌ Bot error:', err.message));
 
-// /cancel — global reset
+// ─── Global Commands ──────────────────────────────────────────
 bot.onText(/\/cancel/, async (msg) => {
     clearSession(msg.chat.id);
     await bot.sendMessage(msg.chat.id, '❌ Đã hủy.');
 });
 
+// ─── Register Handlers ───────────────────────────────────────
 registerStartHandler(bot);
 registerHelpHandler(bot);
-registerStatsHandler(bot);       // /stats + 📊 Thống kê
-registerSearchHandler(bot);      // /search + 🔍 Tìm kiếm
+registerStatsHandler(bot);
+registerSearchHandler(bot);
 registerUploadHandler(bot);
-registerCallbackHandler(bot);    // handles upload:/cat:/cmd: callbacks
-registerEditHandler(bot);        // handles prod:edit callbacks
-registerProductCallbacks(bot);   // handles prod: callbacks (delete, priority, more)
-registerDeleteHandler(bot);      // handles /delete <id> text command
-registerListHandler(bot);        // handles /list and 📋 Sản phẩm mới
+registerCallbackHandler(bot);
+registerEditHandler(bot);
+registerProductCallbacks(bot);
+registerDeleteHandler(bot);
+registerListHandler(bot);
 
-console.log('✅ Bot đã sẵn sàng! Gửi /start trên Telegram để bắt đầu.');
+// ─── Graceful Shutdown ────────────────────────────────────────
+function shutdown(signal) {
+    console.log(`\n🛑 ${signal} received — shutting down…`);
+    bot.stopPolling();
+    process.exit(0);
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+// ─── Ready ────────────────────────────────────────────────────
+console.log('🤖 Telegram Bot started');
+console.log(`📡 API: ${config.appUrl}`);
+console.log(`👥 Admins: ${config.adminIds.join(', ')}`);
+console.log('✅ Bot đã sẵn sàng!');

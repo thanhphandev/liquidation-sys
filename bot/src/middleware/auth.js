@@ -1,17 +1,13 @@
 import { config } from '../config.js';
 
 /**
- * Returns true if the given chatId is in the admin list.
- */
-export function isAdmin(chatId) {
-    return config.adminIds.includes(chatId);
-}
-
-/**
  * Middleware: sends an unauthorized message and returns false if not admin.
+ * @param {import('node-telegram-bot-api')} bot
+ * @param {import('node-telegram-bot-api').Message} msg
+ * @returns {Promise<boolean>}
  */
 export async function requireAdmin(bot, msg) {
-    if (!isAdmin(msg.chat.id)) {
+    if (!config.adminIds.includes(msg.chat.id)) {
         await bot.sendMessage(msg.chat.id, '⛔ Bạn không có quyền sử dụng bot này.');
         return false;
     }

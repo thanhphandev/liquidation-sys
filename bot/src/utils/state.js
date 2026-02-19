@@ -1,38 +1,56 @@
 /**
- * In-memory session state for each user's upload wizard.
+ * In-memory session state for each user's upload/edit wizard.
  * Keyed by chatId (number).
  *
- * State shape:
- * {
- *   step: 'photos' | 'name' | 'price' | 'original_price' | 'quantity' | 'category' | 'description' | 'confirm',
- *   photos: string[],       // Cloudinary URLs collected so far
- *   name: string,
- *   price: number,
- *   original_price: number | null,
- *   quantity: number,
- *   category: { _id: string, name: string },
- *   description: string | null,
- * }
+ * Shape varies by active flow (upload, search, edit), but common fields:
+ * - step: current wizard step
+ * - draft: upload draft data
+ * - editMode / editId / editField: inline edit state
+ * - searchMode: search prompt state
  */
+
+/** @type {Map<number, Record<string, any>>} */
 const sessions = new Map();
 
+/** Session TTL in milliseconds (30 minutes). */
+const SESSION_TTL_MS = 30 * 60 * 1000;
+
+/** @type {Map<number, ReturnType<typeof setTimeout>>} */
+const ttlTimers = new Map();
+
+function resetTtl(chatId) {
+    const prev = ttlTimers.get(chatId);
+    if (prev) clearTimeout(prev);
+
+    ttlTimers.set(
+        chatId,
+        setTimeout(() => {
+            sessions.delete(chatId);
+            ttlTimers.delete(chatId);
+        }, SESSION_TTL_MS),
+    );
+}
+
 export function getSession(chatId) {
-    return sessions.get(chatId) || null;
+    return sessions.get(chatId) ?? null;
 }
 
 export function setSession(chatId, data) {
     sessions.set(chatId, data);
+    resetTtl(chatId);
 }
 
 export function updateSession(chatId, patch) {
-    const current = sessions.get(chatId) || {};
+    const current = sessions.get(chatId) ?? {};
     sessions.set(chatId, { ...current, ...patch });
+    resetTtl(chatId);
 }
 
 export function clearSession(chatId) {
     sessions.delete(chatId);
-}
-
-export function hasSession(chatId) {
-    return sessions.has(chatId);
+    const timer = ttlTimers.get(chatId);
+    if (timer) {
+        clearTimeout(timer);
+        ttlTimers.delete(chatId);
+    }
 }

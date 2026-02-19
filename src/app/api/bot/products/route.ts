@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { validateBotApiKey } from "../middleware";
 import { connectDb } from "@/lib/mongodb";
 import { Product } from "@/models/product.model";
+import "@/models/category.model"; // Register Category schema for .populate()
 import { generateSlug } from "@/lib/utils";
 
 // GET /api/bot/products

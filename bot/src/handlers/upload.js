@@ -21,7 +21,9 @@ function buildCategoryKeyboard(categories) {
     const rows = [];
     for (let i = 0; i < categories.length; i += 2) {
         const row = [{ text: categories[i].name, callback_data: `cat:${categories[i]._id}:${categories[i].name}` }];
-        if (categories[i + 1]) row.push({ text: categories[i + 1].name, callback_data: `cat:${categories[i + 1]._id}:${categories[i + 1].name}` });
+        if (categories[i + 1]) {
+            row.push({ text: categories[i + 1].name, callback_data: `cat:${categories[i + 1]._id}:${categories[i + 1].name}` });
+        }
         rows.push(row);
     }
     rows.push([{ text: '❌ Hủy', callback_data: 'upload:cancel' }]);
@@ -75,20 +77,43 @@ function buildDraftReview(draft) {
         [
             { text: '✅ ĐĂNG BÁN NGAY', callback_data: 'draft:publish' },
             { text: '❌ Hủy', callback_data: 'upload:cancel' },
-        ]
+        ],
     ];
 
     return { text, reply_markup: { inline_keyboard: kb } };
 }
 
-// ─── Upload one photo to Cloudinary ───────────────────────────
+// ─── Smart Parsing Helper ─────────────────────────────────────
+function parseProductLine(text) {
+    // Format: Name | Price | Quantity | OriginalPrice | Description
+    const parts = text.split('|').map((s) => s.trim());
+    const result = {};
+
+    if (parts.length >= 1) result.name = parts[0];
+    if (parts.length >= 2) {
+        const p = parsePrice(parts[1]);
+        if (p && p > 0) result.price = p;
+    }
+    if (parts.length >= 3) {
+        const q = parseInt(parts[2], 10);
+        if (!isNaN(q) && q > 0) result.quantity = q;
+    }
+    if (parts.length >= 4) {
+        const op = parsePrice(parts[3]);
+        if (op && op > 0) result.original_price = op;
+    }
+    if (parts.length >= 5) result.description = parts[4];
+
+    return result;
+}
+
+// ─── Upload Logic ─────────────────────────────────────────────
 async function uploadOnePhoto(bot, fileId) {
     const link = await bot.getFileLink(fileId);
     const res = await axios.get(link, { responseType: 'arraybuffer' });
-    return uploadImage(Buffer.from(res.data), `p-${Date.now()}.jpg`);
+    return uploadImage(Buffer.from(res.data));
 }
 
-// ─── Start upload session ──────────────────────────────────────
 function startUploadSession(chatId) {
     clearSession(chatId);
     setSession(chatId, {
@@ -98,17 +123,17 @@ function startUploadSession(chatId) {
             name: '',
             price: 0,
             quantity: 1,
-            priority: false
+            priority: false,
         },
-        mediaGroupSeen: new Set()
+        mediaGroupSeen: new Set(),
     });
 }
 
 async function sendPhotoPrompt(bot, chatId) {
     await bot.sendMessage(chatId,
         `📸 *Bước 1: Gửi ảnh sản phẩm* \\(tối đa 5 ảnh\\)\n\n` +
-        `💡 Gửi *album nhiều ảnh cùng lúc* hoặc từng ảnh một\\.\n` +
-        `Sau khi gửi xong, nhấn *✅ Xong*`,
+        `💡 *Mẹo:* Gửi ảnh kèm caption để tự điền tên\\!\n` +
+        `Hoặc nhấn *✅ Xong* sau khi gửi ảnh\\.`,
         { parse_mode: 'MarkdownV2', reply_markup: PHOTO_KEYBOARD }
     );
 }
@@ -130,8 +155,6 @@ export function registerUploadHandler(bot) {
 
         // Auto-start upload if no active session
         if (!session || !session.step || session.step !== 'photos') {
-            // Only auto-start if explicitly in upload flow or if user sends photo out of blue (optional logic, kept simple)
-            // For strict flow, we might ignore. But let's be friendly:
             startUploadSession(msg.chat.id);
             session = getSession(msg.chat.id);
         }
@@ -146,10 +169,19 @@ export function registerUploadHandler(bot) {
             return;
         }
 
+        // Capture caption as smart input (Name | Price | ...)
+        if (msg.caption) {
+            const info = parseProductLine(msg.caption);
+            if (info.name) session.draft.name = info.name;
+            if (info.price) session.draft.price = info.price;
+            if (info.quantity) session.draft.quantity = info.quantity;
+            if (info.original_price) session.draft.original_price = info.original_price;
+            if (info.description) session.draft.description = info.description;
+        }
+
         const mediaGroupId = msg.media_group_id;
         const best = msg.photo[msg.photo.length - 1];
 
-        // Deduplicate within same media group
         if (mediaGroupId) {
             const seen = session.mediaGroupSeen || new Set();
             if (seen.has(best.file_id)) return;
@@ -164,6 +196,7 @@ export function registerUploadHandler(bot) {
 
             const newPhotos = [...s.draft.photos, url];
             s.draft.photos = newPhotos;
+            // Persist draft updates (including caption parsing results)
             updateSession(msg.chat.id, { draft: s.draft });
 
             if (!mediaGroupId) {
@@ -196,29 +229,57 @@ export function registerUploadHandler(bot) {
         const session = getSession(msg.chat.id);
         if (!session) return;
 
-        // 1. Name Step
+        // 1. Name Step (Smart Input)
         if (session.step === 'name') {
-            const name = msg.text.trim();
-            if (name.length < 2) {
-                await bot.sendMessage(msg.chat.id, '⚠️ Tên quá ngắn, vui lòng nhập lại:');
+            const info = parseProductLine(msg.text);
+
+            if (!info.name || info.name.length < 2) {
+                await bot.sendMessage(msg.chat.id, '⚠️ Tên quá ngắn, nhập lại:');
                 return;
             }
-            session.draft.name = name;
-            updateSession(msg.chat.id, { draft: session.draft, step: 'price' });
-            await bot.sendMessage(msg.chat.id, `✅ Tên: *${escMd(name)}*\n\n💰 *Bước 3: Nhập Giá bán*\n_Ví dụ: 100k, 1.5tr, 200000_`, { parse_mode: 'MarkdownV2' });
+
+            session.draft.name = info.name;
+            if (info.price) session.draft.price = info.price;
+            if (info.quantity) session.draft.quantity = info.quantity;
+
+            // Determine next step based on what's missing
+            if (!session.draft.price) {
+                updateSession(msg.chat.id, { draft: session.draft, step: 'price' });
+                await bot.sendMessage(msg.chat.id, '✅ Đã lưu tên\\.\n\n💰 *Bước 3: Nhập Giá bán*\n_Ví dụ: 100k, 1\\.5tr, 200000_', { parse_mode: 'MarkdownV2' }); // Fixed escaping
+            } else if (!session.draft.quantity && session.draft.quantity !== 0) { // Careful with 0
+                updateSession(msg.chat.id, { draft: session.draft, step: 'quantity' });
+                await bot.sendMessage(msg.chat.id, '✅ Đã lưu Tên & Giá\\.\n\n📊 *Bước 4: Nhập Số lượng*\n_Nhập số nguyên, mặc định là 1_', { parse_mode: 'MarkdownV2' });
+            } else {
+                // All done, go to category
+                updateSession(msg.chat.id, { draft: session.draft, step: 'category' });
+                await promptCategory(bot, msg.chat.id, session.draft.quantity);
+            }
             return;
         }
 
-        // 2. Price Step
+        // 2. Price Step (can also parse price | qty)
         if (session.step === 'price') {
-            const price = parsePrice(msg.text);
+            const parts = msg.text.split('|');
+            const price = parsePrice(parts[0]);
             if (!price || price <= 0) {
-                await bot.sendMessage(msg.chat.id, '⚠️ Giá không hợp lệ. Vui lòng nhập lại (vd: 50k, 1tr):');
+                await bot.sendMessage(msg.chat.id, '⚠️ Giá không hợp lệ\\. Thử lại \\(vd: 50k, 1tr\\):', { parse_mode: 'MarkdownV2' });
                 return;
             }
             session.draft.price = price;
-            updateSession(msg.chat.id, { draft: session.draft, step: 'quantity' });
-            await bot.sendMessage(msg.chat.id, `✅ Giá: *${escMd(formatMoney(price))}*\n\n📊 *Bước 4: Nhập Số lượng*\n_Nhập số nguyên, mặc định là 1_`, { parse_mode: 'MarkdownV2' });
+
+            // Check if qty provided in parts[1]
+            if (parts[1]) {
+                const q = parseInt(parts[1].trim(), 10);
+                if (!isNaN(q) && q > 0) session.draft.quantity = q;
+            }
+
+            if (!session.draft.quantity) {
+                updateSession(msg.chat.id, { draft: session.draft, step: 'quantity' });
+                await bot.sendMessage(msg.chat.id, '✅ Đã lưu Giá\\.\n\n📊 *Bước 4: Nhập Số lượng*', { parse_mode: 'MarkdownV2' });
+            } else {
+                updateSession(msg.chat.id, { draft: session.draft, step: 'category' });
+                await promptCategory(bot, msg.chat.id, session.draft.quantity);
+            }
             return;
         }
 
@@ -226,26 +287,16 @@ export function registerUploadHandler(bot) {
         if (session.step === 'quantity') {
             const qty = parseInt(msg.text.trim(), 10);
             if (isNaN(qty) || qty <= 0) {
-                await bot.sendMessage(msg.chat.id, '⚠️ Số lượng không hợp lệ. Vui lòng nhập lại:');
+                await bot.sendMessage(msg.chat.id, '⚠️ Số lượng không hợp lệ\\. Vui lòng nhập lại:', { parse_mode: 'MarkdownV2' });
                 return;
             }
             session.draft.quantity = qty;
-            session.step = 'category'; // Move to category selection (via callback)
             updateSession(msg.chat.id, { draft: session.draft, step: 'category' });
-
-            try {
-                const cats = await getCategories();
-                await bot.sendMessage(msg.chat.id,
-                    `✅ Số lượng: *${qty}*\n\n🗂️ *Bước 5: Chọn Danh mục*`,
-                    { parse_mode: 'MarkdownV2', reply_markup: buildCategoryKeyboard(cats) }
-                );
-            } catch {
-                await bot.sendMessage(msg.chat.id, '❌ Lỗi tải danh mục.');
-            }
+            await promptCategory(bot, msg.chat.id, qty);
             return;
         }
 
-        // 4. Editing Draft Fields
+        // 4. Editing Draft Fields (unchanged mostly)
         if (session.step.startsWith('edit_')) {
             const field = session.step.replace('edit_', '');
             let value = msg.text.trim();
@@ -259,9 +310,7 @@ export function registerUploadHandler(bot) {
                 value = price;
             }
 
-            if (field === 'defects') {
-                value = [value]; // Store as array
-            }
+            if (field === 'defects') value = [value];
 
             session.draft[field] = value;
             session.step = 'review';
@@ -271,6 +320,19 @@ export function registerUploadHandler(bot) {
             await bot.sendMessage(msg.chat.id, review.text, { parse_mode: 'MarkdownV2', reply_markup: review.reply_markup });
         }
     });
+}
+
+// ─── HELPER: Prompt Category ──────────────────────────────────
+async function promptCategory(bot, chatId, qty) {
+    try {
+        const cats = await getCategories();
+        await bot.sendMessage(chatId,
+            `✅ Số lượng: *${qty}*\n\n🗂️ *Bước 5: Chọn Danh mục*`,
+            { parse_mode: 'MarkdownV2', reply_markup: buildCategoryKeyboard(cats) }
+        );
+    } catch {
+        await bot.sendMessage(chatId, '❌ Lỗi tải danh mục (API Error).');
+    }
 }
 
 // ─── CALLBACK HANDLER ─────────────────────────────────────────
@@ -289,15 +351,13 @@ export function registerCallbackHandler(bot) {
         // ── Cancel ────────────────────────────────────────────
         if (data === 'upload:cancel') {
             clearSession(chatId);
-            await bot.sendMessage(chatId, '❌ Đã hủy đăng sản phẩm.');
+            await bot.sendMessage(chatId, '❌ Đã hủy.');
             await bot.answerCallbackQuery(query.id);
-            try {
-                await bot.deleteMessage(chatId, query.message.message_id);
-            } catch { }
+            try { await bot.deleteMessage(chatId, query.message.message_id); } catch { }
             return;
         }
 
-        // ── Done photos → Start Name ──────────────────────────
+        // ── Done photos → Check Smart Input or Ask Name ───────
         if (data === 'upload:done_photos') {
             const session = getSession(chatId);
             if (!session?.draft?.photos?.length) {
@@ -308,8 +368,33 @@ export function registerCallbackHandler(bot) {
 
             updateSession(chatId, { step: 'name', _groupTimer: null });
             await bot.answerCallbackQuery(query.id);
+
+            // If smart caption already filled name, skip to price/qty check logic
+            if (session.draft.name) {
+                if (!session.draft.price) {
+                    updateSession(chatId, { step: 'price' });
+                    await bot.sendMessage(chatId,
+                        `✅ Ảnh OK\nĐã nhận diện tên: *${escMd(session.draft.name)}*\n\n💰 *Bước 3: Nhập Giá bán*`,
+                        { parse_mode: 'MarkdownV2' });
+                    return;
+                }
+                // Name and Price existing, check qty
+                if (!session.draft.quantity) {
+                    updateSession(chatId, { step: 'quantity' });
+                    await bot.sendMessage(chatId,
+                        `✅ Tên: *${escMd(session.draft.name)}*\n💰 Giá: *${escMd(formatMoney(session.draft.price))}*\n\n📊 *Bước 4: Nhập Số lượng*`,
+                        { parse_mode: 'MarkdownV2' });
+                    return;
+                }
+                // All 3 exist -> Category
+                updateSession(chatId, { step: 'category' });
+                await promptCategory(bot, chatId, session.draft.quantity);
+                return;
+            }
+
+            // Normal flow
             await bot.sendMessage(chatId,
-                `✅ *${session.draft.photos.length} ảnh* đã nhận\\.\n\n📝 *Bước 2: Nhập Tên sản phẩm*`,
+                `✅ *${session.draft.photos.length} ảnh* đã nhận\\.\n\n📝 *Bước 2: Nhập Tên sản phẩm*\n💡 _Gẹo: Nhập luôn "Tên \\| Giá \\| SL" để xong ngay\\!_`,
                 { parse_mode: 'MarkdownV2' }
             );
             return;
@@ -319,7 +404,7 @@ export function registerCallbackHandler(bot) {
         if (data.startsWith('cat:')) {
             const parts = data.split(':');
             const catId = parts[1];
-            const catName = parts.slice(2).join(':'); // Handle names with colons?
+            const catName = parts.slice(2).join(':');
 
             const session = getSession(chatId);
             if (!session || session.step !== 'category') return;
@@ -330,11 +415,7 @@ export function registerCallbackHandler(bot) {
             updateSession(chatId, { draft: session.draft, step: 'review' });
 
             await bot.answerCallbackQuery(query.id);
-
-            // Delete the category keyboard message to clean up
-            try {
-                await bot.deleteMessage(chatId, query.message.message_id);
-            } catch { }
+            try { await bot.deleteMessage(chatId, query.message.message_id); } catch { }
 
             const review = buildDraftReview(session.draft);
             await bot.sendMessage(chatId, review.text, { parse_mode: 'MarkdownV2', reply_markup: review.reply_markup });
@@ -349,7 +430,6 @@ export function registerCallbackHandler(bot) {
 
             session.step = `edit_${field}`;
             updateSession(chatId, { step: session.step });
-
             await bot.answerCallbackQuery(query.id);
 
             const prompts = {
@@ -362,7 +442,6 @@ export function registerCallbackHandler(bot) {
                 defects: '⚠️ Nhập Khuyết điểm (nếu có):',
                 notes: '🗒️ Nhập Ghi chú nội bộ:',
             };
-
             await bot.sendMessage(chatId, prompts[field] || `👉 Nhập giá trị cho ${field}:`);
             return;
         }
@@ -402,7 +481,6 @@ export function registerCallbackHandler(bot) {
                 const result = await createProduct({
                     ...session.draft,
                     media: session.draft.photos,
-                    subcategory: session.draft.subcategory || undefined, // Support if added
                 });
 
                 clearSession(chatId);
@@ -416,7 +494,7 @@ export function registerCallbackHandler(bot) {
                 text += `💰 ${escMd(formatMoney(result.data.price))}`;
                 if (discount > 0) text += ` \\(\\-${discount}%\\)`;
                 text += `\n🗂️ ${escMd(session.draft.categoryName || '')}\n`;
-                // Check localhost for view link
+
                 if (!config.appUrl.includes('localhost') && !config.appUrl.includes('127.0.0.1')) {
                     text += `\n🔗 [Xem trên web](${config.appUrl}/product/${result.data.slug})`;
                 }
@@ -432,12 +510,11 @@ export function registerCallbackHandler(bot) {
                         ]],
                     },
                 });
-
                 await sendLowStockWarning(bot, chatId, { name: session.draft.name, quantity: session.draft.quantity });
             } catch (err) {
                 console.error('Create error:', err);
-                await bot.editMessageText('❌ Lỗi khi đăng sản phẩm. Thử lại.',
-                    { chat_id: chatId, message_id: loadMsg.message_id });
+                await bot.editMessageText(`❌ Lỗi: ${escMd(err.message || 'Không xác định')}`,
+                    { chat_id: chatId, message_id: loadMsg.message_id, parse_mode: 'MarkdownV2' });
             }
             return;
         }
@@ -449,8 +526,9 @@ export function registerCallbackHandler(bot) {
             return;
         }
 
-        // ── Show list (reuse shared sendProductCard) ───────────
+        // ── Show list ──────────────────────────────────────────
         if (data === 'cmd:list') {
+            // (Simplified - delegates to list handler essentially via logic, but here we just call standard list)
             try {
                 const [products, total] = await Promise.all([
                     listProducts(PAGE_SIZE, 0),
@@ -460,24 +538,9 @@ export function registerCallbackHandler(bot) {
                     await bot.sendMessage(chatId, '📭 *Chưa có sản phẩm nào\\.*', { parse_mode: 'MarkdownV2' });
                     return;
                 }
-                await bot.sendMessage(chatId,
-                    `📋 *${escMd(String(products.length))}/${escMd(String(total))} sản phẩm mới nhất:*`,
-                    { parse_mode: 'MarkdownV2' }
-                );
+                await bot.sendMessage(chatId, `📋 *${escMd(String(products.length))}/${escMd(String(total))} sản phẩm mới nhất:*`, { parse_mode: 'MarkdownV2' });
                 for (const p of products) await sendProductCard(bot, chatId, p);
-
-                const remaining = total - PAGE_SIZE;
-                if (remaining > 0) {
-                    await bot.sendMessage(chatId,
-                        `📄 Còn *${escMd(String(remaining))}* sản phẩm nữa\\.`,
-                        {
-                            parse_mode: 'MarkdownV2',
-                            reply_markup: { inline_keyboard: [[{ text: `📄 Xem thêm`, callback_data: `prod:more:${PAGE_SIZE}` }]] },
-                        }
-                    );
-                }
             } catch (err) {
-                console.error('cmd:list error:', err);
                 await bot.sendMessage(chatId, '❌ Lỗi tải danh sách.');
             }
             return;
