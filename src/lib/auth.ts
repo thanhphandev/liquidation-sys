@@ -46,7 +46,7 @@ export const auth = betterAuth({
     plugins: [
         nextCookies(),
         apiKey({
-
+            defaultPrefix: "tl_",
         }),
         admin({
             ac: ac,
