@@ -394,7 +394,7 @@ export function registerCallbackHandler(bot) {
 
             // Normal flow
             await bot.sendMessage(chatId,
-                `✅ *${session.draft.photos.length} ảnh* đã nhận\\.\n\n📝 *Bước 2: Nhập Tên sản phẩm*\n💡 _Gẹo: Nhập luôn "Tên \\| Giá \\| SL" để xong ngay\\!_`,
+                `✅ *${session.draft.photos.length} ảnh* đã nhận\\.\n\n📝 *Bước 2: Nhập Tên sản phẩm*\n💡 _Mẹo: Nhập luôn "Tên \\| Giá \\| SL" để xong ngay\\!_`,
                 { parse_mode: 'MarkdownV2' }
             );
             return;
