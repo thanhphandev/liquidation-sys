@@ -45,7 +45,7 @@ const Header = ({ categories }: Props) => {
   }, [])
 
   const handleMobileSearchClick = () => {
-    setOpenSheet(false) 
+    setOpenSheet(false)
     setOpenSearch(true)
   }
 

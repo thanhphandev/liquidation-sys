@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { nextCookies } from 'better-auth/next-js'
-import { admin } from "better-auth/plugins"
+import { admin, apiKey } from "better-auth/plugins"
 import { ac, admin as adminRole, staff, collaborator } from './permissions';
 import { env } from '@/env';
 import { resend } from './email/resend';
@@ -45,6 +45,9 @@ export const auth = betterAuth({
     },
     plugins: [
         nextCookies(),
+        apiKey({
+
+        }),
         admin({
             ac: ac,
             defaultRole: "staff",
@@ -65,7 +68,7 @@ export const auth = betterAuth({
     trustedOrigins: ["https://thanhlylongxuyen.com", "http://localhost:3000", "https://www.thanhlylongxuyen.com"],
     onAPIError: {
         throw: true,
-        errorURL: "/auth/sign-in" 
+        errorURL: "/auth/sign-in"
     },
 });
 

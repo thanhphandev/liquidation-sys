@@ -14,6 +14,7 @@ export const envSchema = z.object({
     RESEND_KEY: z.string(),
     SENDER_EMAIL: z.string(),
     OTP_SECRET: z.string(),
+    BOT_API_KEY: z.string().optional(),
     NEXT_PUBLIC_TAWK_PROPERTY_ID: z.string().optional(),
     NEXT_PUBLIC_TAWK_WIDGET_ID: z.string().optional(),
 });

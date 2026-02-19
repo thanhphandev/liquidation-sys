@@ -53,9 +53,8 @@ const FloatingActions = () => {
         {/* Main service button - always visible */}
         <button
           onClick={() => setShowOptions(!showOptions)}
-          className={`bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-2 ${
-            showOptions ? "ring-4 ring-indigo-300 ring-opacity-50" : ""
-          }`}
+          className={`bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-2 ${showOptions ? "ring-4 ring-indigo-300 ring-opacity-50" : ""
+            }`}
         >
           <Package2 className="w-5 h-5 flex-shrink-0" />
           <span className="text-sm font-medium whitespace-nowrap">Cần Thanh Lý</span>
