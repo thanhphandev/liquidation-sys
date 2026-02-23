@@ -15,10 +15,7 @@ export async function GET(req: NextRequest) {
         const categoryCount = await Category.countDocuments();
         const priorityProductCount = await Product.countDocuments({ priority: true });
 
-        const lowStockProducts = await Product.find({ quantity: { $lte: 2 } })
-            .select('_id name quantity')
-            .sort({ quantity: 1 })
-            .lean();
+
 
         // Maybe total value?
         const result = await Product.aggregate([
@@ -33,7 +30,7 @@ export async function GET(req: NextRequest) {
                 products: productCount,
                 categories: categoryCount,
                 priorityCount: priorityProductCount,
-                lowStockProducts,
+
                 totalValue
             }
         });

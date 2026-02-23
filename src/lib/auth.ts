@@ -43,10 +43,16 @@ export const auth = betterAuth({
             disableSignUp: true,
         }
     },
+    rateLimit: {
+        enabled: false,
+    },
     plugins: [
         nextCookies(),
         apiKey({
             defaultPrefix: "tl_",
+            rateLimit: {
+                enabled: false,
+            }
         }),
         admin({
             ac: ac,

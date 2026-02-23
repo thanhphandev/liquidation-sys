@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 
 /**
  * Validates the x-bot-api-key header for all /api/bot/* routes.
+ * Uses better-auth's verifyApiKey (server-side, no headers needed).
  * Returns null if valid, or a 401/500 NextResponse if not.
  */
 export async function validateBotApiKey(req: NextRequest): Promise<NextResponse | null> {
@@ -19,10 +19,10 @@ export async function validateBotApiKey(req: NextRequest): Promise<NextResponse 
     try {
         const result = await auth.api.verifyApiKey({
             body: { key },
-            headers: await headers()
         });
 
         if (!result.valid) {
+            console.warn("⚠️ Invalid API Key attempt:", key.slice(0, 8) + "...", result.error);
             return NextResponse.json(
                 { success: false, message: "Invalid API Key." },
                 { status: 401 }
