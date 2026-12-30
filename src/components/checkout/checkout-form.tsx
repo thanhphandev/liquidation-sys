@@ -152,13 +152,15 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="w-full">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-4">Thông Tin Giao Hàng</h2>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-5 pb-3 border-b border-slate-100">
+              Thông Tin Giao Hàng
+            </h2>
 
-            <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="name"
@@ -322,7 +324,7 @@ const CheckoutForm = ({ cartProducts, totalPrice }: CheckoutFormProps) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center ${isSubmitting ? 'opacity-75 cursor-not-allowed' : ''}`}
+              className={`w-full sm:w-auto py-3.5 px-8 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700 shadow-md hover:shadow-lg transition-colors flex items-center justify-center cursor-pointer ${isSubmitting ? 'opacity-75 cursor-not-allowed' : ''}`}
             >
               {isSubmitting ? (
                 <>

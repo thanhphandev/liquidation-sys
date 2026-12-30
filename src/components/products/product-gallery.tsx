@@ -102,12 +102,12 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
   return (
     <div className="relative w-full">
       {/* Main Gallery */}
-      <div 
-        className="relative overflow-hidden rounded-lg bg-white cursor-pointer"
+      <div
+        className="relative overflow-hidden rounded-lg bg-white"
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
       >
-        <div onClick={openLightbox} className="aspect-square w-full relative">
+        <div className="aspect-square w-full relative">
           {currentIsVideo ? (
             <video
               ref={videoRef}
@@ -120,25 +120,28 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
               playsInline
             />
           ) : (
-            <Image
-              src={currentMedia}
-              alt="Product"
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-contain"
-              priority
-            />
-          )}
-          
-          {!currentIsVideo && (
-            <button 
-              className={`absolute right-4 bottom-4 p-2 bg-white/80 rounded-full shadow-md transition-opacity z-10 ${
-                isHovering ? 'opacity-100' : 'opacity-0'
-              }`}
+            <button
+              type="button"
               onClick={openLightbox}
-              aria-label="Open fullscreen"
+              aria-label="Xem ảnh phóng to"
+              className="relative w-full h-full block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             >
-              <Maximize size={18} />
+              <Image
+                src={currentMedia}
+                alt="Product"
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="object-contain"
+                priority
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute right-4 bottom-4 p-2 bg-white/85 rounded-full shadow-md transition-opacity z-10 ${
+                  isHovering ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <Maximize size={18} />
+              </span>
             </button>
           )}
         </div>
@@ -187,7 +190,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
             <button
               key={index}
               onClick={() => setCurrentIndex(index)}
-              className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-md overflow-hidden border-2 transition-all ${
+              className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-md overflow-hidden border-2 transition-[transform,border-color] ${
                 index === currentIndex ? 'border-primary scale-105' : 'border-transparent'
               }`}
             >
@@ -277,7 +280,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ media }) => {
                   <button
                     key={index}
                     onClick={() => setCurrentIndex(index)}
-                    className={`flex-shrink-0 w-16 h-16 rounded-md overflow-hidden border-2 transition-all ${
+                    className={`flex-shrink-0 w-16 h-16 rounded-md overflow-hidden border-2 transition-[transform,border-color,opacity] ${
                       index === currentIndex ? 'border-white scale-105' : 'border-transparent opacity-70'
                     }`}
                   >

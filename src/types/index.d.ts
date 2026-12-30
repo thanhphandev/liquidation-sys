@@ -156,6 +156,7 @@ export type ICartProduct = {
     name: string;
     slug: string;
     quantity: number;
+    maxQuantity?: number;
     price: number;
     image: string;
 }

@@ -1,19 +1,19 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, Filter, X } from 'lucide-react'
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import React from 'react'
-import { IFilterOptions } from '@/types';
+import { IFilterOptions } from '@/types'
 
 interface CategoryFilterProps {
-  onFilterChange: (filters: IFilterOptions) => void;
+  onFilterChange: (filters: IFilterOptions) => void
 }
 
 interface PriceRange {
-  id: string;
-  label: string;
-  min: string;
-  max: string;
+  id: string
+  label: string
+  min: string
+  max: string
 }
 
 const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
@@ -21,9 +21,9 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
   const [filters, setFilters] = useState<IFilterOptions>({
     price: {
       min: '',
-      max: ''
+      max: '',
     },
-    sortBy: 'newest'
+    sortBy: 'newest',
   })
 
   const [selectedPriceRange, setSelectedPriceRange] = useState<string>('')
@@ -42,35 +42,35 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
     { id: '4m-5m', label: '4tr ~ 5tr', min: '4000000', max: '5000000' },
     { id: '5m-7m', label: '5tr ~ 7tr', min: '5000000', max: '7000000' },
     { id: '7m-9m', label: '7tr ~ 9tr', min: '7000000', max: '9000000' },
-    { id: 'over10m', label: 'Trên 10 triệu', min: '10000000', max: '' }
+    { id: 'over10m', label: 'Trên 10 triệu', min: '10000000', max: '' },
   ]
 
   const sortOptions = [
     { value: 'newest', label: 'Mới Nhất' },
     { value: 'oldest', label: 'Cũ Nhất' },
     { value: 'price-asc', label: 'Giá: Thấp đến Cao' },
-    { value: 'price-desc', label: 'Giá: Cao đến Thấp' }
+    { value: 'price-desc', label: 'Giá: Cao đến Thấp' },
   ] as const
 
   const handlePriceRangeChange = (rangeId: string): void => {
-    const selectedRange = priceRanges.find(range => range.id === rangeId)
+    const selectedRange = priceRanges.find((range) => range.id === rangeId)
 
     if (selectedRange) {
       setSelectedPriceRange(rangeId)
-      setFilters(prev => ({
+      setFilters((prev) => ({
         ...prev,
         price: {
           min: selectedRange.min,
-          max: selectedRange.max
-        }
+          max: selectedRange.max,
+        },
       }))
     }
   }
 
   const handleSortChange = (value: IFilterOptions['sortBy']): void => {
-    setFilters(prev => ({ ...prev, sortBy: value }))
-    // Auto-apply sort change
-    onFilterChange({ ...filters, sortBy: value })
+    const updated = { ...filters, sortBy: value }
+    setFilters(updated)
+    onFilterChange(updated)
   }
 
   const applyFilters = () => {
@@ -82,9 +82,9 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
     const resetState: IFilterOptions = {
       price: {
         min: '',
-        max: ''
+        max: '',
       },
-      sortBy: 'newest'
+      sortBy: 'newest',
     }
 
     setSelectedPriceRange('all')
@@ -95,7 +95,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
   const resetSort = (): void => {
     const newFilters: IFilterOptions = {
       ...filters,
-      sortBy: 'newest'
+      sortBy: 'newest',
     }
     setFilters(newFilters)
     onFilterChange(newFilters)
@@ -103,44 +103,46 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
 
   return (
     <div className="mb-6 w-full">
-      <div className="flex justify-between items-start md:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
           type="button"
         >
-          <Filter size={18} />
-          <span>Bộ Lọc</span>
-          <ChevronDown size={18} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          <SlidersHorizontal size={16} />
+          <span>Bộ Lọc Giá</span>
+          <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </button>
 
-        <select
-          value={filters.sortBy}
-          onChange={(e) => handleSortChange(e.target.value as IFilterOptions['sortBy'])}
-          className="px-4 py-2 border border-gray-300 rounded-md bg-white"
-        >
-          {sortOptions.map(option => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-slate-500 hidden sm:inline">Sắp xếp:</span>
+          <select
+            value={filters.sortBy}
+            onChange={(e) => handleSortChange(e.target.value as IFilterOptions['sortBy'])}
+            className="px-3.5 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {isOpen && (
-        <div className="mt-4 p-4 bg-white rounded-lg shadow-md border border-gray-100">
+        <div className="mt-3 p-4 sm:p-5 bg-white rounded-2xl shadow-md border border-slate-200/80 animate-fadeIn motion-reduce:animate-none">
           <div>
-            <h3 className="font-medium mb-3 text-gray-800">Khoảng Giá</h3>
+            <h3 className="font-semibold text-sm mb-3 text-slate-800">Khoảng Giá</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-              {priceRanges.map(range => (
+              {priceRanges.map((range) => (
                 <label
                   key={range.id}
-                  className={`
-                    px-3 py-2 rounded-md text-sm cursor-pointer border transition-all
-                    ${selectedPriceRange === range.id
-                      ? 'bg-blue-100 border-blue-500 text-blue-700'
-                      : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'}
-                  `}
+                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer border text-center transition-colors ${
+                    selectedPriceRange === range.id
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
                   <input
                     type="radio"
@@ -156,20 +158,20 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col sm:flex-row justify-end gap-2">
-            <button
-              onClick={applyFilters}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-              type="button"
-            >
-              Áp Dụng
-            </button>
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
             <button
               onClick={resetFilters}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
               type="button"
             >
               Đặt Lại
+            </button>
+            <button
+              onClick={applyFilters}
+              className="px-5 py-2 text-sm font-semibold bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition-colors cursor-pointer"
+              type="button"
+            >
+              Áp Dụng
             </button>
           </div>
         </div>
@@ -177,14 +179,15 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
 
       {/* Active Filters */}
       {(filters.price.min || filters.price.max || filters.sortBy !== 'newest') && (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {selectedPriceRange !== 'all' && selectedPriceRange !== '' && (
-            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-sm flex items-center">
-              Giá: {priceRanges.find(range => range.id === selectedPriceRange)?.label}
+            <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold flex items-center gap-1.5">
+              Giá: {priceRanges.find((range) => range.id === selectedPriceRange)?.label}
               <button
                 onClick={resetFilters}
-                className="ml-1 text-blue-600 hover:text-blue-800"
+                className="hover:text-rose-600 cursor-pointer"
                 type="button"
+                aria-label="Xóa lọc giá"
               >
                 <X size={14} />
               </button>
@@ -192,12 +195,13 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ onFilterChange }) => {
           )}
 
           {filters.sortBy !== 'newest' && (
-            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-sm flex items-center">
-              Sắp xếp: {sortOptions.find(option => option.value === filters.sortBy)?.label}
+            <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold flex items-center gap-1.5">
+              Sắp xếp: {sortOptions.find((option) => option.value === filters.sortBy)?.label}
               <button
                 onClick={resetSort}
-                className="ml-1 text-blue-600 hover:text-blue-800"
+                className="hover:text-rose-600 cursor-pointer"
                 type="button"
+                aria-label="Xóa sắp xếp"
               >
                 <X size={14} />
               </button>

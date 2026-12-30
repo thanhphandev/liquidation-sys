@@ -1,68 +1,75 @@
-'use client';
+'use client'
 
-import React from 'react';
-import ProductCard from '@/components/products/product-card';
+import React from 'react'
+import ProductCard from '@/components/products/product-card'
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from '@/components/ui/carousel';
-import type { IProductDetails } from '@/types';
+} from '@/components/ui/carousel'
+import type { IProductDetails } from '@/types'
 
 interface PriorityProductsSliderProps {
-  products: IProductDetails[];
+  products: IProductDetails[]
 }
 
 const PriorityProductsSlider = ({ products }: PriorityProductsSliderProps) => {
-  if (products.length === 0) return null;
+  if (products.length === 0) return null
 
   const handleNavButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-  };
+    e.stopPropagation()
+  }
 
   return (
-    <section className="px-4 py-6 md:px-6 md:py-8 lg:px-8 rounded-lg mb-12">
-      <div className="mb-6">
-        <h2 className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500 md:text-3xl">
-          Sản phẩm nổi bật
-        </h2>
-        <p className="text-gray-600 mt-1">Khám phá những sản phẩm nổi bật nhất của chúng tôi</p>
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-4">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5 sm:mb-6">
+          <div className="flex items-center gap-3">
+            <span className="w-1.5 h-7 rounded-full bg-amber-500 shrink-0" />
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
+              Sản phẩm nổi bật
+            </h2>
+          </div>
+          <p className="text-sm text-slate-500">
+            Hàng mới nhập &amp; ưu đãi tốt nhất tại kho
+          </p>
+        </div>
+
+        <Carousel
+          opts={{
+            align: 'start',
+            loop: products.length > 5,
+            dragFree: true,
+          }}
+          className="w-full"
+        >
+          <CarouselContent className="-ml-3 sm:-ml-4 items-stretch">
+            {products.map((product) => (
+              <CarouselItem
+                key={product._id}
+                className="pl-3 sm:pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 flex"
+              >
+                <div className="w-full">
+                  <ProductCard product={product} />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+
+          <CarouselPrevious
+            onClick={handleNavButtonClick}
+            className="left-1 sm:-left-3 z-10 size-9 bg-white/95 hover:bg-white text-slate-700 border border-slate-200 shadow-md"
+          />
+          <CarouselNext
+            onClick={handleNavButtonClick}
+            className="right-1 sm:-right-3 z-10 size-9 bg-white/95 hover:bg-white text-slate-700 border border-slate-200 shadow-md"
+          />
+        </Carousel>
       </div>
-
-      <Carousel
-        opts={{
-          align: 'start',
-          loop: true,
-          dragFree: true,
-        }}
-        className="w-full"
-      >
-        <CarouselContent className="-ml-2 md:-ml-3 lg:-ml-4">
-          {products.map((product) => (
-            <CarouselItem
-              key={product._id}
-              className="pl-2 md:pl-3 lg:pl-4 basis-1/2 sm:basis-1/3 md:basis-1/2 lg:basis-1/3 xl:basis-1/5"
-            >
-              <div className="px-1">
-                <ProductCard product={product} />
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-
-        <CarouselPrevious
-          onClick={handleNavButtonClick}
-          className="left-0 md:left-2 z-10 bg-white/80 hover:bg-white shadow-md"
-        />
-        <CarouselNext
-          onClick={handleNavButtonClick}
-          className="right-0 md:right-2 z-10 bg-white/80 hover:bg-white shadow-md"
-        />
-      </Carousel>
     </section>
-  );
-};
+  )
+}
 
-export default PriorityProductsSlider;
+export default PriorityProductsSlider

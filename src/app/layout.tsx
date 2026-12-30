@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "quill/dist/quill.snow.css";
 import { cn } from "@/lib/utils";
 import AppProvider from "./app-provider";
 import { Suspense } from "react";

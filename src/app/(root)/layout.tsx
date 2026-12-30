@@ -8,10 +8,12 @@ import GoogleAnalytics from '@/components/lib/google-analytics'
 const Layout = async ({ children }: { children: React.ReactNode }) => {
   const result = await getAllParentCategories();
   return (
-    <div>
-      <FloatingActions />
+    <div className="flex min-h-screen flex-col bg-slate-50/70">
       <Header categories={result || []} />
-      {children}
+      <main className="flex-1">
+        {children}
+      </main>
+      <FloatingActions />
       <GoogleAnalytics />
       {/* <TawkMessenger /> */}
       <Footer />

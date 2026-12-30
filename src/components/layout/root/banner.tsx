@@ -10,7 +10,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
-import { cn } from '@/lib/utils'
 import { useSettingsStore } from '@/stores/settings-store'
 
 const Banner = () => {
@@ -20,12 +19,8 @@ const Banner = () => {
   if (banners.length === 0) return null
 
   return (
-    <section className="w-full flex justify-center px-2 sm:px-4 lg:px-0">
-      <div
-        className={cn(
-          "relative w-full max-w-[1200px] mx-auto rounded-xl overflow-hidden shadow-md"
-        )}
-      >
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+      <div className="relative w-full rounded-2xl overflow-hidden shadow-md border border-slate-200/70 bg-slate-100">
         <Carousel
           opts={{
             align: 'start',
@@ -39,19 +34,16 @@ const Banner = () => {
           ]}
           className="w-full"
         >
-          <CarouselContent>
+          <CarouselContent className="-ml-0">
             {banners.map((banner, index) => (
-              <CarouselItem
-                key={index}
-                className="w-full"
-              >
-                <div className="relative w-full aspect-[16/6] md:aspect-[16/5] lg:aspect-[16/4] overflow-hidden rounded-xl">
+              <CarouselItem key={index} className="w-full pl-0">
+                <div className="relative w-full aspect-[16/7] sm:aspect-[16/6] lg:aspect-[16/4.5] overflow-hidden">
                   <Image
                     src={banner}
                     alt={`Banner ${index + 1}`}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1200px"
-                    className="object-cover object-center transition-transform duration-700 hover:scale-105"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 95vw, 1280px"
+                    className="object-cover object-center"
                     priority={index === 0}
                   />
                 </div>
@@ -59,11 +51,10 @@ const Banner = () => {
             ))}
           </CarouselContent>
 
-          {/* Buttons */}
           {banners.length > 1 && (
             <>
-              <CarouselPrevious className="left-2 md:left-4 bg-black/30 hover:bg-black/50 text-white rounded-full p-2" />
-              <CarouselNext className="right-2 md:right-4 bg-black/30 hover:bg-black/50 text-white rounded-full p-2" />
+              <CarouselPrevious className="left-3 md:left-4 size-9 bg-black/35 hover:bg-black/60 text-white border-0 backdrop-blur-xs transition-colors" />
+              <CarouselNext className="right-3 md:right-4 size-9 bg-black/35 hover:bg-black/60 text-white border-0 backdrop-blur-xs transition-colors" />
             </>
           )}
         </Carousel>

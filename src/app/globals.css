@@ -45,8 +45,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   --color-primary: #2C3E50;
   --color-eggshell: #CA8A04;
-  --color-primary-dark: #4d3b37;
-  --color-primary-light: #7a6863;
+  --color-primary-dark: #1E293B;
+  --color-primary-light: #334155;
   --color-eggshell-light: #f3f0ee;
   --color-eggshell-dark: #d9d4d1;
   --color-eggshell-darker: #c0bbb8;
@@ -138,17 +138,40 @@
 @layer utilities {
 
   /* Chrome, Safari and Opera */
-  .no-scrollbar::-webkit-scrollbar {
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
 
-  .no-scrollbar {
+  .no-scrollbar,
+  .scrollbar-hide {
     -ms-overflow-style: none;
     /* IE and Edge */
     scrollbar-width: none;
     /* Firefox */
   }
 
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn {
+    animation: none;
+  }
 }
 
 @utility scrollbar-sidebar {

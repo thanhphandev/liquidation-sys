@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUp, Package, Package2, ShoppingBag } from "lucide-react";
+import { ArrowUp, Package, Package2, ShoppingBag, X } from "lucide-react";
 
 const FloatingActions = () => {
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -14,7 +14,7 @@ const FloatingActions = () => {
       setShowScrollButton(window.scrollY > 300);
     };
 
-    window.addEventListener("scroll", checkScroll);
+    window.addEventListener("scroll", checkScroll, { passive: true });
     return () => window.removeEventListener("scroll", checkScroll);
   }, []);
 
@@ -28,46 +28,53 @@ const FloatingActions = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-4 sm:bottom-8 sm:right-8 flex flex-col items-end space-y-3 z-50">
+    <div className="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 flex flex-col items-end gap-2.5 z-40">
       {showOptions && (
-        <div className="flex flex-col items-end space-y-2 animate-fadeIn">
+        <div className="flex flex-col items-end gap-2 animate-fadeIn motion-reduce:animate-none">
           <button
+            type="button"
             onClick={() => handleOptionClick("/thanh-ly-san-pham")}
-            className="bg-gradient-to-r from-indigo-100 to-indigo-200 text-gray-800 px-4 py-3 rounded-lg flex items-center justify-center sm:justify-start shadow-md hover:from-indigo-200 hover:to-indigo-300 transition-all duration-300 w-full sm:w-auto min-w-48"
+            className="bg-white text-slate-800 border border-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-lg hover:bg-slate-50 hover:border-primary/40 transition-colors duration-200 min-w-48 cursor-pointer"
           >
-            <ShoppingBag className="w-5 h-5 flex-shrink-0 text-indigo-700" />
-            <span className="ml-2 text-sm font-medium whitespace-nowrap">Thanh lý sản phẩm</span>
+            <ShoppingBag className="size-4 shrink-0 text-rose-600" />
+            <span className="text-sm font-medium whitespace-nowrap">Thanh lý sản phẩm</span>
           </button>
           <button
+            type="button"
             onClick={() => handleOptionClick("/thanh-ly-tron-goi")}
-            className="bg-gradient-to-r from-indigo-100 to-indigo-200 text-gray-800 px-4 py-3 rounded-lg flex items-center justify-center sm:justify-start shadow-md hover:from-indigo-200 hover:to-indigo-300 transition-all duration-300 w-full sm:w-auto min-w-48"
+            className="bg-white text-slate-800 border border-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-lg hover:bg-slate-50 hover:border-primary/40 transition-colors duration-200 min-w-48 cursor-pointer"
           >
-            <Package className="w-5 h-5 flex-shrink-0 text-indigo-700" />
-            <span className="ml-2 text-sm font-medium whitespace-nowrap">Thanh lý trọn gói</span>
+            <Package className="size-4 shrink-0 text-amber-600" />
+            <span className="text-sm font-medium whitespace-nowrap">Thanh lý trọn gói</span>
           </button>
         </div>
       )}
 
       {/* Main buttons row */}
-      <div className="flex space-x-2">
-        {/* Main service button - always visible */}
+      <div className="flex items-center gap-2">
         <button
+          type="button"
           onClick={() => setShowOptions(!showOptions)}
-          className={`bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 flex items-center gap-2 ${showOptions ? "ring-4 ring-indigo-300 ring-opacity-50" : ""
-            }`}
+          className={`bg-primary hover:bg-primary-dark text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-[background-color,box-shadow] duration-200 flex items-center gap-2 cursor-pointer ${
+            showOptions ? "ring-4 ring-primary/20" : ""
+          }`}
         >
-          <Package2 className="w-5 h-5 flex-shrink-0" />
-          <span className="text-sm font-medium whitespace-nowrap">Cần Thanh Lý</span>
+          {showOptions ? (
+            <X className="size-4 shrink-0" />
+          ) : (
+            <Package2 className="size-4 shrink-0 text-amber-400" />
+          )}
+          <span className="text-sm font-semibold whitespace-nowrap">Cần Thanh Lý</span>
         </button>
 
-        {/* Scroll to top button - visible after scrolling */}
         {showScrollButton && (
           <button
+            type="button"
             onClick={scrollToTop}
-            className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-3 rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-300"
-            aria-label="Return to top"
+            className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 p-3 rounded-full shadow-md hover:shadow-lg transition-[background-color,box-shadow] duration-200 cursor-pointer"
+            aria-label="Lên đầu trang"
           >
-            <ArrowUp className="w-5 h-5" />
+            <ArrowUp className="size-4" />
           </button>
         )}
       </div>
